@@ -1,0 +1,13 @@
+---
+import CaseStudy from '../../../components/CaseStudy.astro';
+import { getWorkPaths, type WorkPageProps } from '../../../lib/work';
+
+export const getStaticPaths = () => getWorkPaths('fr');
+
+const props = Astro.props as WorkPageProps;
+---
+
+<CaseStudy
+  locale="fr"
+  {...props}
+/>

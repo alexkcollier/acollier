@@ -1,0 +1,67 @@
+---
+// The global stylesheets are the Nuxt app's own files, imported in the same
+// order as its `css` array. That order is documentation only — the cascade
+// order comes from the layer statement inlined below.
+import '../../../app/assets/styles/reset.css';
+import '../../../app/assets/styles/tokens.css';
+import '../../../app/assets/styles/theme.css';
+import '../../../app/assets/styles/base.css';
+import '../../../app/assets/styles/compositions.css';
+import '../../../app/assets/styles/utilities.css';
+import '../../../app/assets/styles/typography.css';
+import '../../../app/assets/styles/elements.css';
+import '../../../app/assets/styles/forms.css';
+import './Base.css';
+
+import layers from '../../../app/assets/styles/layers.css?raw';
+import { htmlLang, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+}
+
+const { locale, title, description } = Astro.props;
+
+// Layer order is fixed by the first statement the browser parses, so it is
+// inlined ahead of every stylesheet. See `layers.css`.
+const layerOrder = layers.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+
+const themeScript =
+  "try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') { document.documentElement.dataset.theme = t; } } catch (e) { /* ignore */ }";
+---
+
+<html lang={htmlLang[locale]}>
+  <head>
+    <style is:inline set:html={layerOrder} />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <script is:inline set:html={themeScript} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
+    />
+  </head>
+  <body>
+    <div class="default-layout">
+      <div class="default-layout__body">
+        <div class="content">
+          <slot />
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

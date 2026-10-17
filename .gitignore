@@ -16,6 +16,9 @@ dist
 # Nuxt generate
 dist
 
+# Astro prototype
+.astro
+
 # junk
 .DS_Store
 

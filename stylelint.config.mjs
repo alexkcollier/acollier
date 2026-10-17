@@ -8,6 +8,8 @@ export default {
     '.nuxt/**',
     '.netlify/**',
     'dist/**',
+    'astro/.astro/**',
+    'astro/dist/**',
   ],
   extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue'],
   overrides: [

@@ -1,0 +1,32 @@
+/* Ported from the Nuxt app's `layouts/default.vue`, minus the chat sidebar. */
+@layer block {
+  .default-layout {
+    .content {
+      container-type: inline-size;
+      flex: 1;
+      padding: var(--page-top-padding) var(--page-side-padding);
+      padding-top: 8rem;
+    }
+
+    @media screen and (width > 960px) {
+      height: 100%;
+
+      .content {
+        height: 100%;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+      }
+    }
+  }
+
+  .default-layout__body {
+    align-items: flex-start;
+    display: flex;
+    min-height: 100%;
+
+    @media screen and (width > 960px) {
+      height: 100%;
+      min-height: unset;
+    }
+  }
+}

@@ -5,6 +5,10 @@ import withNuxt from './.nuxt/eslint.config.mjs';
 export default withNuxt([
   eslintConfigPrettierFlat,
   {
+    // Astro's generated types and build output
+    ignores: ['astro/.astro/**', 'astro/dist/**'],
+  },
+  {
     rules: {
       'prefer-template': 'error',
       'vue/html-self-closing': 'off',

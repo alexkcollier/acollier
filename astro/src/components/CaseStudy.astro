@@ -1,0 +1,115 @@
+---
+import { render } from 'astro:content';
+import '../../../app/assets/styles/nuxt-content.css';
+import Base from '../layouts/Base.astro';
+import { t, workPath, type Locale, type MessageKey } from '../lib/i18n';
+import type { WorkPageProps } from '../lib/work';
+import ArrowLeftIcon from './ArrowLeftIcon';
+import './CaseStudy.css';
+import './Lightbox.css';
+import TheReadingProgress from './TheReadingProgress';
+import ToolsList from './ToolsList';
+import WorkToc from './WorkToc';
+
+interface Props extends WorkPageProps {
+  locale: Locale;
+}
+
+const { entry, isFallback, locale } = Astro.props;
+const { Content, headings } = await render(entry);
+
+// Matches the Nuxt app's `toc.depth: 1`: second-level headings only.
+const tocLinks = headings
+  .filter(({ depth }) => depth === 2)
+  .map(({ slug, text }) => ({ id: slug, text }));
+---
+
+<Base
+  locale={locale}
+  title={entry.data.title}
+  description={entry.data.description}
+>
+  <TheReadingProgress client:idle />
+
+  <div class="wrapper">
+    <div class="content-container wrapper with-sidebar">
+      <main class="case-study">
+        <a
+          href={workPath[locale]}
+          class="slug-back link"
+        >
+          <ArrowLeftIcon />
+          {t(locale, 'navigation.work')}
+        </a>
+
+        {
+          isFallback && (
+            // Only French falls back, so only the French table has this key.
+            <div>{t(locale, 'common.postTranslationMissing' as MessageKey)}</div>
+          )
+        }
+
+        <div class="nuxt-content">
+          <Content />
+        </div>
+
+        {
+          entry.data.tools.length > 0 && (
+            <section>
+              <h2 class="heading-2 built-with-section">
+                {t(locale, 'work.builtWith')}
+              </h2>
+
+              <ToolsList tools={entry.data.tools} />
+            </section>
+          )
+        }
+      </main>
+
+      <aside class="toc-sidebar stack">
+        {
+          tocLinks.length > 0 && (
+            <section>
+              <h2 class="heading-2">{t(locale, 'work.onThisPage')}</h2>
+
+              <WorkToc
+                client:visible
+                links={tocLinks}
+              />
+            </section>
+          )
+        }
+
+        {
+          entry.data.links?.length && (
+            <section class="work-links">
+              <h2 class="heading-2">{t(locale, 'work.links')}</h2>
+
+              <ul class="work-links__list stack list-bare">
+                {entry.data.links.map(({ href, title }) => (
+                  <li>
+                    <a
+                      class="link link--arrow"
+                      href={href}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Opening is declarative (invoker commands); closing on any click is not.
+  document
+    .querySelectorAll<HTMLDialogElement>('dialog.lightbox')
+    .forEach((dialog) => dialog.addEventListener('click', () => dialog.close()));
+</script>
