@@ -6,7 +6,9 @@ import { rehypeCaseStudy } from './src/lib/rehype-case-study';
 export default defineConfig({
   // Case study media lives in the Nuxt app's `public/`; share it rather than copy it.
   publicDir: '../public',
-  trailingSlash: 'always',
+  // Pages build to `slug/index.html` either way; 'ignore' just stops dev
+  // from 404ing on a URL typed without the slash.
+  trailingSlash: 'ignore',
   integrations: [react()],
   markdown: {
     processor: unified({

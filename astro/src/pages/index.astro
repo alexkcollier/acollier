@@ -1,0 +1,50 @@
+---
+// Prototype entry point: the `/work/` index isn't ported, so link every
+// generated case study directly.
+import Base from '../layouts/Base.astro';
+import { locales, workPath } from '../lib/i18n';
+import { getWorkPaths } from '../lib/work';
+
+const sections = await Promise.all(
+  locales.map(async (locale) => ({
+    locale,
+    pages: (await getWorkPaths(locale)).map(({ params, props }) => ({
+      href: `${workPath[locale]}${params.slug}/`,
+      title: props.entry.data.title,
+      isFallback: props.isFallback,
+    })),
+  })),
+);
+---
+
+<Base
+  locale="en"
+  title="Astro prototype"
+  description="Case study pages rebuilt in Astro + React"
+>
+  <main class="wrapper stack">
+    <h1>Astro prototype</h1>
+
+    {
+      sections.map(({ locale, pages }) => (
+        <section>
+          <h2 class="heading-2">{locale.toUpperCase()}</h2>
+
+          <ul class="stack list-bare">
+            {pages.map(({ href, title, isFallback }) => (
+              <li>
+                <a
+                  class="link"
+                  href={href}
+                >
+                  {title}
+                </a>
+                {isFallback && <span class="text-muted"> (English fallback)</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </main>
+</Base>
