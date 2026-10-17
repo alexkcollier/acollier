@@ -41,3 +41,9 @@ CUBE CSS, cascade layers declared once in `layers.css`, and tokens split between
 **2026-10-17: TypeScript 6 until Volar-based tools support TypeScript 7.**
 
 TypeScript 7 doesn't yet expose the API that Volar-based editor and type-check tools need; Microsoft expects it in 7.1. Revisit once that ships and Volar adopts it.
+
+## D-007
+
+**2026-10-17: Don't fix the Nuxt site's French Schedio bug before cutover (resolves Q-005).**
+
+`/fr/projets/schedio/` (and any French document sharing its slug with an English one) serves the English text on the current site. The new site already serves the French document, so the fix arrives with the cutover. Fixing the Nuxt app first would be throwaway work.

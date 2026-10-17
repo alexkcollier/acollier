@@ -79,6 +79,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 - [ ] SEO: titles, descriptions, Open Graph, `hreflang`, sitemap.
 - [ ] Redirects for any URLs that change.
+- [ ] French documents sharing a slug with English ones serve the French text (fixes the Nuxt bug left in place by [D-007](./DECISIONS.md#d-007)).
 - [ ] Analytics (gtag, production only) and Sentry.
 - [ ] Image resizing (replaces `@nuxt/image`).
 - [ ] Content fetch at build time (replaces `@nuxt/content`'s git source and `scripts/fetch-prompts.js`).
@@ -97,4 +98,3 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 - **Q-002: Colophon page?** A "how this site is built" page. Not yet convinced.
 - **Q-003: Live demos in case studies?** Probably only feasible for older work.
 - **Q-004: How does the chat look on a long-read case study page?** Docked panel, overlay, or inline?
-- **Q-005: Does the current site's FR Schedio bug need fixing before cutover?** `/fr/projets/schedio/` serves the English document even though a French one exists.
