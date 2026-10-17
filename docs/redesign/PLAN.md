@@ -1,0 +1,100 @@
+# Redesign and migration plan
+
+The living plan for redesigning acollier.ca and moving it off Nuxt. Check progress against it, and update it as work lands. Decisions and their reasons go in [`DECISIONS.md`](./DECISIONS.md), numbered and dated. This file links to them rather than repeating them.
+
+**For agent sessions:** read this file and `DECISIONS.md` before starting redesign work. When you finish something, tick it here. When something gets decided, add an entry to `DECISIONS.md`. When a question comes up, add it under [Open questions](#open-questions).
+
+## Goals
+
+- **The site reflects UX and frontend work in 2026.** Design engineering, design systems, AI product experiences and agentic interfaces, shown through the site itself as much as described.
+- **The agent is the primary way in.** Home centres on the chat, and the assistant is part of every page, not a sidebar bolted on ([D-004](./DECISIONS.md#d-004)).
+- **Traditional browsing stays first class.** Every case study is a real, linkable, statically generated page that works without the chat or JavaScript.
+- **Better tooling and code ergonomics:** React and TypeScript, explicit imports, editor tooling that works ([D-001](./DECISIONS.md#d-001)).
+
+## Constraints
+
+- Static generation on Netlify; Netlify Functions for chat and mail.
+- Bilingual (EN default, FR under `/fr/`), with English fallback where French is missing.
+- Content stays in the separate content repo, which may change shape as part of this work.
+- Keep the CSS architecture: CUBE, cascade layers, tokens ([D-005](./DECISIONS.md#d-005)). Token values are open.
+- TypeScript 6 until Volar-based tooling supports TS 7 ([D-006](./DECISIONS.md#d-006)).
+
+## Current state
+
+- `astro/` holds a prototype of the case study page: Astro 7 + React, sharing content, CSS, i18n strings and `public/` with the Nuxt app. See `astro/README.md`.
+- The Nuxt app in `app/` is still production.
+
+## Workstreams
+
+### 0. Framework decision
+
+- [ ] Spike: persistent streaming chat in the Astro prototype. Pass criteria:
+  - [ ] The conversation, including a response mid-stream, survives navigation, including back/forward.
+  - [ ] The agent can trigger navigation and scroll to a section.
+  - [ ] The page knows what the agent is showing, and the agent knows what page and section the visitor is on.
+  - [ ] Static pages still render fully without JavaScript.
+- [ ] Decide Astro vs React Router v7 (prerendered); record it in `DECISIONS.md` (Q-001).
+
+### 1. Information architecture and content
+
+- [ ] Inventory existing content: case studies, about, résumé, system prompt sources.
+- [ ] Define the page set and navigation model, with chat at the centre.
+- [ ] Define what the agent can do beyond answering: navigate, cite and link sections, show case study cards, suggest follow-ups.
+- [ ] Content repo: structured frontmatter for summaries, role, timeframe and outcomes (for cards, and to ground the agent).
+- [ ] Content repo: update the system prompt build to use the new structure.
+- [ ] Fill French content gaps, or decide which pages stay English-only.
+
+### 2. Design foundations
+
+- [ ] Type scale, colour, spacing, motion: revise token values.
+- [ ] Layout grid and the page shell with a persistent assistant surface.
+- [ ] Check both themes and phone width at each step.
+
+### 3. App shell
+
+- [ ] Navbar redesign.
+- [ ] Reading progress redesign.
+- [ ] Assistant surface: placement, collapse and expand, mobile behaviour.
+- [ ] Theme switcher.
+- [ ] Locale switcher.
+
+### 4. Assistant
+
+- [ ] Port the chat UI to React: streaming, markdown rendering, scroll button, errors.
+- [ ] Persist conversation state across navigation and reloads.
+- [ ] Page context to the agent (replaces today's `currentPath`).
+- [ ] Agent actions: navigation, links to sections, rich cards.
+- [ ] Backend changes in `functions/chat.mts` as needed.
+- [ ] Local LLM for development (issue #650).
+
+### 5. Pages
+
+- [ ] Home (chat-centred).
+- [ ] Work index.
+- [ ] Case study (rework the prototype's page).
+- [ ] About + contact (contact form → `functions/mail.mts`).
+- [ ] 404.
+
+### 6. Parity and cutover
+
+- [ ] SEO: titles, descriptions, Open Graph, `hreflang`, sitemap.
+- [ ] Redirects for any URLs that change.
+- [ ] Analytics (gtag, production only) and Sentry.
+- [ ] Image resizing (replaces `@nuxt/image`).
+- [ ] Content fetch at build time (replaces `@nuxt/content`'s git source and `scripts/fetch-prompts.js`).
+- [ ] Netlify build command and publish dir.
+- [ ] Remove the Nuxt app; update `CLAUDE.md`, `README.md` and `.claude/rules/`.
+
+### Quality gates (every page, before cutover)
+
+- [ ] Keyboard and screen reader pass, including the chat.
+- [ ] JavaScript budget agreed and met.
+- [ ] Both themes, phone width, reduced motion.
+
+## Open questions
+
+- **Q-001: Astro or React Router v7?** Chat-first means one persistent React tree with shared state, which React Router v7 gives natively and Astro needs a client router and `transition:persist` for. Workstream 0 decides it.
+- **Q-002: Colophon page?** A "how this site is built" page. Not yet convinced.
+- **Q-003: Live demos in case studies?** Probably only feasible for older work.
+- **Q-004: How does the chat look on a long-read case study page?** Docked panel, overlay, or inline?
+- **Q-005: Does the current site's FR Schedio bug need fixing before cutover?** `/fr/projets/schedio/` serves the English document even though a French one exists.

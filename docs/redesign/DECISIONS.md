@@ -1,0 +1,43 @@
+# Decision log
+
+Decisions for the redesign and migration, newest last. Each entry is numbered and dated and says what was decided, why, and what it rules out. Don't edit a past decision: add a new entry that supersedes it, and mark the old one **Superseded by D-xxx**.
+
+## D-001
+
+**2026-10-17: Move from Nuxt/Vue to React.**
+
+Reasons: job-market alignment, the React ecosystem, and ergonomics. Nuxt's auto-imports and the mixed-file tooling (Volar) make LSP and editor support unreliable, especially in Neovim. The framework (Astro or React Router v7) is still open; see Q-001 in the plan.
+
+Ruled out: Next.js, as too much overhead for a statically generated site.
+
+## D-002
+
+**2026-10-17: Stay statically generated on Netlify.**
+
+Pages are prerendered HTML. Dynamic behaviour goes through Netlify Functions (chat, mail).
+
+## D-003
+
+**2026-10-17: Redesign alongside the migration, built fresh, and cut over all at once.**
+
+Porting the Vue components and then redesigning them would mean writing every component twice. The new presentation is built from scratch. What doesn't depend on the design carries over: the content repo and schema, the i18n tables, the Netlify Functions, `public/`, and the CSS architecture. The switch happens in one go, because serving one static site from two frameworks page by page isn't worth the routing work.
+
+The design is done in code, iterating in the browser, with no mockups.
+
+## D-004
+
+**2026-10-17: The agent is the primary experience, with browsing fully supported.**
+
+Home centres on the chat, and the assistant is integral to every page. Every case study remains a linkable, statically generated page that works without the chat. The content repo may change to support this, for example with structured fields that ground the agent and drive cards.
+
+## D-005
+
+**2026-10-17: Keep the CSS architecture.**
+
+CUBE CSS, cascade layers declared once in `layers.css`, and tokens split between `tokens.css` and `theme.css`, as described in `.claude/rules/css.md`. Token values are expected to change.
+
+## D-006
+
+**2026-10-17: TypeScript 6 until Volar-based tools support TypeScript 7.**
+
+TypeScript 7 doesn't yet expose the API that Volar-based editor and type-check tools need; Microsoft expects it in 7.1. Revisit once that ships and Volar adopts it.

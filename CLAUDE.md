@@ -14,6 +14,10 @@ pnpm format          # Prettier
 
 There are no tests.
 
+## Redesign in progress
+
+The site is being redesigned and moved off Nuxt. Before any redesign or migration work, read `docs/redesign/PLAN.md` (workstreams, open questions) and `docs/redesign/DECISIONS.md` (numbered decision log). Tick off progress in the plan as work lands, and log new decisions rather than editing old ones. The prototype lives in `astro/`. Everything below describes the current Nuxt app, which is still production.
+
 ## Architecture
 
 This is a personal portfolio site (acollier.ca) built with **Nuxt 4** + Vue 3, deployed to Netlify as a statically generated site (`nuxi generate`). The Nuxt 4 app directory convention puts all app code under `app/`.
