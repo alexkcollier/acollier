@@ -45,7 +45,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 1. Information architecture and content
 
-- [ ] Inventory existing content: case studies, about, résumé, system prompt sources.
+- [x] Inventory existing content: case studies, about, résumé, system prompt sources. See [`inventory.md`](./inventory.md).
 - [ ] Define the page set and navigation model, with chat at the centre.
 - [ ] Define what the agent can do beyond answering: navigate, cite and link sections, show case study cards, suggest follow-ups.
 - [ ] Content repo: structured frontmatter for summaries, role, timeframe and outcomes (for cards, and to ground the agent).
