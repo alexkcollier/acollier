@@ -99,3 +99,11 @@ Candidate fields: `summary`, `role`, `client`, `period`, `outcomes`, plus `trans
 Schedio, the environmental testing app and the DNA test UI stay as they are: shorter narratives without the TL;DR → Context → What I did → Outcome skeleton the newer studies share. They aren't rewritten. The work index presents them more lightly, and their structured frontmatter (D-013) supplies the summary and outcome the body lacks. The tier is marked in frontmatter; the exact field is part of the schema work.
 
 Ruled out: rewriting them to the new skeleton (high cost for older work) and retiring them (Schedio still supports the design-systems story).
+
+## D-015
+
+**2026-10-18: Links between case studies are typed references, resolved through `translationKey`.**
+
+Case study bodies link to each other with `work:<translationKey>` (optionally `#section`) instead of hard-coded paths like `/work/focus-recommendations`. The renderer resolves them to the right URL for the page's locale (D-011), falling back to the English document where no translation exists, and flags references that don't resolve at build time. Hard-coded paths break in French and whenever a slug changes.
+
+This is the same reference syntax proposed for assistant replies (Q-008); adopting it for content doesn't decide that question.

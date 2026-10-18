@@ -1,6 +1,6 @@
 # Case study frontmatter: draft schema
 
-**Status: draft for review.** Implements [D-013](./DECISIONS.md#d-013) (structured frontmatter), [D-011](./DECISIONS.md#d-011) (`translationKey`) and [D-014](./DECISIONS.md#d-014) (archive tier). Once agreed, this replaces the schema in the Nuxt app's `content.config.ts` and the prototype's `astro/src/content.config.ts`.
+**Status: draft; open questions resolved, `TODO` values still to confirm.** Implements [D-013](./DECISIONS.md#d-013) (structured frontmatter), [D-011](./DECISIONS.md#d-011) (`translationKey`) and [D-014](./DECISIONS.md#d-014) (archive tier). Once agreed, this replaces the schema in the Nuxt app's `content.config.ts` and the prototype's `astro/src/content.config.ts`.
 
 ## Fields
 
@@ -107,9 +107,9 @@ tools: [...] # unchanged
 links: [...] # unchanged
 ```
 
-## Open questions
+## Resolved
 
-1. **Body duplication.** The newer studies state role, stack and timeline as prose under "Context". Once the header renders them from frontmatter, should that prose come out of the body?
-2. **Internal links in bodies** are hard-coded English paths (`/work/focus-recommendations` in the Agentic Analysis Report). They break in French (D-011) and when slugs change. They could become typed references (`work:focus-recommendations`, Q-008) resolved through `translationKey`.
-3. **Tools are repeated** with the same icon and URL in every file. A shared registry (`tools: [react, typescript, figma]`) would remove the duplication and drift.
-4. **Does `company` cover agency work?** At Volume7, the client and the employer differ. It might need `client` as well.
+1. **Body duplication:** the prose under "Context" stays in the body, even where the header also renders `role` and `period`.
+2. **Internal links in bodies** become typed references resolved through `translationKey` ([D-015](./DECISIONS.md#d-015)).
+3. **Tools:** the section is being rethought rather than refactored ([Q-009](./PLAN.md#open-questions)). The schema keeps today's shape until then.
+4. **`client`:** not added. Clients are often confidential, so `company` is always the employer.
