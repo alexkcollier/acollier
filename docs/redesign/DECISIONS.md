@@ -47,3 +47,13 @@ TypeScript 7 doesn't yet expose the API that Volar-based editor and type-check t
 **2026-10-17: Don't fix the Nuxt site's French Schedio bug before cutover (resolves Q-005).**
 
 `/fr/projets/schedio/` (and any French document sharing its slug with an English one) serves the English text on the current site. The new site already serves the French document, so the fix arrives with the cutover. Fixing the Nuxt app first would be throwaway work.
+
+## D-008
+
+**2026-10-18: The agent navigates conservatively, and never over the visitor.**
+
+- By default, the agent offers navigation as a link in its reply.
+- It navigates on its own only when the visitor explicitly asks to go somewhere ("take me to…", "open…").
+- If the visitor navigates during a turn, any navigation the agent attempts later in that turn is suppressed and offered as a link instead.
+
+Why: unrequested navigation is disorienting and takes control away from the visitor. The framework spike's mock agent navigated eagerly; that was a test convenience, not the intended behaviour.
