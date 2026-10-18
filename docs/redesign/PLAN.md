@@ -33,7 +33,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
   - [x] The agent can trigger navigation and scroll to a section.
   - [x] The page knows what the agent is showing, and the agent knows what page and section the visitor is on.
   - [x] Static pages still render fully without JavaScript.
-- [ ] Decide Astro vs React Router v7 (prerendered); record it in `DECISIONS.md` (Q-001).
+- [x] Decide Astro vs React Router v7 (prerendered): Astro ([D-009](./DECISIONS.md#d-009)).
 
 **Spike results (2026-10-18).** All criteria pass, using a mock agent (`astro/src/lib/mock-agent.ts`) rather than the real chat function.
 
@@ -72,9 +72,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 - [ ] Port the chat UI to React: streaming, markdown rendering, scroll button, errors.
 - [ ] Persist conversation state across navigation and reloads.
 - [ ] Page context to the agent (replaces today's `currentPath`).
-- [ ] Agent actions: navigation, links to sections, rich cards. Navigation follows [D-008](./DECISIONS.md#d-008).
-- [ ] Reply protocol: stream text and tool calls as events (server-sent events or NDJSON) instead of plain text.
-- [ ] Action results go back to the model with the visitor's next message (Q-006).
+- [ ] Links in replies navigate client-side and keep the conversation; hash links highlight their section with `:target` ([D-008](./DECISIONS.md#d-008), [D-010](./DECISIONS.md#d-010)). This replaces the spike's mock actions and its highlight store.
 - [ ] Conversation persistence: `sessionStorage` per tab for now; revisit.
 - [ ] Backend changes in `functions/chat.mts` as needed.
 - [ ] Local LLM for development (issue #650).
@@ -106,9 +104,8 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ## Open questions
 
-- **Q-001: Astro or React Router v7?** Chat-first means one persistent React tree with shared state, which React Router v7 gives natively and Astro needs a client router and `transition:persist` for. Workstream 0 decides it.
 - **Q-002: Colophon page?** A "how this site is built" page. Not yet convinced.
 - **Q-003: Live demos in case studies?** Probably only feasible for older work.
 - **Q-004: How does the chat look on a long-read case study page?** Docked panel, overlay, or inline?
-- **Q-006: How do action results reach the model?** Proposed: the server tells the model a tool call was dispatched so the reply keeps streaming. The browser records what actually happened (navigated, offered as a link, suppressed, section not found) and sends it as tool results with the next message. The model must phrase actions as attempts, since it can't know the outcome within the turn.
-- **Q-007: Who owns conversation history?** Today the browser sends the full message list, the Gemini path uses only the last message plus `previous_interaction_id` (history stored by Gemini, `store: true`), and the Ollama path uses the full list. Once the browser persists the transcript, a lost or expired interaction ID means a conversation the model no longer remembers. Options: the browser owns the history and sends it in full (the interaction ID becomes an optional optimisation), or Gemini owns it and the browser stores the ID and handles expiry. Also consider that `store: true` keeps conversations on Google's side.
+- **Q-006: How do action results reach the model?** Deferred: only relevant once structured actions exist ([D-010](./DECISIONS.md#d-010)). Proposed: the server tells the model a tool call was dispatched so the reply keeps streaming. The browser records what actually happened (navigated, offered as a link, suppressed, section not found) and sends it as tool results with the next message. The model must phrase actions as attempts, since it can't know the outcome within the turn.
+- **Q-007: Who owns conversation history?** Deferred: there's no real persistence yet, so it doesn't bite. Today the browser sends the full message list, the Gemini path uses only the last message plus `previous_interaction_id` (history stored by Gemini, `store: true`), and the Ollama path uses the full list. Once the browser persists the transcript, a lost or expired interaction ID means a conversation the model no longer remembers. Options: the browser owns the history and sends it in full (the interaction ID becomes an optional optimisation), or Gemini owns it and the browser stores the ID and handles expiry. Also consider that `store: true` keeps conversations on Google's side.

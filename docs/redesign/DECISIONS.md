@@ -57,3 +57,17 @@ TypeScript 7 doesn't yet expose the API that Volar-based editor and type-check t
 - If the visitor navigates during a turn, any navigation the agent attempts later in that turn is suppressed and offered as a link instead.
 
 Why: unrequested navigation is disorienting and takes control away from the visitor. The framework spike's mock agent navigated eagerly; that was a test convenience, not the intended behaviour.
+
+## D-009
+
+**2026-10-18: Stay on Astro (resolves Q-001).**
+
+The framework spike passed every criterion in Astro: a reply survives navigation mid-stream and through back/forward, the agent can navigate and point at a section, page and agent share context, and pages render without JavaScript. The friction was small and known: per-page scripts must listen for `astro:page-load`, and shared state between islands is hand-rolled. Astro keeps content collections and static-first pages, which React Router v7 would have meant rebuilding.
+
+Revisit if the agent needs to render components into page content (for example, inline cards inside a case study). That is where a single React tree would clearly win. The React components, rehype plugin, i18n and CSS would all carry over.
+
+## D-010
+
+**2026-10-18: Agent actions start as links, not tool calls.**
+
+The current chat has no tool calls; replies are plain text. Under D-008, navigation is offered as markdown links in the reply. The client router turns clicks on them into client-side navigations, so the conversation survives, and hash links (`/work/schedio/#outcome`) point at sections, with `:target` styling for the highlight. Structured actions (tool calls, an event-stream reply format, returning action results to the model) are deferred until something needs them, such as explicit "take me there" navigation.
