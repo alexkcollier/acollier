@@ -61,5 +61,5 @@ The assistant is also a resizable sidebar on every page, through the default lay
 2. **Translations need an explicit key.** Decided: a `translationKey` field ([D-011](./DECISIONS.md#d-011)).
 3. **Structured frontmatter serves three consumers at once** (decided, [D-013](./DECISIONS.md#d-013)): cards (role, timeframe, outcome line), the assistant (grounding and typed references), and the case study header (summary block). Candidates: `summary`, `role`, `client`, `period`, `outcomes`, `translationKey`.
 4. **The prompt should carry a catalog, not raw files.** Typed references need valid IDs (slug and section per locale), not verbatim markdown with image tags. This is also where `get_case_study` would eventually take over.
-5. **The old and new formats need a decision:** bring the older studies up to the new structure, keep them as a lighter "archive" tier, or retire some.
+5. **The old and new formats:** decided, the older studies become an archive tier ([D-014](./DECISIONS.md#d-014)).
 6. **Media could move to the content repo** so a case study is self-contained. That's optional, and cuts across the image-resizing work in workstream 6.

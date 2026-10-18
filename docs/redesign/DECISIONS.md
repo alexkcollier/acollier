@@ -91,3 +91,11 @@ This repo's `app/assets/data/work-experience.ts` is a prose version for the Abou
 **2026-10-18: Add structured frontmatter to case studies.**
 
 Candidate fields: `summary`, `role`, `client`, `period`, `outcomes`, plus `translationKey` (D-011). They serve cards, the case study header and the assistant (grounding and typed references) from one source. The exact schema is defined in workstream 1.
+
+## D-014
+
+**2026-10-18: The older case studies become an archive tier.**
+
+Schedio, the environmental testing app and the DNA test UI stay as they are: shorter narratives without the TL;DR → Context → What I did → Outcome skeleton the newer studies share. They aren't rewritten. The work index presents them more lightly, and their structured frontmatter (D-013) supplies the summary and outcome the body lacks. The tier is marked in frontmatter; the exact field is part of the schema work.
+
+Ruled out: rewriting them to the new skeleton (high cost for older work) and retiring them (Schedio still supports the design-systems story).
