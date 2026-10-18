@@ -71,3 +71,23 @@ Revisit if the agent needs to render components into page content (for example, 
 **2026-10-18: Agent actions start as links, not tool calls.**
 
 The current chat has no tool calls; replies are plain text. Under D-008, navigation is offered as markdown links in the reply. The client router turns clicks on them into client-side navigations, so the conversation survives, and hash links (`/work/schedio/#outcome`) point at sections, with `:target` styling for the highlight. Structured actions (tool calls, an event-stream reply format, returning action results to the model) are deferred until something needs them, such as explicit "take me there" navigation.
+
+## D-011
+
+**2026-10-18: Link translations with a `translationKey` frontmatter field.**
+
+Each case study gets a `translationKey` shared by its English and French versions. French slugs stay French (`/fr/projets/interface-test-adn/`). The locale switcher and the assistant map between languages through the key, and English fallback applies only when no document in the locale has that key.
+
+Ruled out: shared slugs across locales, which would be simpler but leave French URLs in English.
+
+## D-012
+
+**2026-10-18: The résumé copies stay separate for now.**
+
+This repo's `app/assets/data/work-experience.ts` is a prose version for the About page; the content repo's `resume/work-experience.mts` is résumé-focused and feeds the assistant. The PDFs in `public/docs/` should match the content repo's copy, but drift is tolerable for the time being. Revisit if keeping them in step becomes a burden.
+
+## D-013
+
+**2026-10-18: Add structured frontmatter to case studies.**
+
+Candidate fields: `summary`, `role`, `client`, `period`, `outcomes`, plus `translationKey` (D-011). They serve cards, the case study header and the assistant (grounding and typed references) from one source. The exact schema is defined in workstream 1.

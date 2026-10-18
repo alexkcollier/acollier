@@ -57,9 +57,9 @@ The assistant is also a resizable sidebar on every page, through the default lay
 
 ## What this implies for the redesign
 
-1. **Résumé data needs one source.** It exists in three places that already disagree. The content repo is the natural home: it already feeds the assistant, and the About page and PDFs could be generated from it.
-2. **Translations need an explicit key.** Either shared slugs across locales, or a `translationOf` field. Without one, the locale switcher and the assistant can't map between languages.
-3. **Structured frontmatter would serve three consumers at once:** cards (role, timeframe, outcome line), the assistant (grounding and typed references), and the case study header (summary block). Candidates: `summary`, `role`, `client`, `period`, `outcomes`, `translationKey`.
+1. **Résumé data exists in three places.** Intentional for now: this repo's copy is prose for the About page, the content repo's copy is résumé-focused for the assistant ([D-012](./DECISIONS.md#d-012)).
+2. **Translations need an explicit key.** Decided: a `translationKey` field ([D-011](./DECISIONS.md#d-011)).
+3. **Structured frontmatter serves three consumers at once** (decided, [D-013](./DECISIONS.md#d-013)): cards (role, timeframe, outcome line), the assistant (grounding and typed references), and the case study header (summary block). Candidates: `summary`, `role`, `client`, `period`, `outcomes`, `translationKey`.
 4. **The prompt should carry a catalog, not raw files.** Typed references need valid IDs (slug and section per locale), not verbatim markdown with image tags. This is also where `get_case_study` would eventually take over.
 5. **The old and new formats need a decision:** bring the older studies up to the new structure, keep them as a lighter "archive" tier, or retire some.
 6. **Media could move to the content repo** so a case study is self-contained. That's optional, and cuts across the image-resizing work in workstream 6.
