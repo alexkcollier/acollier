@@ -33,7 +33,10 @@ const tocLinks = headings
 
   <div class="wrapper">
     <div class="content-container wrapper with-sidebar">
-      <main class="case-study">
+      <main
+        class="case-study"
+        data-agent-context="case study"
+      >
         <a
           href={workPath[locale]}
           class="slug-back link"
@@ -109,7 +112,12 @@ const tocLinks = headings
 
 <script>
   // Opening is declarative (invoker commands); closing on any click is not.
-  document
-    .querySelectorAll<HTMLDialogElement>('dialog.lightbox')
-    .forEach((dialog) => dialog.addEventListener('click', () => dialog.close()));
+  // Bundled scripts run once under the client router, so rebind per page.
+  document.addEventListener('astro:page-load', () =>
+    document
+      .querySelectorAll<HTMLDialogElement>('dialog.lightbox')
+      .forEach((dialog) =>
+        dialog.addEventListener('click', () => dialog.close()),
+      ),
+  );
 </script>

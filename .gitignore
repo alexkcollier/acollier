@@ -18,6 +18,8 @@ dist
 
 # Astro prototype
 .astro
+test-results
+playwright-report
 
 # junk
 .DS_Store

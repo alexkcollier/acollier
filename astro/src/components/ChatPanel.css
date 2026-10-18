@@ -1,0 +1,55 @@
+/* Spike styling: just enough to use the panel, not a design. */
+@layer block {
+  .chat-panel {
+    background-color: var(--color-surface-panel);
+    border-inline-start: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    width: 100%;
+
+    @media screen and (width > 960px) {
+      flex-shrink: 0;
+      height: 100%;
+      width: 24rem;
+    }
+  }
+
+  .chat-panel__context {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    margin: 0;
+  }
+
+  .chat-panel__log {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    overflow-y: auto;
+  }
+
+  .chat-panel__message {
+    background-color: var(--color-surface-sunken);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+  }
+
+  .chat-panel__form {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .chat-panel__input {
+    flex: 1;
+  }
+}
+
+@layer exception {
+  .chat-panel__message[data-role='user'] {
+    align-self: flex-end;
+    background-color: var(--color-surface-hover);
+  }
+}

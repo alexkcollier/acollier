@@ -1,5 +1,7 @@
+import type { MarkdownHeading } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Locale } from './i18n';
+import { workPath, type Locale } from './i18n';
+import type { CatalogEntry } from './mock-agent';
 
 export type WorkEntry = CollectionEntry<'work_en'> | CollectionEntry<'work_fr'>;
 
@@ -27,4 +29,19 @@ export async function getWorkPaths(locale: Locale) {
   ];
 
   return pages.map((props) => ({ params: { slug: props.entry.id }, props }));
+}
+
+/** What the agent can show in a locale: every case study and its sections. */
+export async function getCatalog(locale: Locale): Promise<CatalogEntry[]> {
+  const paths = await getWorkPaths(locale);
+
+  return paths.map(({ params, props: { entry } }) => ({
+    href: `${workPath[locale]}${params.slug}/`,
+    title: entry.data.title,
+    slug: params.slug,
+    // Markdown entries always carry headings; the store types metadata loosely.
+    sections: ((entry.rendered?.metadata?.headings ?? []) as MarkdownHeading[])
+      .filter(({ depth }) => depth === 2)
+      .map(({ slug, text }) => ({ id: slug, title: text })),
+  }));
 }

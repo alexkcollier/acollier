@@ -13,8 +13,11 @@ import '../../../app/assets/styles/elements.css';
 import '../../../app/assets/styles/forms.css';
 import './Base.css';
 
+import { ClientRouter } from 'astro:transitions';
 import layers from '../../../app/assets/styles/layers.css?raw';
+import ChatPanel from '../components/ChatPanel';
 import { htmlLang, type Locale } from '../lib/i18n';
+import { getCatalog } from '../lib/work';
 
 interface Props {
   locale: Locale;
@@ -23,6 +26,7 @@ interface Props {
 }
 
 const { locale, title, description } = Astro.props;
+const catalog = await getCatalog(locale);
 
 // Layer order is fixed by the first statement the browser parses, so it is
 // inlined ahead of every stylesheet. See `layers.css`.
@@ -48,6 +52,7 @@ const themeScript =
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <script is:inline set:html={themeScript} />
+    <ClientRouter />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="preconnect" href="https://fonts.gstatic.com" />
     <link
@@ -61,6 +66,12 @@ const themeScript =
         <div class="content">
           <slot />
         </div>
+
+        <ChatPanel
+          client:load
+          transition:persist="chat"
+          catalog={catalog}
+        />
       </div>
     </div>
   </body>

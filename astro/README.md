@@ -8,7 +8,10 @@ pnpm install
 pnpm dev     # localhost:4321/work/schedio/ and /fr/projets/schedio/
 pnpm build   # static output in dist/
 pnpm check   # type check (.astro, .ts, .tsx)
+pnpm test    # browser tests against the build (run pnpm build first)
 ```
+
+The tests use Playwright's Chromium (`pnpm exec playwright install chromium`). On WSL without root, Chromium is missing `libnss3` and `libnspr4`: unpack them with `apt-get download libnss3 libnspr4` and `dpkg -x`, then point `LD_LIBRARY_PATH` at the extracted `usr/lib/x86_64-linux-gnu`.
 
 Content is read from `CONTENT_DIR`, which defaults to the clone `@nuxt/content` caches under `../.data/`, so run the Nuxt app once first. A production build would clone the content repo itself.
 

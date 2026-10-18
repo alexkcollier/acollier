@@ -28,12 +28,20 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 0. Framework decision
 
-- [ ] Spike: persistent streaming chat in the Astro prototype. Pass criteria:
-  - [ ] The conversation, including a response mid-stream, survives navigation, including back/forward.
-  - [ ] The agent can trigger navigation and scroll to a section.
-  - [ ] The page knows what the agent is showing, and the agent knows what page and section the visitor is on.
-  - [ ] Static pages still render fully without JavaScript.
+- [x] Spike: persistent streaming chat in the Astro prototype. Pass criteria, each a test in `astro/tests/spike.spec.ts`:
+  - [x] The conversation, including a response mid-stream, survives navigation, including back/forward.
+  - [x] The agent can trigger navigation and scroll to a section.
+  - [x] The page knows what the agent is showing, and the agent knows what page and section the visitor is on.
+  - [x] Static pages still render fully without JavaScript.
 - [ ] Decide Astro vs React Router v7 (prerendered); record it in `DECISIONS.md` (Q-001).
+
+**Spike results (2026-10-18).** All criteria pass, using a mock agent (`astro/src/lib/mock-agent.ts`) rather than the real chat function.
+
+- **How it works:** Astro's `ClientRouter` plus `transition:persist` on one React chat island in the base layout. A small module store (`astro/src/lib/agent-store.ts`) carries page context and agent focus between the chat and the page.
+- **Friction found:**
+  - Bundled scripts run once under the client router, so per-page setup must listen for `astro:page-load` (the lightbox needed this).
+  - Shared state between islands is hand-rolled; module singletons work because the router never reloads scripts.
+  - Every page ships React (about 66 KB gzipped) once the chat is on it.
 
 ### 1. Information architecture and content
 
