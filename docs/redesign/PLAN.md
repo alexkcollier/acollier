@@ -48,7 +48,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 - [x] Inventory existing content: case studies, about, résumé, system prompt sources. See [`inventory.md`](./inventory.md).
 - [ ] Define the page set and navigation model, with chat at the centre.
 - [ ] Define what the agent can do beyond answering: navigate, cite and link sections, show case study cards, suggest follow-ups.
-- [ ] Define the frontmatter schema ([D-013](./DECISIONS.md#d-013)): `summary`, `role`, `client`, `period`, `outcomes`, `translationKey` ([D-011](./DECISIONS.md#d-011)), and a tier marker for the archive ([D-014](./DECISIONS.md#d-014)).
+- [ ] Define the frontmatter schema (draft: [`frontmatter-schema.md`](./frontmatter-schema.md)) ([D-013](./DECISIONS.md#d-013)): `summary`, `role`, `client`, `period`, `outcomes`, `translationKey` ([D-011](./DECISIONS.md#d-011)), and a tier marker for the archive ([D-014](./DECISIONS.md#d-014)).
 - [ ] Content repo: add the new frontmatter to all 12 case studies.
 - [ ] Locale switcher and fallback resolve through `translationKey`.
 - [ ] Content repo: update the system prompt build to use the new structure.
