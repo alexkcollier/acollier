@@ -48,6 +48,20 @@ export const localeName: Record<Locale, string> = {
   fr: 'Français',
 };
 
+/** "Jul 2025 – May 2026", or "… – present" for ongoing work. */
+export function formatPeriod(
+  { start, end }: { start: string; end?: string },
+  locale: Locale,
+): string {
+  const format = new Intl.DateTimeFormat(htmlLang[locale], {
+    month: 'short',
+    year: 'numeric',
+  });
+  const month = (value: string) => format.format(new Date(`${value}-01T12:00`));
+
+  return `${month(start)} – ${end ? month(end) : t(locale, 'work.present')}`;
+}
+
 export const htmlLang: Record<Locale, string> = {
   en: 'en-CA',
   fr: 'fr-CA',

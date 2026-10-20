@@ -91,10 +91,6 @@ test('page and agent share context', async ({ page }) => {
     .locator('h2#documentation')
     .evaluate((el) => el.scrollIntoView({ block: 'start' }));
 
-  await expect(page.getByTestId('chat-context')).toHaveText(
-    /Schedio.*› Documentation/,
-  );
-
   await ask(page, 'where am I?');
   await expect(lastReply(page)).toHaveText(
     /Schedio.*case study.*"Documentation"/,

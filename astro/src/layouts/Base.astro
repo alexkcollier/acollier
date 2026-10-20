@@ -16,6 +16,7 @@ import './Base.css';
 import { ClientRouter } from 'astro:transitions';
 import layers from '../styles/layers.css?raw';
 import ChatPanel from '../components/ChatPanel';
+import type { Section } from '../components/ReadingCompanion';
 import TheNavbar from '../components/TheNavbar.astro';
 import { htmlLang, type Locale } from '../lib/i18n';
 import { getCatalog } from '../lib/work';
@@ -26,11 +27,11 @@ interface Props {
   description: string;
   /** The same page in the other language. */
   alternateHref: string;
-  /** Show reading progress in the navbar. */
-  showProgress?: boolean;
+  /** A long read's sections, for the navbar's reading companion. */
+  sections?: Section[];
 }
 
-const { locale, title, description, alternateHref, showProgress } = Astro.props;
+const { locale, title, description, alternateHref, sections } = Astro.props;
 const catalog = await getCatalog(locale);
 
 // Layer order is fixed by the first statement the browser parses, so it is
@@ -86,7 +87,7 @@ const themeScript = `(function () {
           <TheNavbar
             locale={locale}
             alternateHref={alternateHref}
-            showProgress={showProgress}
+            sections={sections}
           />
           <slot />
         </div>

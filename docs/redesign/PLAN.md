@@ -74,8 +74,8 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 - [x] Add Base UI (`@base-ui/react`) for interactive primitives ([D-018](./DECISIONS.md#d-018)). First use: the theme toggle.
 
-- [ ] Navbar: a floating pill ([D-017](./DECISIONS.md#d-017)), persisted across navigation. First pass: sticky in the content column, with name, Work, About, language and theme.
-- [ ] Reading progress: a redesigned bar ([D-016](./DECISIONS.md#d-016)). First pass: a hairline along the navbar pill's bottom edge.
+- [ ] Navbar: a floating pill ([D-017](./DECISIONS.md#d-017)), persisted across navigation. Sticky in the content column, opaque, with name, Work, About, language and theme. On case studies it carries the reading companion.
+- [ ] Reading progress ([D-016](./DECISIONS.md#d-016)): a ring in the navbar pill with a section counter and the current section, opening a menu of sections (replaces the sidebar table of contents). Supersedes the hairline first pass.
 - [ ] Assistant surface: centre stage on home, docked and collapsible elsewhere, a bottom input bar and sheet on phones ([D-016](./DECISIONS.md#d-016)).
 - [ ] Theme switcher.
 - [ ] Locale switcher.
@@ -97,7 +97,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 - [ ] Home: conversation centre stage, becoming the conversation view after the first message ([D-016](./DECISIONS.md#d-016)).
 - [ ] Work index, with the archive tier presented more lightly ([D-014](./DECISIONS.md#d-014)).
-- [ ] Case study (rework the prototype's page).
+- [ ] Case study. First pass (2026-10-20): header from frontmatter (title, summary, role · company · period, outcomes); one reading column; no back link or sidebar; footer with "Ask about this project" (prefills the chat), links, tools and next/previous.
 - [ ] About, ending in the contact form (→ `functions/mail.mts`) ([D-016](./DECISIONS.md#d-016)).
 - [ ] 404.
 

@@ -8,6 +8,8 @@ import { t, type Locale } from './i18n';
 /**
  * Reproduces the two things `@nuxt/content` did to case study markup:
  *
+ * - The body's `h1` is dropped: the page header renders the title from
+ *   frontmatter.
  * - `h2`–`h6` get their text wrapped in a link to their own id.
  * - Every `img` becomes the `ProseImg` lightbox: a button that opens a
  *   native `<dialog>` through invoker commands, so opening needs no script.
@@ -33,6 +35,10 @@ export function rehypeCaseStudy() {
 
       if (node.type !== 'element') {
         return [node];
+      }
+
+      if (node.tagName === 'h1') {
+        return [];
       }
 
       if (node.tagName === 'img') {

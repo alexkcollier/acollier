@@ -1,50 +1,104 @@
-/* Ported from the Nuxt app's `pages/work/[...slug].vue`. */
 @layer block {
-  .content-container {
-    --sidebar-content-min: 66%;
-    --sidebar-width: 17rem;
-    --wrapper-max: var(--bp-xl);
-
-    margin-block-start: var(--space-4);
+  /* One reading column; the chat dock sits beside it on wide screens. */
+  .case-study {
+    margin-inline: auto;
+    max-inline-size: 44rem;
   }
 
-  .slug-back {
-    align-items: center;
-    display: inline-flex;
-    gap: var(--space-2);
-    margin-block: var(--space-3) var(--space-2);
+  .case-study__header {
+    margin-block-end: var(--space-16);
   }
 
-  .toc-sidebar {
-    --stack-space: var(--space-16);
+  .case-study__title {
+    font-size: var(--text-5xl);
+    letter-spacing: var(--tracking-display);
+    margin-block: 0 var(--space-6);
+    text-wrap: balance;
+  }
 
-    /* `.with-sidebar` is a flex row, so this item stretches to the full
-       height of the content column by default and `sticky` has nothing to
-       travel through. */
-    align-self: start;
-    position: sticky;
-    top: 0;
+  .case-study__summary {
+    color: var(--color-text-muted);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    margin-block: 0;
+    text-wrap: pretty;
+  }
 
-    @media screen and (width <= 768px) {
-      display: none;
+  .case-study__notice {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    margin-block: var(--space-6) 0;
+  }
+
+  /* Facts sit between two hairlines, label over value. */
+  .case-study__facts {
+    border-block: 1px solid var(--color-border);
+    display: grid;
+    gap: var(--space-6) var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    margin-block: var(--space-12) 0;
+    padding-block: var(--space-6);
+
+    dt {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      margin-block-end: var(--space-1);
+    }
+
+    dd {
+      margin: 0;
     }
   }
 
-  .case-study__aside-heading {
+  .case-study__fact--wide {
+    grid-column: 1 / -1;
+  }
+
+  .case-study__outcomes {
+    margin: 0;
+
+    li {
+      margin-block-end: var(--space-1);
+    }
+  }
+
+  .case-study__footer {
+    border-block-start: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    margin-block-start: var(--space-20);
+    padding-block-start: var(--space-12);
+  }
+
+  .case-study__section-title {
     font-size: var(--text-base);
-    margin-block-end: var(--space-4);
+    margin-block: 0 var(--space-4);
   }
 
-  .work-links__list {
-    --stack-space: var(--space-6);
+  .case-study__links {
+    margin: 0;
+  }
 
-    &:not(:last-child) {
-      margin-bottom: inherit;
+  .case-study__neighbours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: space-between;
+  }
+
+  .case-study__neighbour {
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+
+    &:hover {
+      color: var(--color-link-hover);
     }
   }
 
-  .built-with-section:first-child {
-    margin-top: var(--space-8);
+  .case-study__neighbour--next {
+    margin-inline-start: auto;
+    text-align: end;
   }
 }
 

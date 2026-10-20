@@ -20,7 +20,6 @@
       position: fixed;
       z-index: var(--z-sticky);
 
-      .chat-panel__context,
       .chat-panel__log {
         display: none;
       }
@@ -31,12 +30,6 @@
       height: 100%;
       width: 24rem;
     }
-  }
-
-  .chat-panel__context {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    margin: 0;
   }
 
   .chat-panel__log {

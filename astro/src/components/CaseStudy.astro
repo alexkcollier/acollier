@@ -2,117 +2,168 @@
 import { render } from 'astro:content';
 import '../styles/prose.css';
 import Base from '../layouts/Base.astro';
-import { t, workPath, type Locale, type MessageKey } from '../lib/i18n';
-import { getAlternateHref, type WorkPageProps } from '../lib/work';
-import ArrowLeftIcon from './ArrowLeftIcon';
+import { formatPeriod, t, type Locale, type MessageKey } from '../lib/i18n';
+import {
+  getAlternateHref,
+  getNeighbours,
+  type WorkPageProps,
+} from '../lib/work';
+import AskAboutProject from './AskAboutProject';
 import './CaseStudy.css';
 import './Lightbox.css';
 import ToolsList from './ToolsList';
-import WorkToc from './WorkToc';
 
 interface Props extends WorkPageProps {
   locale: Locale;
 }
 
 const { entry, isFallback, locale } = Astro.props;
+const { title, summary, role, company, period, outcomes, tools, links } =
+  entry.data;
 const { Content, headings } = await render(entry);
 const alternateHref = await getAlternateHref(entry, locale);
+const { previous, next } = await getNeighbours(entry, locale);
 
-// Matches the Nuxt app's `toc.depth: 1`: second-level headings only.
-const tocLinks = headings
+const sections = headings
   .filter(({ depth }) => depth === 2)
-  .map(({ slug, text }) => ({ id: slug, text }));
+  .map(({ slug, text }) => ({ id: slug, title: text }));
+
+const facts = [
+  { label: t(locale, 'work.role'), value: role },
+  { label: t(locale, 'work.company'), value: company?.name },
+  { label: t(locale, 'work.period'), value: period && formatPeriod(period, locale) },
+].filter(({ value }) => value);
 ---
 
 <Base
   locale={locale}
-  title={entry.data.title}
+  title={title}
   description={entry.data.description}
   alternateHref={alternateHref}
-  showProgress
+  sections={sections}
 >
+  <main
+    class="case-study"
+    data-agent-context="case study"
+  >
+    <header class="case-study__header">
+      <h1 class="case-study__title">{title}</h1>
 
-  <div class="wrapper">
-    <div class="content-container wrapper with-sidebar">
-      <main
-        class="case-study"
-        data-agent-context="case study"
-      >
-        <a
-          href={workPath[locale]}
-          class="slug-back link"
-        >
-          <ArrowLeftIcon />
-          {t(locale, 'navigation.work')}
-        </a>
+      {summary && <p class="case-study__summary">{summary}</p>}
 
-        {
-          isFallback && (
-            // Only French falls back, so only the French table has this key.
-            <div>{t(locale, 'common.postTranslationMissing' as MessageKey)}</div>
-          )
-        }
+      {
+        isFallback && (
+          // Only French falls back, so only the French table has this key.
+          <p class="case-study__notice">
+            {t(locale, 'common.postTranslationMissing' as MessageKey)}
+          </p>
+        )
+      }
 
-        <div class="nuxt-content">
-          <Content />
-        </div>
+      {
+        (facts.length > 0 || outcomes?.length) && (
+          <dl class="case-study__facts">
+            {facts.map(({ label, value }) => (
+              <div class="case-study__fact">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
 
-        {
-          entry.data.tools.length > 0 && (
-            <section>
-              <h2 class="heading-2 built-with-section">
-                {t(locale, 'work.builtWith')}
-              </h2>
+            {outcomes?.length && (
+              <div class="case-study__fact case-study__fact--wide">
+                <dt>{t(locale, 'work.outcomes')}</dt>
+                <dd>
+                  <ul class="case-study__outcomes list-bare">
+                    {outcomes.map((outcome) => (
+                      <li>{outcome}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+        )
+      }
+    </header>
 
-              <ToolsList tools={entry.data.tools} />
-            </section>
-          )
-        }
-      </main>
-
-      <aside class="toc-sidebar stack">
-        {
-          tocLinks.length > 0 && (
-            <section>
-              <h2 class="case-study__aside-heading">
-                {t(locale, 'work.onThisPage')}
-              </h2>
-
-              <WorkToc
-                client:visible
-                links={tocLinks}
-              />
-            </section>
-          )
-        }
-
-        {
-          entry.data.links?.length && (
-            <section class="work-links">
-              <h2 class="case-study__aside-heading">
-                {t(locale, 'work.links')}
-              </h2>
-
-              <ul class="work-links__list stack list-bare">
-                {entry.data.links.map(({ href, title }) => (
-                  <li>
-                    <a
-                      class="link link--arrow"
-                      href={href}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      {title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-      </aside>
+    <div class="nuxt-content case-study__body">
+      <Content />
     </div>
-  </div>
+
+    <footer class="case-study__footer">
+      <AskAboutProject
+        client:visible
+        label={t(locale, 'work.askAboutProject')}
+        prompt={t(locale, 'work.askAboutProjectPrompt').replace('{title}', title)}
+      />
+
+      {
+        links?.length && (
+          <section>
+            <h2 class="case-study__section-title">{t(locale, 'work.links')}</h2>
+
+            <ul class="case-study__links list-bare">
+              {links.map(({ href, title: linkTitle }) => (
+                <li>
+                  <a
+                    class="link"
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {linkTitle} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        tools.length > 0 && (
+          <section>
+            <h2 class="case-study__section-title">
+              {t(locale, 'work.builtWith')}
+            </h2>
+
+            <ToolsList tools={tools} />
+          </section>
+        )
+      }
+
+      {
+        (previous || next) && (
+          <nav
+            class="case-study__neighbours"
+            aria-label={t(locale, 'navigation.work')}
+          >
+            {previous && (
+              <a
+                class="case-study__neighbour"
+                href={previous.href}
+                rel="prev"
+                aria-label={`${t(locale, 'work.previous')}: ${previous.title}`}
+              >
+                ← {previous.title}
+              </a>
+            )}
+            {next && (
+              <a
+                class="case-study__neighbour case-study__neighbour--next"
+                href={next.href}
+                rel="next"
+                aria-label={`${t(locale, 'work.next')}: ${next.title}`}
+              >
+                {next.title} →
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </footer>
+  </main>
 </Base>
 
 <script>

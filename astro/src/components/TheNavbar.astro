@@ -1,6 +1,6 @@
 ---
 import { localeName, locales, t, workPath, type Locale } from '../lib/i18n';
-import TheReadingProgress from './TheReadingProgress';
+import ReadingCompanion, { type Section } from './ReadingCompanion';
 import ThemeToggle from './ThemeToggle';
 import './TheNavbar.css';
 
@@ -8,11 +8,11 @@ interface Props {
   locale: Locale;
   /** The same page in the other language. */
   alternateHref: string;
-  /** Long reads show their progress along the pill's bottom edge. */
-  showProgress?: boolean;
+  /** On long reads, the pill shows reading progress and a section menu. */
+  sections?: Section[];
 }
 
-const { locale, alternateHref, showProgress = false } = Astro.props;
+const { locale, alternateHref, sections = [] } = Astro.props;
 const otherLocale = locales.find((l) => l !== locale)!;
 const home = locale === 'en' ? '/' : '/fr/';
 const aboutPath = locale === 'en' ? '/about/' : '/fr/a-propos/';
@@ -56,6 +56,23 @@ const links = [
       }
     </ul>
 
+    {
+      sections.length > 0 && (
+        <>
+          <span
+            class="navbar__divider"
+            aria-hidden="true"
+          />
+          <ReadingCompanion
+            client:load
+            sections={sections}
+            sectionProgress={t(locale, 'work.sectionProgress')}
+            sectionsLabel={t(locale, 'work.sections')}
+          />
+        </>
+      )
+    }
+
     <span
       class="navbar__divider"
       aria-hidden="true"
@@ -78,6 +95,5 @@ const links = [
       dark={t(locale, 'colorSwitcher.dark')}
     />
 
-    {showProgress && <TheReadingProgress client:idle />}
   </nav>
 </header>

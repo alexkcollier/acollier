@@ -1,6 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { getAgentState, setFocus, useAgentState } from '../lib/agent-store';
+import { getAgentState, setFocus } from '../lib/agent-store';
 import {
   streamReply,
   type AgentAction,
@@ -59,10 +59,23 @@ export default function ChatPanel({ catalog }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
-  const { page } = useAgentState();
   const logRef = useRef<HTMLOListElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setMessages(loadMessages()), []);
+
+  // Pages hand a question over ("Ask about this project") with a
+  // `chat:prefill` event; the visitor still decides whether to send it.
+  useEffect(() => {
+    const prefill = (event: Event) => {
+      setInput((event as CustomEvent<string>).detail);
+      inputRef.current?.focus();
+    };
+
+    document.addEventListener('chat:prefill', prefill);
+
+    return () => document.removeEventListener('chat:prefill', prefill);
+  }, []);
   useEffect(() => {
     saveMessages(messages);
     logRef.current?.lastElementChild?.scrollIntoView({ block: 'end' });
@@ -114,15 +127,6 @@ export default function ChatPanel({ catalog }: Props) {
       className="chat-panel"
       aria-label="Assistant"
     >
-      <p
-        className="chat-panel__context font-mono"
-        data-testid="chat-context"
-      >
-        {page
-          ? `${page.title}${page.sectionTitle ? ` › ${page.sectionTitle}` : ''}`
-          : '…'}
-      </p>
-
       <ol
         ref={logRef}
         className="chat-panel__log list-bare"
@@ -151,6 +155,7 @@ export default function ChatPanel({ catalog }: Props) {
           Ask about my work
         </label>
         <input
+          ref={inputRef}
           id="chat-input"
           className="chat-panel__input"
           value={input}
