@@ -66,7 +66,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 2. Design foundations
 
-- [ ] Type scale, colour, spacing, motion: revise token values. First pass on type (2026-10-19): Instrument Sans, no positive tracking, fluid display sizes, tighter heading tracking, less monospace. The prototype now owns its stylesheets in `astro/src/styles/`, forked from the Nuxt app's.
+- [ ] Type scale, colour, spacing, motion: revise token values. Type (2026-10-20): Hanken Grotesk (replacing a first pass with Instrument Sans), no positive tracking, fluid display sizes, tighter heading tracking, less monospace. The prototype now owns its stylesheets in `astro/src/styles/`, forked from the Nuxt app's.
 - [ ] Layout grid and the page shell with a persistent assistant surface.
 - [ ] Check both themes and phone width at each step.
 

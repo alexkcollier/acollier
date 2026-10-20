@@ -46,7 +46,7 @@
     /* ── Typography ─────────────────────────────────────────────────── */
 
     --font-body:
-      'Instrument Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto,
+      'Hanken Grotesk', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto,
       oxygen, ubuntu, cantarell, 'Helvetica Neue', sans-serif;
     --font-mono:
       'JetBrains Mono', menlo, monaco, consolas, 'Liberation Mono',
