@@ -107,3 +107,14 @@ Ruled out: rewriting them to the new skeleton (high cost for older work) and ret
 Case study bodies link to each other with `work:<translationKey>` (optionally `#section`) instead of hard-coded paths like `/work/focus-recommendations`. The renderer resolves them to the right URL for the page's locale (D-011), falling back to the English document where no translation exists, and flags references that don't resolve at build time. Hard-coded paths break in French and whenever a slug changes.
 
 This is the same reference syntax proposed for assistant replies (Q-008); adopting it for content doesn't decide that question.
+
+## D-016
+
+**2026-10-19: Adopt the information architecture proposal.**
+
+As set out in [`information-architecture.md`](./information-architecture.md): five pages (home, work index, case study, about, 404) at today's URLs, and one persistent conversation that is centre stage on home and docked everywhere else. Its open questions resolved as:
+
+- **About and Contact merge** into `/about/`, which ends in the contact form. `/contact/` redirects to `/about/#contact` (and the French equivalent to `/fr/a-propos/#contact`).
+- **After the first message, home becomes the conversation view,** still at `/`, with featured work reachable but out of the way.
+- **On phones, the chat is a compact input bar** that expands into a sheet over the page.
+- **Reading progress stays a bar, redesigned,** rather than folding into the table of contents.

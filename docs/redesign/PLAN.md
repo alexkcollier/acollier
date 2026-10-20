@@ -46,7 +46,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 ### 1. Information architecture and content
 
 - [x] Inventory existing content: case studies, about, résumé, system prompt sources. See [`inventory.md`](./inventory.md).
-- [ ] Define the page set and navigation model, with chat at the centre. Draft: [`information-architecture.md`](./information-architecture.md).
+- [x] Define the page set and navigation model, with chat at the centre: [`information-architecture.md`](./information-architecture.md), [D-016](./DECISIONS.md#d-016).
 - [ ] Define what the agent can do beyond answering: navigate, cite and link sections, show case study cards, suggest follow-ups.
 - [ ] Define the frontmatter schema (draft: [`frontmatter-schema.md`](./frontmatter-schema.md)) ([D-013](./DECISIONS.md#d-013)): `summary`, `role`, `client`, `period`, `outcomes`, `translationKey` ([D-011](./DECISIONS.md#d-011)), and a tier marker for the archive ([D-014](./DECISIONS.md#d-014)).
 - [ ] Content repo: add the new frontmatter to all 12 case studies. Drafted in acollier-content#3; awaiting review of inferred values.
@@ -66,8 +66,8 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 ### 3. App shell
 
 - [ ] Navbar redesign.
-- [ ] Reading progress redesign.
-- [ ] Assistant surface: placement, collapse and expand, mobile behaviour.
+- [ ] Reading progress: a redesigned bar ([D-016](./DECISIONS.md#d-016)).
+- [ ] Assistant surface: centre stage on home, docked and collapsible elsewhere, a bottom input bar and sheet on phones ([D-016](./DECISIONS.md#d-016)).
 - [ ] Theme switcher.
 - [ ] Locale switcher.
 
@@ -86,16 +86,16 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 5. Pages
 
-- [ ] Home (chat-centred).
+- [ ] Home: conversation centre stage, becoming the conversation view after the first message ([D-016](./DECISIONS.md#d-016)).
 - [ ] Work index, with the archive tier presented more lightly ([D-014](./DECISIONS.md#d-014)).
 - [ ] Case study (rework the prototype's page).
-- [ ] About + contact (contact form → `functions/mail.mts`).
+- [ ] About, ending in the contact form (→ `functions/mail.mts`) ([D-016](./DECISIONS.md#d-016)).
 - [ ] 404.
 
 ### 6. Parity and cutover
 
 - [ ] SEO: titles, descriptions, Open Graph, `hreflang`, sitemap.
-- [ ] Redirects for any URLs that change.
+- [ ] Redirects: `/contact/` → `/about/#contact`, and the French equivalent ([D-016](./DECISIONS.md#d-016)).
 - [ ] French documents sharing a slug with English ones serve the French text (fixes the Nuxt bug left in place by [D-007](./DECISIONS.md#d-007)).
 - [ ] Analytics (gtag, production only) and Sentry.
 - [ ] Image resizing (replaces `@nuxt/image`).
@@ -113,7 +113,6 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 - **Q-002: Colophon page?** A "how this site is built" page. Not yet convinced.
 - **Q-003: Live demos in case studies?** Probably only feasible for older work.
-- **Q-004: How does the chat look on a long-read case study page?** Docked panel, overlay, or inline?
 - **Q-006: How do action results reach the model?** Deferred: only relevant once structured actions exist ([D-010](./DECISIONS.md#d-010)). Proposed: the server tells the model a tool call was dispatched so the reply keeps streaming. The browser records what actually happened (navigated, offered as a link, suppressed, section not found) and sends it as tool results with the next message. The model must phrase actions as attempts, since it can't know the outcome within the turn.
 - **Q-007: Who owns conversation history?** Deferred: there's no real persistence yet, so it doesn't bite. Today the browser sends the full message list, the Gemini path uses only the last message plus `previous_interaction_id` (history stored by Gemini, `store: true`), and the Ollama path uses the full list. Once the browser persists the transcript, a lost or expired interaction ID means a conversation the model no longer remembers. Options: the browser owns the history and sends it in full (the interaction ID becomes an optional optimisation), or Gemini owns it and the browser stores the ID and handles expiry. Also consider that `store: true` keeps conversations on Google's side.
 - **Q-008: Reply format?** Leading option: markdown with a small vocabulary of typed references (for example `[the outcome](work:schedio#outcome)`), which the browser resolves against the catalog to locale-correct links, chips or cards. Unknown references degrade to plain text. Compared with plain links, it keeps URLs out of the model's hands, prevents broken links by construction, gives the UI something to render, and makes references checkable in evals. Compared with fully structured JSON, it streams naturally and is more reliable on small models. To be tested against real models (Gemini Flash-Lite and a local model, EN and FR) before it becomes a decision; if adopted, it supersedes D-010.

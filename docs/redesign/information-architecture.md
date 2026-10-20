@@ -1,6 +1,6 @@
 # Information architecture and navigation: proposal
 
-**Status: draft for review.** Builds on [D-004](./DECISIONS.md#d-004) (agent first, browsing first class), [D-008](./DECISIONS.md#d-008) (conservative navigation), [D-011](./DECISIONS.md#d-011) (`translationKey`) and [D-014](./DECISIONS.md#d-014) (archive tier). Open questions are marked **Q:** and collected at the end.
+**Status: accepted ([D-016](./DECISIONS.md#d-016)).** Builds on [D-004](./DECISIONS.md#d-004) (agent first, browsing first class), [D-008](./DECISIONS.md#d-008) (conservative navigation), [D-011](./DECISIONS.md#d-011) (`translationKey`) and [D-014](./DECISIONS.md#d-014) (archive tier). Open questions are marked **Q:** and collected at the end.
 
 ## Principles
 
@@ -58,12 +58,12 @@ Starter prompts adapt to the page through the page context the spike already pas
 ## Navigation
 
 - **Global navigation stays minimal:** name (to home), Work, About, the locale switch and the theme switch. The chat isn't a navigation item, because it's always present. Contact lives in About and in calls to action (**Q1**).
-- **Within a case study,** the table of contents is the main wayfinding. Reading progress could fold into it, showing how far through each section you are, instead of a separate bar under the navbar (**Q4**).
+- **Within a case study,** the table of contents is the main wayfinding. Reading progress stays a separate bar, redesigned (**Q4**).
 - **Layout pressure on wide screens:** content, table of contents and chat dock make three columns. Below about 1200 px, the table of contents would move into the case study header or collapse. This is the main layout problem for the design foundations work.
 
-## Open questions
+## Resolved questions
 
-- **Q1: Merge About and Contact?** Proposed: one `/about/` page ending in the contact form, with `/contact/` redirecting to `/about/#contact`. The alternative is to keep Contact as its own page.
-- **Q2: What does home become after the first message?** Proposed: it becomes the conversation view, still at `/`, with the featured work reachable but out of the way. The alternative is to keep the home layout with the conversation growing inside it.
-- **Q3: How does the chat work on phones?** Proposed: a compact input bar that expands into a sheet over the page. The alternative is a separate full-screen conversation view.
-- **Q4: Where does reading progress go?** Proposed: fold it into the table of contents. The alternatives are to redesign the bar or drop it.
+- **Q1:** About and Contact merge; `/contact/` redirects to `/about/#contact`.
+- **Q2:** After the first message, home becomes the conversation view, still at `/`.
+- **Q3:** On phones, the chat is a compact input bar that expands into a sheet.
+- **Q4:** Reading progress stays a bar, redesigned.
