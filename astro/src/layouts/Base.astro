@@ -2,19 +2,19 @@
 // The global stylesheets are the Nuxt app's own files, imported in the same
 // order as its `css` array. That order is documentation only — the cascade
 // order comes from the layer statement inlined below.
-import '../../../app/assets/styles/reset.css';
-import '../../../app/assets/styles/tokens.css';
-import '../../../app/assets/styles/theme.css';
-import '../../../app/assets/styles/base.css';
-import '../../../app/assets/styles/compositions.css';
-import '../../../app/assets/styles/utilities.css';
-import '../../../app/assets/styles/typography.css';
-import '../../../app/assets/styles/elements.css';
-import '../../../app/assets/styles/forms.css';
+import '../styles/reset.css';
+import '../styles/tokens.css';
+import '../styles/theme.css';
+import '../styles/base.css';
+import '../styles/compositions.css';
+import '../styles/utilities.css';
+import '../styles/typography.css';
+import '../styles/elements.css';
+import '../styles/forms.css';
 import './Base.css';
 
 import { ClientRouter } from 'astro:transitions';
-import layers from '../../../app/assets/styles/layers.css?raw';
+import layers from '../styles/layers.css?raw';
 import ChatPanel from '../components/ChatPanel';
 import { htmlLang, type Locale } from '../lib/i18n';
 import { getCatalog } from '../lib/work';

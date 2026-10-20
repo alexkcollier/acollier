@@ -15,6 +15,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 - **Clean and simple, not sterile.** Restraint with warmth: a considered type scale, real contrast, and a few deliberate moments of character rather than decoration everywhere.
 - **None of the generic AI-product look.** No left-bordered accent cards, no eyebrow labels over headings, no excessive all caps, no gradient-everything, no stacks of identical rounded cards with icons.
+- **Inspired by Scandinavian and Japanese minimalism.** Warm paper-and-ink neutrals, generous negative space, hairlines over shadows, one natural accent, and calm, precise type whose character comes from proportion and spacing.
 - **Motion is intentional and quick.** It explains a change (where something came from or went), never decorates. It is short, never blocks input, and never makes the visitor wait. Reduced motion is respected globally (`reduce-motion.css`).
 
 ## Constraints
