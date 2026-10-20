@@ -48,7 +48,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 - [x] Inventory existing content: case studies, about, résumé, system prompt sources. See [`inventory.md`](./inventory.md).
 - [x] Define the page set and navigation model, with chat at the centre: [`information-architecture.md`](./information-architecture.md), [D-016](./DECISIONS.md#d-016).
 - [ ] Define what the agent can do beyond answering: navigate, cite and link sections, show case study cards, suggest follow-ups.
-- [ ] Define the frontmatter schema (draft: [`frontmatter-schema.md`](./frontmatter-schema.md)) ([D-013](./DECISIONS.md#d-013)): `summary`, `role`, `client`, `period`, `outcomes`, `translationKey` ([D-011](./DECISIONS.md#d-011)), and a tier marker for the archive ([D-014](./DECISIONS.md#d-014)).
+- [ ] Define the frontmatter schema (draft: [`frontmatter-schema.md`](./frontmatter-schema.md)) ([D-013](./DECISIONS.md#d-013)): `summary`, `role`, `company`, `period`, `outcomes`, `featureImageAlt`, `translationKey` ([D-011](./DECISIONS.md#d-011)), and a tier marker for the archive ([D-014](./DECISIONS.md#d-014)).
 - [ ] Content repo: add the new frontmatter to all 12 case studies. Drafted in acollier-content#3; awaiting review of inferred values.
 - [ ] Content repo: replace hard-coded links between case studies with `work:` references ([D-015](./DECISIONS.md#d-015)). Tracked in acollier-content#4; blocked until cutover, because the Nuxt site would render them as broken links.
 - [ ] Renderer resolves `work:` references per locale and fails the build on unresolved ones.
