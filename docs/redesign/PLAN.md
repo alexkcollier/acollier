@@ -55,7 +55,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 - [ ] Locale switcher and fallback resolve through `translationKey`.
 - [ ] Content repo: update the system prompt build to use the new structure.
 - [ ] Re-evaluate how the agent learns the catalog (titles, URLs, section IDs per locale): system prompt or a tool. Section IDs are heading slugs, so renames and translations change them.
-- [ ] Fill French content gaps, or decide which pages stay English-only.
+- [x] Fill French content gaps, or decide which pages stay English-only. No gaps: all six case studies are translated ([`inventory.md`](./inventory.md)).
 
 ### 2. Design foundations
 
