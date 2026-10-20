@@ -31,7 +31,7 @@ function byReadingOrder(a: WorkEntry, b: WorkEntry): number {
  * A locale's case studies, in reading order. French gets every French
  * document, plus the English one for any `translationKey` French lacks.
  */
-async function getWorkPages(locale: Locale): Promise<WorkPageProps[]> {
+export async function getWorkPages(locale: Locale): Promise<WorkPageProps[]> {
   const english = await getCollection('work_en');
   const localized = locale === 'fr' ? await getCollection('work_fr') : english;
   const localizedKeys = new Set(localized.map(keyOf));

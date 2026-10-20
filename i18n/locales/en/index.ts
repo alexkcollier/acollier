@@ -18,6 +18,10 @@ export default {
     contact: 'Contact',
   },
   home: {
+    askHeading: 'Ask about my work',
+    prompt1: 'What kind of work does Alex do?',
+    prompt2: 'Show me the AI work',
+    prompt3: 'How does Alex work with developers?',
     tag: "I'm Alex. I build {0} digital experiences.",
     experienceType: 'thoughtful',
   },
@@ -50,6 +54,9 @@ export default {
     send: 'Send',
   },
   work: {
+    intro:
+      'Design and frontend work across AI products, design systems and data-heavy interfaces.',
+    archive: 'Earlier work',
     role: 'Role',
     company: 'Company',
     period: 'Period',

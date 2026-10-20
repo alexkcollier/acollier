@@ -26,6 +26,10 @@ export default <LangSchema>{
     contact: 'Contact',
   },
   home: {
+    askHeading: 'Pose une question sur mon travail',
+    prompt1: 'Quel genre de travail fait Alex ?',
+    prompt2: 'Montre-moi les projets en IA',
+    prompt3: 'Comment Alex travaille-t-il avec les développeurs ?',
     tag: "Moi, c'est Alex. Je donne forme aux expériences {0}.",
     experienceType: 'réfléchies',
   },
@@ -58,6 +62,9 @@ export default <LangSchema>{
     send: 'Envoyer',
   },
   work: {
+    intro:
+      'Du design et du développement front-end pour des produits d’IA, des systèmes de design et des interfaces riches en données.',
+    archive: 'Projets antérieurs',
     role: 'Rôle',
     company: 'Entreprise',
     period: 'Période',

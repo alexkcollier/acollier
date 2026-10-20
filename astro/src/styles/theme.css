@@ -39,6 +39,13 @@
 
     /* filled — foregrounds are the `on-*` pair below */
     --color-surface-primary: light-dark(var(--green-700), var(--green-600));
+
+    /* One step further from the page: darker in light, brighter in dark.
+       White text holds 10.8:1 and 4.8:1. */
+    --color-surface-primary-hover: light-dark(
+      var(--green-800),
+      var(--green-500)
+    );
     --color-surface-accent: var(--amber-500);
     --color-surface-error: light-dark(var(--red-100), var(--red-800));
 
@@ -74,11 +81,9 @@
     --color-text-on-primary: var(--stone-50);
     --color-text-on-accent: var(--stone-900);
 
-    /* Hover *increases* contrast in both themes rather than lightening in
-       one. Most links here are undecorated, so colour carries the whole
-       signal and a hover that dims on a raised surface is a real failure. */
+    /* Links keep their colour on hover and gain an underline; colour
+       shifts on hover read as noise against the calm palette. */
     --color-link: var(--color-text-primary);
-    --color-link-hover: light-dark(var(--green-900), var(--green-100));
 
     /* heavier in dark, where a soft black barely reads on a near-black
        surface */

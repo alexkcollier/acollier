@@ -1,0 +1,54 @@
+@layer block {
+  .work-index {
+    margin-inline: auto;
+    max-inline-size: var(--page-column);
+  }
+
+  .work-index__header {
+    margin-block-end: var(--space-16);
+  }
+
+  .work-index__title {
+    font-size: var(--text-5xl);
+    letter-spacing: var(--tracking-display);
+    margin-block: 0 var(--space-4);
+  }
+
+  .work-index__intro {
+    color: var(--color-text-muted);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    margin: 0;
+    max-inline-size: 36rem;
+  }
+
+  .work-index__list {
+    display: grid;
+    gap: var(--space-20);
+    margin: 0;
+
+    li {
+      margin: 0;
+    }
+  }
+
+  .work-index__archive {
+    margin-block-start: var(--space-24);
+  }
+
+  .work-index__archive-title {
+    font-size: var(--text-base);
+    margin-block: 0 var(--space-2);
+  }
+
+  /* Rows separated by hairlines, like an index at the back of a book. */
+  .work-index__archive-list {
+    margin: 0;
+
+    li {
+      border-block-end: 1px solid var(--color-border);
+      margin: 0;
+      padding-block: var(--space-4);
+    }
+  }
+}

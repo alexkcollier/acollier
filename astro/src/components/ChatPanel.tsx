@@ -81,10 +81,8 @@ export default function ChatPanel({ catalog }: Props) {
     logRef.current?.lastElementChild?.scrollIntoView({ block: 'end' });
   }, [messages]);
 
-  async function send(event: FormEvent) {
-    event.preventDefault();
-
-    const question = input.trim();
+  async function ask(text: string) {
+    const question = text.trim();
 
     if (!question || isStreaming) {
       return;
@@ -121,6 +119,25 @@ export default function ChatPanel({ catalog }: Props) {
       setIsStreaming(false);
     }
   }
+
+  function send(event: FormEvent) {
+    event.preventDefault();
+    ask(input);
+  }
+
+  // `chat:send` (starter prompts) asks straight away. The listener reads the
+  // latest `ask` through a ref, so it never sends with stale history.
+  const askRef = useRef(ask);
+  askRef.current = ask;
+
+  useEffect(() => {
+    const sendFromPage = (event: Event) =>
+      askRef.current((event as CustomEvent<string>).detail);
+
+    document.addEventListener('chat:send', sendFromPage);
+
+    return () => document.removeEventListener('chat:send', sendFromPage);
+  }, []);
 
   return (
     <aside

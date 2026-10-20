@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, workPath, type Locale } from '../lib/i18n';
+import { getWorkPages } from '../lib/work';
+import StarterPrompts from './StarterPrompts';
+import WorkEntry from './WorkEntry.astro';
+import './HomePage.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const featured = (await getWorkPages(locale)).filter(
+  ({ entry }) => entry.data.tier === 'featured',
+);
+const prompts = [
+  t(locale, 'home.prompt1'),
+  t(locale, 'home.prompt2'),
+  t(locale, 'home.prompt3'),
+];
+const tagline = t(locale, 'home.tag').replace(
+  '{0}',
+  t(locale, 'home.experienceType'),
+);
+---
+
+<Base
+  locale={locale}
+  title={t(locale, 'common.name')}
+  description={t(locale, 'about.blurb')}
+  alternateHref={locale === 'en' ? '/fr/' : '/'}
+>
+  <main
+    class="home"
+    data-agent-context="home"
+  >
+    <header class="home__intro">
+      <h1 class="home__tagline">{tagline}</h1>
+      <p class="home__blurb">{t(locale, 'about.blurb')}</p>
+    </header>
+
+    <section
+      class="home__ask"
+      aria-labelledby="home-ask"
+    >
+      <h2
+        id="home-ask"
+        class="home__section-title"
+      >
+        {t(locale, 'home.askHeading')}
+      </h2>
+      <StarterPrompts
+        client:load
+        prompts={prompts}
+      />
+    </section>
+
+    <section
+      class="home__featured"
+      aria-labelledby="home-featured"
+    >
+      <h2
+        id="home-featured"
+        class="home__section-title"
+      >
+        {t(locale, 'chat.featuredWork')}
+      </h2>
+
+      <ul class="home__featured-list list-bare">
+        {
+          featured.map(({ entry }) => (
+            <li>
+              <WorkEntry
+                entry={entry}
+                locale={locale}
+                variant="quick"
+                headingLevel="h3"
+              />
+            </li>
+          ))
+        }
+      </ul>
+
+      <a
+        class="home__all-work link"
+        href={workPath[locale]}
+      >
+        {t(locale, 'common.viewAllWork')} →
+      </a>
+    </section>
+  </main>
+</Base>

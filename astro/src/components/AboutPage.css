@@ -1,0 +1,95 @@
+@layer block {
+  .about {
+    margin-inline: auto;
+    max-inline-size: var(--page-column);
+  }
+
+  .about__intro {
+    margin-block-end: var(--space-20);
+  }
+
+  .about__title {
+    font-size: var(--text-5xl);
+    letter-spacing: var(--tracking-display);
+    margin-block: 0 var(--space-6);
+  }
+
+  .about__blurb {
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    margin-block: 0 var(--space-6);
+    max-inline-size: 38rem;
+    text-wrap: pretty;
+  }
+
+  .about__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+  }
+
+  .about__section {
+    margin-block-end: var(--space-20);
+  }
+
+  .about__section-title {
+    font-size: var(--text-base);
+    margin-block: 0 var(--space-8);
+  }
+
+  .about__experience {
+    display: grid;
+    gap: var(--space-12);
+    margin: 0;
+
+    & > li {
+      margin: 0;
+    }
+  }
+
+  /* Company, roles and dates in a narrow left column; the prose beside it. */
+  .about__role {
+    display: grid;
+    gap: var(--space-4) var(--space-8);
+    grid-template-columns: 12rem 1fr;
+
+    @media screen and (width <= 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .about__role-meta {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .about__company {
+    color: var(--color-text);
+    font-size: var(--text-lg);
+    margin-block: 0 var(--space-1);
+  }
+
+  .about__role-body p {
+    margin-block: 0 var(--space-4);
+    text-wrap: pretty;
+  }
+
+  .about__contact {
+    border-block-start: 1px solid var(--color-border);
+    padding-block-start: var(--space-16);
+    scroll-margin-block-start: var(--space-24);
+  }
+
+  .about__contact-title {
+    font-size: var(--text-3xl);
+    letter-spacing: var(--tracking-display);
+    margin-block: 0 var(--space-8);
+    max-inline-size: 28rem;
+    text-wrap: balance;
+  }
+}

@@ -1,0 +1,85 @@
+@layer block {
+  .contact-form {
+    display: grid;
+    gap: var(--space-6);
+    max-inline-size: 32rem;
+  }
+
+  .contact-form__field {
+    display: grid;
+    font-family: var(--font-body);
+    gap: var(--space-2);
+  }
+
+  .contact-form__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .contact-form__input {
+    background-color: var(--color-surface-input);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font: inherit;
+    padding: var(--space-3) var(--space-4);
+    transition:
+      border-color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
+
+    &:focus-visible {
+      background-color: var(--color-surface-input-focus);
+      border-color: var(--color-border-input-focus);
+    }
+  }
+
+  textarea.contact-form__input {
+    resize: vertical;
+  }
+
+  /* Off-screen rather than display: none, which some bots skip. */
+  .contact-form__honeypot {
+    block-size: 1px;
+    inline-size: 1px;
+    inset-inline-start: -9999px;
+    position: absolute;
+  }
+
+  .contact-form__submit {
+    background-color: var(--color-surface-primary);
+    border-radius: var(--radius-full);
+    color: var(--color-text-on-primary);
+    font-weight: var(--font-weight-medium);
+    justify-self: start;
+    padding: var(--space-2) var(--space-8);
+    transition: background-color var(--duration-fast) ease-out;
+
+    &:hover {
+      background-color: var(--color-surface-primary-hover);
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
+  .contact-form__error {
+    color: var(--color-text-error);
+    margin: 0;
+  }
+
+  .contact-form__thanks {
+    max-inline-size: 32rem;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .contact-form__thanks-heading {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-semibold);
+    margin-block-end: var(--space-2);
+  }
+}

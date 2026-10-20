@@ -1,0 +1,76 @@
+@layer block {
+  /* On phones the chat input is always on screen at the bottom, so the
+     featured quick links move up, ahead of the starter prompts. */
+  .home {
+    margin-inline: auto;
+    max-inline-size: var(--page-column);
+
+    @media screen and (width <= 768px) {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  .home__intro {
+    margin-block: var(--space-8) var(--space-12);
+
+    @media screen and (width <= 768px) {
+      margin-block: 0 var(--space-8);
+    }
+  }
+
+  .home__tagline {
+    font-size: var(--text-5xl);
+    letter-spacing: var(--tracking-display);
+    margin-block: 0 var(--space-6);
+    text-wrap: balance;
+  }
+
+  .home__blurb {
+    color: var(--color-text-muted);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    margin: 0;
+    max-inline-size: 38rem;
+    text-wrap: pretty;
+  }
+
+  .home__section-title {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0;
+    margin-block: 0 var(--space-4);
+  }
+
+  .home__ask {
+    margin-block-end: var(--space-16);
+
+    @media screen and (width <= 768px) {
+      order: 1;
+    }
+  }
+
+  /* The quick links are tested and key for conversion: three across on
+     wide screens, stacked on phones, always visible without scrolling far. */
+  .home__featured {
+    @media screen and (width <= 768px) {
+      margin-block-end: var(--space-12);
+    }
+  }
+
+  .home__featured-list {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    margin: 0 0 var(--space-8);
+
+    li {
+      margin: 0;
+    }
+  }
+
+  .home__all-work {
+    font-weight: var(--font-weight-medium);
+  }
+}

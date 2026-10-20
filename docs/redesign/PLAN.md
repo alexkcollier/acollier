@@ -95,10 +95,10 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 5. Pages
 
-- [ ] Home: conversation centre stage, becoming the conversation view after the first message ([D-016](./DECISIONS.md#d-016)).
-- [ ] Work index, with the archive tier presented more lightly ([D-014](./DECISIONS.md#d-014)).
+- [ ] Home: conversation centre stage, becoming the conversation view after the first message ([D-016](./DECISIONS.md#d-016)). Prominent quick links to featured studies are required ([D-019](./DECISIONS.md#d-019)). First draft (2026-10-20): tagline, blurb, starter prompts that send into the chat, featured quick links; on phones the quick links come before the prompts. The centre-stage chat shape comes with the real chat.
+- [ ] Work index, with the archive tier presented more lightly ([D-014](./DECISIONS.md#d-014)). First draft: featured and standard studies as image-led entries, the archive as a hairline-ruled list.
 - [ ] Case study. First pass (2026-10-20): header from frontmatter (title, summary, role · company · period, outcomes); one reading column; no back link or sidebar; footer with "Ask about this project" (prefills the chat), links, tools and next/previous.
-- [ ] About, ending in the contact form (→ `functions/mail.mts`) ([D-016](./DECISIONS.md#d-016)).
+- [ ] About, ending in the contact form (→ `functions/mail.mts`) ([D-016](./DECISIONS.md#d-016)). First draft: blurb and links, experience, education, contact form. The form keeps exactly name, email and message, all required ([D-019](./DECISIONS.md#d-019)).
 - [ ] 404.
 
 ### 6. Parity and cutover

@@ -5,7 +5,9 @@
       display: inline-block;
 
       &:hover {
-        color: var(--color-link-hover);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
       }
     }
 

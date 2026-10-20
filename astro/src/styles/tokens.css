@@ -134,6 +134,10 @@
     --page-top-padding: var(--space-24);
     --page-side-padding: var(--space-8);
 
+    /* Every page's content column, so pages line up as you move between
+       them. Wide enough for the work index, narrow enough to read. */
+    --page-column: 46rem;
+
     /* ── Stacking ───────────────────────────────────────────────────
      *
      * The navbar is deliberately top — it stays visible above any sheet,

@@ -2,7 +2,7 @@
   /* One reading column; the chat dock sits beside it on wide screens. */
   .case-study {
     margin-inline: auto;
-    max-inline-size: 44rem;
+    max-inline-size: var(--page-column);
   }
 
   .case-study__header {
@@ -96,7 +96,9 @@
     font-weight: var(--font-weight-medium);
 
     &:hover {
-      color: var(--color-link-hover);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
     }
   }
 

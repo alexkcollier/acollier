@@ -10,7 +10,7 @@ const lastReply = (page: Page) =>
   log(page).locator('[data-role="assistant"]').last();
 
 async function ask(page: Page, question: string) {
-  await page.getByLabel('Ask about my work').fill(question);
+  await page.getByRole('textbox', { name: 'Ask about my work' }).fill(question);
   await page.getByRole('button', { name: 'Send' }).click();
 }
 
@@ -44,10 +44,10 @@ test('a reply keeps streaming through navigation, back and forward', async ({
   await expect(lastReply(page)).not.toHaveText('');
   const partial = await lastReply(page).textContent();
   await page
-    .getByRole('link', { name: /Schedio/ })
+    .getByRole('link', { name: 'Focus Recommendations' })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/work\/schedio\/$/);
+  await expect(page).toHaveURL(/\/work\/focus-recommendations\/$/);
 
   await expect(lastReply(page)).toHaveText(/I will open it\.$/, {
     timeout: 10_000,
@@ -63,7 +63,7 @@ test('a reply keeps streaming through navigation, back and forward', async ({
   expect(await chatIsSameNode(page)).toBe(true);
 
   await page.goForward();
-  await expect(page).toHaveURL(/\/work\/schedio\/$/);
+  await expect(page).toHaveURL(/\/work\/focus-recommendations\/$/);
   await expect(log(page).locator('li')).toHaveCount(2);
   expect(await chatIsSameNode(page)).toBe(true);
 });
@@ -100,7 +100,7 @@ test('page and agent share context', async ({ page }) => {
 test('the conversation survives a reload', async ({ page }) => {
   await page.goto('/');
   await ask(page, 'where am I?');
-  await expect(lastReply(page)).toHaveText(/index/);
+  await expect(lastReply(page)).toHaveText(/home/);
 
   await page.reload();
   await expect(log(page).locator('li')).toHaveCount(2);

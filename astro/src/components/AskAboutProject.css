@@ -9,7 +9,7 @@
     transition: background-color var(--duration-fast) ease-out;
 
     &:hover {
-      background-color: var(--color-link-hover);
+      background-color: var(--color-surface-primary-hover);
     }
   }
 }

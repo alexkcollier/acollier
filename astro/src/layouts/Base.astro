@@ -13,7 +13,7 @@ import '../styles/elements.css';
 import '../styles/forms.css';
 import './Base.css';
 
-import { ClientRouter } from 'astro:transitions';
+import { ClientRouter, fade } from 'astro:transitions';
 import layers from '../styles/layers.css?raw';
 import ChatPanel from '../components/ChatPanel';
 import type { Section } from '../components/ReadingCompanion';
@@ -56,7 +56,11 @@ const themeScript = `(function () {
 })();`;
 ---
 
-<html lang={htmlLang[locale]}>
+<!-- A quick cross-fade between pages; Astro's default is long enough to feel slow. -->
+<html
+  lang={htmlLang[locale]}
+  transition:animate={fade({ duration: '120ms' })}
+>
   <head>
     <style is:inline set:html={layerOrder} />
     <meta charset="utf-8" />

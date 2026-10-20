@@ -134,3 +134,10 @@ Interactive components (menus, popovers, dialogs, toggles and the like) come fro
 **Carve-out from the CSS conventions:** Base UI marks state with attributes that are present or absent (`[data-open]`, `[data-checked]`), not `'true'`/`'false'` values. Style those with presence selectors, following the library's contract. The "bind the value, never the presence" rule in `.claude/rules/css.md` still applies to attributes we set ourselves; it exists because Vue renders `false` as a present attribute, which doesn't happen with attributes Base UI removes.
 
 Base UI components are React, so in Astro they run inside islands, and any part of them that needs JavaScript also needs a no-JS fallback where it carries navigation or content (D-004).
+
+## D-019
+
+**2026-10-20: Two fixed requirements for the content pages.**
+
+- **Home keeps prominent quick links to the featured case studies,** visible without interacting with the chat and without scrolling far, on every screen size. They are tested and key for conversion, so they stay even after home becomes the conversation view (D-016).
+- **The contact form stays exactly as it is: name, email and message, all required.** No new fields.
