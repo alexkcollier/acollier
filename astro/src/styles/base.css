@@ -27,6 +27,7 @@
   h4,
   h5,
   h6 {
+    font-family: var(--font-heading);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-heading);
     line-height: var(--leading-tight);

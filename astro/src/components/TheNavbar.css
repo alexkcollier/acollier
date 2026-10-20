@@ -32,6 +32,7 @@
 
   .navbar__home {
     color: var(--color-text);
+    font-family: var(--font-heading);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-heading);
     margin-inline-end: var(--space-3);

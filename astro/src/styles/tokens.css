@@ -48,6 +48,9 @@
     --font-body:
       'Hanken Grotesk', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto,
       oxygen, ubuntu, cantarell, 'Helvetica Neue', sans-serif;
+    /* Headings and the name in the navbar. The body face until a heading
+       face is chosen. */
+    --font-heading: var(--font-body);
     --font-mono:
       'JetBrains Mono', menlo, monaco, consolas, 'Liberation Mono',
       'Courier New', monospace;
