@@ -65,7 +65,9 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 3. App shell
 
-- [ ] Navbar redesign.
+- [ ] Add Base UI (`@base-ui/react`) for interactive primitives ([D-018](./DECISIONS.md#d-018)).
+
+- [ ] Navbar: a floating pill ([D-017](./DECISIONS.md#d-017)), persisted across navigation.
 - [ ] Reading progress: a redesigned bar ([D-016](./DECISIONS.md#d-016)).
 - [ ] Assistant surface: centre stage on home, docked and collapsible elsewhere, a bottom input bar and sheet on phones ([D-016](./DECISIONS.md#d-016)).
 - [ ] Theme switcher.
@@ -101,7 +103,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 - [ ] Image resizing (replaces `@nuxt/image`).
 - [ ] Content fetch at build time (replaces `@nuxt/content`'s git source and `scripts/fetch-prompts.js`).
 - [ ] Netlify build command and publish dir.
-- [ ] Remove the Nuxt app; update `CLAUDE.md`, `README.md` and `.claude/rules/`.
+- [ ] Remove the Nuxt app; update `CLAUDE.md`, `README.md` and `.claude/rules/`. The CSS rules gain the Base UI presence-attribute carve-out ([D-018](./DECISIONS.md#d-018)), and `vue.md` gives way to React and Astro conventions.
 
 ### Quality gates (every page, before cutover)
 

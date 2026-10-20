@@ -118,3 +118,19 @@ As set out in [`information-architecture.md`](./information-architecture.md): fi
 - **After the first message, home becomes the conversation view,** still at `/`, with featured work reachable but out of the way.
 - **On phones, the chat is a compact input bar** that expands into a sheet over the page.
 - **Reading progress stays a bar, redesigned,** rather than folding into the table of contents.
+
+## D-017
+
+**2026-10-19: The navbar becomes a floating pill.**
+
+A compact, floating navigation bar replaces today's full-width navbar. It carries the global navigation from D-016: name (to home), Work, About, and the locale and theme switches. It persists across client-side navigation. Its exact placement, its behaviour on phones (where D-016 puts the chat input bar at the bottom), and its relationship to the redesigned reading progress bar are design work in workstreams 2 and 3.
+
+## D-018
+
+**2026-10-19: Use Base UI for interactive primitives, styled with our own CSS.**
+
+Interactive components (menus, popovers, dialogs, toggles and the like) come from Base UI (`@base-ui/react`), which is headless and ships no CSS. Our styles apply through `className` and its state attributes, inside the usual cascade layers. Since Base UI adds no unlayered CSS, it doesn't disturb the layer order.
+
+**Carve-out from the CSS conventions:** Base UI marks state with attributes that are present or absent (`[data-open]`, `[data-checked]`), not `'true'`/`'false'` values. Style those with presence selectors, following the library's contract. The "bind the value, never the presence" rule in `.claude/rules/css.md` still applies to attributes we set ourselves; it exists because Vue renders `false` as a present attribute, which doesn't happen with attributes Base UI removes.
+
+Base UI components are React, so in Astro they run inside islands, and any part of them that needs JavaScript also needs a no-JS fallback where it carries navigation or content (D-004).
