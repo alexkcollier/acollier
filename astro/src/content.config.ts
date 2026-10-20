@@ -14,6 +14,9 @@ const contentDir =
 /** Same shape as the Nuxt app's `content.config.ts`. */
 const schema = z.object({
   title: z.string(),
+  // From the new frontmatter schema (docs/redesign/frontmatter-schema.md);
+  // optional until acollier-content#3 lands.
+  translationKey: z.string().optional(),
   description: z.string(),
   featureImage: z.string(),
   order: z.number().optional(),

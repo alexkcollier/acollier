@@ -12,6 +12,7 @@ export default {
     light: 'light',
   },
   navigation: {
+    main: 'Main',
     about: 'About',
     work: 'Work',
     contact: 'Contact',

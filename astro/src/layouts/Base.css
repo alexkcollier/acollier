@@ -4,8 +4,7 @@
     .content {
       container-type: inline-size;
       flex: 1;
-      padding: var(--page-top-padding) var(--page-side-padding);
-      padding-top: 8rem;
+      padding: var(--space-4) var(--page-side-padding) var(--page-top-padding);
     }
 
     @media screen and (width > 960px) {
@@ -23,6 +22,13 @@
     align-items: flex-start;
     display: flex;
     min-height: 100%;
+
+    @media screen and (width <= 960px) {
+      display: block;
+
+      /* Room for the chat's input bar, which is fixed to the bottom. */
+      padding-block-end: var(--space-24);
+    }
 
     @media screen and (width > 960px) {
       height: 100%;

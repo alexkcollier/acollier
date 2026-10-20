@@ -1,0 +1,12 @@
+/**
+ * Cascade layers — the order, and nothing else. A later layer beats an
+ * earlier one however specific either is. See `.claude/rules/css.md`.
+ *
+ * The single place the order is written, and it must reach the browser
+ * first: order is fixed by the *first* `@layer` statement parsed, and the
+ * bundler may hand an SFC's `\3c style>` chunk over ahead of any file in the
+ * `css` array — registering `block` and `exception` first, which no later
+ * statement can undo. So `nuxt.config.ts` inlines this into the head ahead
+ * of every stylesheet, and `reset.css` imports it as a fallback.
+ */
+@layer reset, tokens, theme, global, composition, utility, block, exception;

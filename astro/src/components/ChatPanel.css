@@ -9,6 +9,23 @@
     padding: var(--space-6);
     width: 100%;
 
+    /* Spike behaviour on phones: only the input bar shows, fixed to the
+       bottom. The expanding sheet (D-016) comes with the real chat. */
+    @media screen and (width <= 960px) {
+      border-block-start: 1px solid var(--color-border);
+      border-inline-start: none;
+      inset-block-end: 0;
+      inset-inline: 0;
+      padding: var(--space-3) var(--page-side-padding);
+      position: fixed;
+      z-index: var(--z-sticky);
+
+      .chat-panel__context,
+      .chat-panel__log {
+        display: none;
+      }
+    }
+
     @media screen and (width > 960px) {
       flex-shrink: 0;
       height: 100%;

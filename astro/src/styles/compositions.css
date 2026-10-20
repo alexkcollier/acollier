@@ -1,0 +1,65 @@
+/**
+ * Compositions — layout primitives.
+ *
+ * A composition arranges what is put inside it and decides nothing else:
+ * no colour, no type, no border. Knobs are the `var(--x, default)` pairs
+ * below, set by the consuming block or inline. A rule that would only ever
+ * apply to one component belongs in that component's own `\3c style>` block.
+ */
+@layer composition {
+  /* Centres a column and caps its width. No horizontal padding — the page
+     layout owns that via `--page-side-padding`. */
+  .wrapper {
+    inline-size: 100%;
+    margin-inline: auto;
+    max-inline-size: var(--wrapper-max, var(--bp-xxl));
+  }
+
+  /* Vertical flow with one gap between children. Adjacent-sibling margins
+     rather than `gap`, so a child can override the space above itself and
+     the ends of the stack collapse to nothing. */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+
+    & > * {
+      margin-block: 0;
+    }
+
+    & > * + * {
+      margin-block-start: var(--stack-space, var(--space-4));
+    }
+  }
+
+  /* A wrapping row of items with an even gap. */
+  .cluster {
+    align-items: var(--cluster-align, center);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cluster-space, var(--space-4));
+    justify-content: var(--cluster-justify, flex-start);
+  }
+
+  /* First child is the main column, last child the sidebar; both go full
+     width once the main column can no longer hold its minimum. The reflow
+     is intrinsic — it reads the space this element is given, so it needs no
+     media or container query. */
+  .with-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sidebar-gap, var(--space-8));
+
+    & > :first-child {
+      flex-basis: 0;
+      flex-grow: 999;
+      min-inline-size: var(--sidebar-content-min, 60%);
+    }
+
+    & > :last-child {
+      flex-basis: var(--sidebar-width, 16rem);
+      flex-grow: 1;
+      min-inline-size: 0;
+    }
+  }
+}

@@ -66,16 +66,16 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 2. Design foundations
 
-- [ ] Type scale, colour, spacing, motion: revise token values.
+- [ ] Type scale, colour, spacing, motion: revise token values. First pass on type (2026-10-19): Instrument Sans, no positive tracking, fluid display sizes, tighter heading tracking, less monospace. The prototype now owns its stylesheets in `astro/src/styles/`, forked from the Nuxt app's.
 - [ ] Layout grid and the page shell with a persistent assistant surface.
 - [ ] Check both themes and phone width at each step.
 
 ### 3. App shell
 
-- [ ] Add Base UI (`@base-ui/react`) for interactive primitives ([D-018](./DECISIONS.md#d-018)).
+- [x] Add Base UI (`@base-ui/react`) for interactive primitives ([D-018](./DECISIONS.md#d-018)). First use: the theme toggle.
 
-- [ ] Navbar: a floating pill ([D-017](./DECISIONS.md#d-017)), persisted across navigation.
-- [ ] Reading progress: a redesigned bar ([D-016](./DECISIONS.md#d-016)).
+- [ ] Navbar: a floating pill ([D-017](./DECISIONS.md#d-017)), persisted across navigation. First pass: sticky in the content column, with name, Work, About, language and theme.
+- [ ] Reading progress: a redesigned bar ([D-016](./DECISIONS.md#d-016)). First pass: a hairline along the navbar pill's bottom edge.
 - [ ] Assistant surface: centre stage on home, docked and collapsible elsewhere, a bottom input bar and sheet on phones ([D-016](./DECISIONS.md#d-016)).
 - [ ] Theme switcher.
 - [ ] Locale switcher.

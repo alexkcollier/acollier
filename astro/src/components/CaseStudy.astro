@@ -3,11 +3,10 @@ import { render } from 'astro:content';
 import '../styles/prose.css';
 import Base from '../layouts/Base.astro';
 import { t, workPath, type Locale, type MessageKey } from '../lib/i18n';
-import type { WorkPageProps } from '../lib/work';
+import { getAlternateHref, type WorkPageProps } from '../lib/work';
 import ArrowLeftIcon from './ArrowLeftIcon';
 import './CaseStudy.css';
 import './Lightbox.css';
-import TheReadingProgress from './TheReadingProgress';
 import ToolsList from './ToolsList';
 import WorkToc from './WorkToc';
 
@@ -17,6 +16,7 @@ interface Props extends WorkPageProps {
 
 const { entry, isFallback, locale } = Astro.props;
 const { Content, headings } = await render(entry);
+const alternateHref = await getAlternateHref(entry, locale);
 
 // Matches the Nuxt app's `toc.depth: 1`: second-level headings only.
 const tocLinks = headings
@@ -28,8 +28,9 @@ const tocLinks = headings
   locale={locale}
   title={entry.data.title}
   description={entry.data.description}
+  alternateHref={alternateHref}
+  showProgress
 >
-  <TheReadingProgress client:idle />
 
   <div class="wrapper">
     <div class="content-container wrapper with-sidebar">
@@ -73,7 +74,9 @@ const tocLinks = headings
         {
           tocLinks.length > 0 && (
             <section>
-              <h2 class="heading-2">{t(locale, 'work.onThisPage')}</h2>
+              <h2 class="case-study__aside-heading">
+                {t(locale, 'work.onThisPage')}
+              </h2>
 
               <WorkToc
                 client:visible
@@ -86,7 +89,9 @@ const tocLinks = headings
         {
           entry.data.links?.length && (
             <section class="work-links">
-              <h2 class="heading-2">{t(locale, 'work.links')}</h2>
+              <h2 class="case-study__aside-heading">
+                {t(locale, 'work.links')}
+              </h2>
 
               <ul class="work-links__list stack list-bare">
                 {entry.data.links.map(({ href, title }) => (

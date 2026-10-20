@@ -1,9 +1,5 @@
 /* Ported from the Nuxt app's `pages/work/[...slug].vue`. */
 @layer block {
-  .case-study {
-    margin-top: -3rem;
-  }
-
   .content-container {
     --sidebar-content-min: 66%;
     --sidebar-width: 17rem;
@@ -32,6 +28,11 @@
     @media screen and (width <= 768px) {
       display: none;
     }
+  }
+
+  .case-study__aside-heading {
+    font-size: var(--text-base);
+    margin-block-end: var(--space-4);
   }
 
   .work-links__list {

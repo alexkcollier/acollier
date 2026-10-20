@@ -1,0 +1,83 @@
+---
+import { localeName, locales, t, workPath, type Locale } from '../lib/i18n';
+import TheReadingProgress from './TheReadingProgress';
+import ThemeToggle from './ThemeToggle';
+import './TheNavbar.css';
+
+interface Props {
+  locale: Locale;
+  /** The same page in the other language. */
+  alternateHref: string;
+  /** Long reads show their progress along the pill's bottom edge. */
+  showProgress?: boolean;
+}
+
+const { locale, alternateHref, showProgress = false } = Astro.props;
+const otherLocale = locales.find((l) => l !== locale)!;
+const home = locale === 'en' ? '/' : '/fr/';
+const aboutPath = locale === 'en' ? '/about/' : '/fr/a-propos/';
+const path = Astro.url.pathname;
+
+const links = [
+  { href: workPath[locale], label: t(locale, 'navigation.work') },
+  { href: aboutPath, label: t(locale, 'navigation.about') },
+].map((link) => ({ ...link, isCurrent: path.startsWith(link.href) }));
+---
+
+<header
+  class="navbar"
+  transition:name="navbar"
+  transition:animate="none"
+>
+  <nav
+    class="navbar__pill"
+    aria-label={t(locale, 'navigation.main')}
+  >
+    <a
+      class="navbar__home"
+      href={home}
+    >
+      {t(locale, 'common.name')}
+    </a>
+
+    <ul class="navbar__links list-bare">
+      {
+        links.map(({ href, label, isCurrent }) => (
+          <li>
+            <a
+              class="navbar__link"
+              href={href}
+              aria-current={isCurrent ? 'page' : 'false'}
+            >
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <span
+      class="navbar__divider"
+      aria-hidden="true"
+    ></span>
+
+    <a
+      class="navbar__locale font-mono"
+      href={alternateHref}
+      hreflang={otherLocale}
+      lang={otherLocale}
+      aria-label={localeName[otherLocale]}
+    >
+      {otherLocale}
+    </a>
+
+    <ThemeToggle
+      client:load
+      switchToMode={t(locale, 'colorSwitcher.switchToMode')}
+      light={t(locale, 'colorSwitcher.light')}
+      dark={t(locale, 'colorSwitcher.dark')}
+    />
+
+    {showProgress && <TheReadingProgress client:idle />}
+  </nav>
+</header>

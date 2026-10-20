@@ -27,7 +27,6 @@
   .toc__link {
     color: var(--color-text-muted);
     display: inline-block;
-    font-family: var(--font-mono);
     position: relative;
     text-decoration: none;
     transition: color var(--duration-base) ease-in-out;

@@ -31,6 +31,27 @@ export async function getWorkPaths(locale: Locale) {
   return pages.map((props) => ({ params: { slug: props.entry.id }, props }));
 }
 
+/**
+ * The same case study in the other language: the document sharing its
+ * `translationKey` (or, until every document has one, its slug), else the
+ * English fallback page under the other locale's path.
+ */
+export async function getAlternateHref(
+  entry: WorkEntry,
+  locale: Locale,
+): Promise<string> {
+  const other: Locale = locale === 'en' ? 'fr' : 'en';
+  const key = entry.data.translationKey ?? entry.id;
+  const candidates = await getCollection(
+    other === 'en' ? 'work_en' : 'work_fr',
+  );
+  const match = candidates.find(
+    ({ id, data }) => (data.translationKey ?? id) === key,
+  );
+
+  return `${workPath[other]}${match?.id ?? entry.id}/`;
+}
+
 /** What the agent can show in a locale: every case study and its sections. */
 export async function getCatalog(locale: Locale): Promise<CatalogEntry[]> {
   const paths = await getWorkPaths(locale);

@@ -20,6 +20,7 @@ export default <LangSchema>{
     light: 'clair',
   },
   navigation: {
+    main: 'Principale',
     about: 'À propos',
     work: 'Projets',
     contact: 'Contact',
