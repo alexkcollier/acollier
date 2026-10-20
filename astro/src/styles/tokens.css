@@ -98,6 +98,11 @@
     --shadow-sm: 0 2px 8px var(--color-shadow);
     --shadow-md: 0 2px 12px var(--color-shadow);
 
+    /* Floating elements: a tight contact shadow under a wide, soft lift. */
+    --shadow-float:
+      0 1px 2px var(--color-shadow-soft),
+      0 8px 24px -6px var(--color-shadow-soft);
+
     /* ── Motion ─────────────────────────────────────────────────────
      *
      * Only the two curves actually in use are tokenised. Bare `ease` /

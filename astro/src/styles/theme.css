@@ -51,6 +51,11 @@
     --color-border: light-dark(var(--stone-300), var(--stone-700));
     --color-border-strong: light-dark(var(--stone-400), var(--stone-600));
 
+    /* Below hairline contrast on purpose: the edge of an elevated surface
+       whose shadow already does the separating (the navbar pill). Never
+       the only thing separating a surface from the page. */
+    --color-border-subtle: light-dark(var(--stone-200), var(--stone-800));
+
     /* Inputs sit on `-1`, so they take the standard border; focus steps
        one further, 2.14:1 in both themes. */
     --color-border-input: var(--color-border);
@@ -78,6 +83,9 @@
     /* heavier in dark, where a soft black barely reads on a near-black
        surface */
     --color-shadow: light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 60%));
+
+    /* For wide, diffuse shadows, which read heavy at full strength. */
+    --color-shadow-soft: light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 45%));
 
     /* Same in both themes: a scrim dims what is behind it rather than
        reading against it. */
