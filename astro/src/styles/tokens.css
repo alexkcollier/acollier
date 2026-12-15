@@ -136,6 +136,9 @@
        whole page to it, and only their media takes the full frame. */
     --page-measure: 40rem;
 
+    /* A case study's title, summary and facts, wider than its text. */
+    --page-header: 48rem;
+
     /* Home, and the conversation that slides over it. */
     --home-width: 48rem;
 

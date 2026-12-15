@@ -179,6 +179,37 @@ test('asking about a project opens the chat with the question', async ({
   await expect(input).toHaveValue(/Schedio/);
 });
 
+test('an empty chat offers questions about the page', async ({ page }) => {
+  const panel = page.locator('.chat-panel');
+
+  await page.goto('/work/schedio/');
+  await page.getByRole('button', { name: 'Assistant' }).click();
+  await expect(panel.getByRole('heading')).toHaveText('Ask about this project');
+  await expect(panel.getByRole('button', { name: /Storybook/ })).toBeVisible();
+
+  // It follows the visitor to the next page.
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await panel.getByRole('button', { name: /Keatext/ }).click();
+  await expect(messages(page)).toHaveCount(2);
+  await expect(panel.locator('.chat-intro')).toHaveCount(0);
+});
+
+test('home shows one product piece at a time', async ({ page }) => {
+  await page.goto('/');
+  const shown = page.locator('.home .work-piece').filter({ visible: true });
+
+  await expect(shown).toHaveAttribute('data-work', 'focus-recommendations');
+
+  for (const name of ['Agentic Analysis Report', 'Customizable Dashboard']) {
+    await page.locator('.home').getByRole('link', { name }).hover();
+    await expect(shown).toHaveCount(1);
+    await expect(shown).toHaveAttribute(
+      'data-work',
+      name.toLowerCase().replaceAll(' ', '-'),
+    );
+  }
+});
+
 test('on phones the chat covers the page until you go somewhere', async ({
   page,
 }) => {
@@ -197,10 +228,10 @@ test('settings switch the theme and the language', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/about/');
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await page.getByRole('button', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-  await page.getByRole('menuitem', { name: 'Français' }).click();
+  await page.getByRole('link', { name: 'Français' }).click();
   await expect(page).toHaveURL(/\/fr\/a-propos\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });

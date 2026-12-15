@@ -68,7 +68,7 @@ export function useChat(): UseChatReturn {
     abortController.value = new AbortController();
 
     try {
-      const res = await fetch('/.netlify/functions/chat', {
+      const res = await fetch('/api/chat', {
         method: 'POST',
         body: JSON.stringify({
           messages: messages.value,

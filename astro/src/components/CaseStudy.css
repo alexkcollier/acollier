@@ -1,11 +1,16 @@
 @layer block {
-  /* The reading layout: one column on the measure. */
+  /* The reading layout: one column on the measure, under a wider header.
+     Both are centred. */
   .case-study {
     --page-size: var(--page-measure);
   }
 
   .case-study__header {
+    --header-size: min(var(--page-header), 100cqi);
+
+    inline-size: var(--header-size);
     margin-block-end: var(--space-20);
+    margin-inline: calc(50% - var(--header-size) / 2);
   }
 
   .case-study__title {
@@ -31,10 +36,9 @@
   }
 
   /* A quiet spec sheet: a narrow column of muted labels beside their
-     values, one fact per row. */
+     values, one fact per row, with rules only between them, like the projects on
+     home. */
   .case-study__facts {
-    display: grid;
-    gap: var(--space-3);
     margin-block: var(--space-12) 0;
   }
 
@@ -42,6 +46,11 @@
     display: grid;
     gap: var(--space-1) var(--space-6);
     grid-template-columns: 6rem 1fr;
+    padding-block: var(--space-3);
+
+    & + & {
+      border-block-start: 1px solid var(--color-border-subtle);
+    }
 
     dt {
       color: var(--color-text-muted);
@@ -58,10 +67,12 @@
   }
 
   .case-study__outcomes {
+    display: grid;
+    gap: var(--space-1);
     margin: 0;
 
     li {
-      margin-block-end: var(--space-1);
+      margin: 0;
     }
   }
 

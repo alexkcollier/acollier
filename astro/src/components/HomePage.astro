@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { t, type Locale } from '../lib/i18n';
+import { questionsForPage } from '../lib/questions';
 import { getWorkPages } from '../lib/work';
 import HomeAsk from './HomeAsk';
 import WorkEntry from './WorkEntry.astro';
@@ -15,11 +16,6 @@ const { locale } = Astro.props;
 const featured = (await getWorkPages(locale)).filter(
   ({ entry }) => entry.data.tier === 'featured',
 );
-const prompts = [
-  t(locale, 'home.prompt1'),
-  t(locale, 'home.prompt2'),
-  t(locale, 'home.prompt3'),
-];
 ---
 
 <Base
@@ -42,7 +38,8 @@ const prompts = [
       label={t(locale, 'home.askHeading')}
       placeholder={t(locale, 'chat.placeholder')}
       sendLabel={t(locale, 'chat.send')}
-      prompts={prompts}
+      note={t(locale, 'chat.logged')}
+      questions={questionsForPage('home', locale)}
     />
 
     <section

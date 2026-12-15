@@ -104,6 +104,7 @@ export default defineConfig({
       fs: { allow: ['..'] },
       proxy: {
         '/.netlify/functions': `http://127.0.0.1:${functionsPort}`,
+        '/api': `http://127.0.0.1:${functionsPort}`,
       },
     },
   },

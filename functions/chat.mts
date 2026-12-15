@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ReadableStream } from 'node:stream/web';
+import type { Config } from '@netlify/functions';
 import { describeContext, parseChatRequest } from './utils/chat-request.mts';
 import { createInteraction } from './utils/llm/create-interaction.ts';
 import { reportError } from './utils/sentry.mts';
@@ -21,6 +22,19 @@ const agentPromptPath =
 const agentPrompt = existsSync(agentPromptPath)
   ? readFileSync(agentPromptPath, { encoding: 'utf8' })
   : systemPrompt;
+
+/**
+ * The endpoint is public and every message costs something. Netlify answers 429
+ * past the limit. It only limits functions with a path of their own.
+ */
+export const config: Config = {
+  path: '/api/chat',
+  rateLimit: {
+    windowLimit: 10,
+    windowSize: 60,
+    aggregateBy: ['ip', 'domain'],
+  },
+};
 
 export default async (req: Request) => {
   if (req.method !== 'POST') {

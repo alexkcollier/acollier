@@ -1,4 +1,4 @@
-import { Menu } from '@base-ui/react/menu';
+import { Popover } from '@base-ui/react/popover';
 import { useState } from 'react';
 import { localeName, locales, type Locale } from '../lib/i18n';
 import { applyTheme, readTheme, type Theme } from '../lib/theme';
@@ -17,32 +17,31 @@ interface Props {
   };
 }
 
-/** Lucide `check`; CSS shows it on the item in effect. */
-const check = (
-  <svg
-    className="settings-menu__check"
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-  >
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
+/** Lucide `sun` and `moon`. */
+const themeIcon: Record<Theme, string> = {
+  light:
+    'M16 12a4 4 0 1 1-8 0a4 4 0 0 1 8 0M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41',
+  dark: 'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401',
+};
 
 /** Language and theme, behind the navbar's settings button. */
 export default function SettingsMenu({ locale, hrefs, labels }: Props) {
+  const [isOpen, setIsOpen] = useState(false);
   const [theme, setTheme] = useState<Theme | null>(null);
 
   return (
-    <Menu.Root
-      modal={false}
+    <Popover.Root
+      open={isOpen}
       onOpenChange={(open) => {
+        setIsOpen(open);
+
         // Read on opening: the OS preference may have changed since.
         if (open) {
           setTheme(readTheme());
         }
       }}
     >
-      <Menu.Trigger
+      <Popover.Trigger
         className="navbar__button"
         aria-label={labels.settings}
       >
@@ -51,74 +50,97 @@ export default function SettingsMenu({ locale, hrefs, labels }: Props) {
           viewBox="0 0 24 24"
           aria-hidden="true"
         >
-          {/* Lucide `settings` */}
-          <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+          {/* Lucide `settings-2` */}
+          <path d="M14 17H5M19 7h-9" />
           <circle
-            cx="12"
-            cy="12"
+            cx="17"
+            cy="17"
+            r="3"
+          />
+          <circle
+            cx="7"
+            cy="7"
             r="3"
           />
         </svg>
-      </Menu.Trigger>
+      </Popover.Trigger>
 
-      <Menu.Portal>
-        <Menu.Positioner
+      <Popover.Portal>
+        <Popover.Positioner
           className="settings-menu__positioner"
           side="bottom"
           align="end"
           sideOffset={16}
         >
-          <Menu.Popup className="settings-menu">
-            <Menu.Group>
-              <Menu.GroupLabel className="settings-menu__label">
-                {labels.language}
-              </Menu.GroupLabel>
-
+          <Popover.Popup
+            className="settings-menu"
+            aria-label={labels.settings}
+          >
+            <span
+              className="settings-menu__label"
+              aria-hidden="true"
+            >
+              {labels.language}
+            </span>
+            <div
+              className="settings-menu__control"
+              role="group"
+              aria-label={labels.language}
+            >
               {locales.map((option) => (
-                <Menu.LinkItem
+                <a
                   key={option}
-                  className="settings-menu__item"
+                  className="settings-menu__option"
                   href={hrefs[option]}
                   hrefLang={option}
                   lang={option}
                   aria-current={option === locale ? 'true' : 'false'}
-                  closeOnClick
+                  aria-label={localeName[option]}
+                  title={localeName[option]}
+                  onClick={() => setIsOpen(false)}
                 >
-                  {localeName[option]}
-                  {check}
-                </Menu.LinkItem>
+                  {option.toUpperCase()}
+                </a>
               ))}
-            </Menu.Group>
+            </div>
 
-            <Menu.Separator className="settings-menu__separator" />
-
-            <Menu.Group>
-              <Menu.GroupLabel className="settings-menu__label">
-                {labels.theme}
-              </Menu.GroupLabel>
-
-              <Menu.RadioGroup
-                value={theme}
-                onValueChange={(value: Theme) => {
-                  applyTheme(value);
-                  setTheme(value);
-                }}
-              >
-                {(['light', 'dark'] as const).map((option) => (
-                  <Menu.RadioItem
-                    key={option}
-                    className="settings-menu__item"
-                    value={option}
+            <span
+              className="settings-menu__label"
+              aria-hidden="true"
+            >
+              {labels.theme}
+            </span>
+            <div
+              className="settings-menu__control"
+              role="group"
+              aria-label={labels.theme}
+            >
+              {(['light', 'dark'] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className="settings-menu__option"
+                  aria-label={labels[option]}
+                  aria-pressed={option === theme}
+                  title={labels[option]}
+                  onClick={() => {
+                    applyTheme(option);
+                    setTheme(option);
+                  }}
+                >
+                  <svg
+                    className="settings-menu__icon"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
                   >
-                    {labels[option]}
-                    {check}
-                  </Menu.RadioItem>
-                ))}
-              </Menu.RadioGroup>
-            </Menu.Group>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+                    <path d={themeIcon[option]} />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

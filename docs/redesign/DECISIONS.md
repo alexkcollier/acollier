@@ -253,3 +253,32 @@ The endpoint is public, so a question is capped at 2,000 characters and a conver
 **2026-12-15: The prototype runs the real chat function, locally and in tests.**
 
 `astro dev` starts `astro/scripts/functions-server.mts`, which runs the functions in `functions/` without the Netlify CLI. The browser tests use the same server over the built site, with canned replies (`LOCAL_LLM_PROVIDER=mock`), so they cover the function as well. Real answers are checked separately with `pnpm eval`, because they vary and can cost money.
+
+## D-034
+
+**2026-12-15: An empty chat is about the page, and says that conversations are logged (resolves Q-012).**
+
+The empty panel was a blank surface over a composer. It now has a heading and three questions just above the composer: about the project on a case study, and about the work elsewhere.
+
+Tried and rejected: a muted picture of the project above them, which was distracting, and a list of the featured projects. The questions are enough.
+
+The starter questions were generic ("What kind of work does Alex do?"). Each one now has a specific answer in the content, and asks for what a page doesn't say at a glance.
+
+A line under the composer says that conversations are logged and tells visitors to leave out personal or confidential details. It's always there, not only before the first message. "New conversation" becomes an icon button beside it.
+
+## D-035
+
+**2026-12-15: Smaller signals in the navbar, a wider case study header, and no cross-fade on home.**
+
+- **Navbar:** a light grey dot under the item replaces the filled background for the current page and the open chat (amends D-022). The settings button has none.
+- **Settings:** a sliders icon, and two small labelled segmented controls instead of lists. It's a popover now, not a menu, because it holds links and toggles side by side.
+- **Case study header:** 48rem, over text that stays at 40rem. Both are centred, so their left edges differ. The facts have hairlines between them, and none above or below. The featured projects on home now do the same.
+- **Home's pieces:** they swapped with a blended cross-fade, which some graphics cards drew as torn fragments of all three. Now only the one being shown is painted, and the swap is instant (amends D-025).
+
+## D-036
+
+**2026-12-15: The chat has a rate limit and its own address, and analytics returns.**
+
+The chat function now lives at `/api/chat`, because Netlify only limits functions with a path of their own. It allows 10 messages a minute per IP address, and the chat asks visitors past that to wait. The Nuxt site calls the new address too.
+
+Google's tag is the same one as production's. It's added when Netlify builds for production (`CONTEXT`), so previews and tests aren't counted. It relies on the tag's own tracking of history changes to count moves between pages, as the Nuxt site did.

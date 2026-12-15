@@ -22,7 +22,8 @@ const { values } = parseArgs({
   },
 });
 const staticRoot = values.static && resolve(values.static);
-const prefix = '/.netlify/functions/';
+/** `/api/` is for functions that set a path of their own, after their name. */
+const prefixes = ['/.netlify/functions/', '/api/'];
 
 const mediaTypes: Record<string, string> = {
   '.css': 'text/css',
@@ -71,7 +72,9 @@ const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url!, 'http://localhost');
 
   try {
-    if (pathname.startsWith(prefix)) {
+    const prefix = prefixes.find((start) => pathname.startsWith(start));
+
+    if (prefix) {
       const handler = await loadFunction(pathname.slice(prefix.length));
 
       if (!handler) {
@@ -125,5 +128,5 @@ const server = createServer(async (req, res) => {
 process.on('disconnect', () => process.exit());
 
 server.listen(Number(values.port), '127.0.0.1', () =>
-  console.log(`[functions] http://127.0.0.1:${values.port}${prefix}`),
+  console.log(`[functions] http://127.0.0.1:${values.port}`),
 );

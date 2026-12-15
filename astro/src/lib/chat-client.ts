@@ -4,7 +4,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   /** Why a reply is incomplete. `tooLong` can't be retried. */
-  problem?: 'stopped' | 'failed' | 'tooLong';
+  problem?: 'stopped' | 'failed' | 'tooFast' | 'tooLong';
 }
 
 export interface Conversation {
@@ -32,10 +32,13 @@ export const limits = {
   questionLength: 2_000,
 } as const;
 
-const ENDPOINT = '/.netlify/functions/chat';
+const ENDPOINT = '/api/chat';
 const STORAGE_KEY = 'chat';
 
 export class TooLongError extends Error {}
+
+/** Netlify's rate limit, set in the chat function. */
+export class TooFastError extends Error {}
 
 /** Asks for a reply to the last message. Throws if it fails, even partway. */
 export async function requestReply(
@@ -59,6 +62,10 @@ export async function requestReply(
 
   if (response.status === 413) {
     throw new TooLongError();
+  }
+
+  if (response.status === 429) {
+    throw new TooFastError();
   }
 
   if (!response.ok || !response.body) {

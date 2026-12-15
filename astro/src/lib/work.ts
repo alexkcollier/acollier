@@ -12,7 +12,7 @@ export interface WorkPageProps {
 }
 
 /** Links translations (D-011); the slug stands in until every document has a key. */
-function keyOf(entry: WorkEntry): string {
+export function keyOf(entry: WorkEntry): string {
   return entry.data.translationKey ?? entry.id;
 }
 

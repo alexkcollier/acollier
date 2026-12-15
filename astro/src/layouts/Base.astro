@@ -16,10 +16,16 @@ import './Base.css';
 import { ClientRouter, fade } from 'astro:transitions';
 import layers from '../styles/layers.css?raw';
 import ChatPanel from '../components/ChatPanel';
+import type { ChatIntroContent } from '../components/ChatIntro';
 import type { Section } from '../components/ReadingCompanion';
 import TheNavbar from '../components/TheNavbar.astro';
 import { homePath, htmlLang, t, type Locale } from '../lib/i18n';
-import { getSiteMap } from '../lib/work';
+import {
+  questionsForPage,
+  questionsForProject,
+  type QuestionPage,
+} from '../lib/questions';
+import { getSiteMap, keyOf, type WorkEntry } from '../lib/work';
 
 interface Props {
   locale: Locale;
@@ -29,11 +35,39 @@ interface Props {
   alternateHref: string;
   /** A long read's sections, for the navbar's reading companion. */
   sections?: Section[];
+  /** The case study this page is, for the empty chat. */
+  project?: WorkEntry;
+  /** Whose questions the empty chat offers, when it isn't a case study. */
+  questions?: QuestionPage;
 }
 
-const { locale, title, description, alternateHref, sections } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  alternateHref,
+  sections,
+  project,
+  questions = 'home',
+} = Astro.props;
 const site = await getSiteMap(locale);
 const isHome = Astro.url.pathname === homePath[locale];
+
+// What the chat says before there's a conversation.
+const intro: ChatIntroContent = project
+  ? {
+      heading: t(locale, 'chat.askAboutPage'),
+      questions: questionsForProject(keyOf(project), locale),
+    }
+  : {
+      heading: t(locale, 'home.askHeading'),
+      questions: questionsForPage(questions, locale),
+    };
+
+// Netlify's name for a production deploy, so previews, tests and local builds
+// aren't counted. Google's tag notices page changes by itself, through the
+// browser's history.
+const analyticsId = process.env.CONTEXT === 'production' && 'G-G07YCE0VSK';
 
 // Layer order is fixed by the first statement the browser parses, so it is
 // inlined ahead of every stylesheet. See `layers.css`.
@@ -77,6 +111,24 @@ const themeScript = `(function () {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <script is:inline set:html={themeScript} />
+    {
+      analyticsId && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
+          />
+          <script
+            is:inline
+            set:html={`window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', '${analyticsId}');`}
+          />
+        </>
+      )
+    }
     <ClientRouter />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="preconnect" href="https://fonts.gstatic.com" />
@@ -106,6 +158,7 @@ const themeScript = `(function () {
           transition:persist="chat"
           site={site}
           language={locale === 'en' ? 'English' : 'French'}
+          intro={intro}
           labels={{
             you: t(locale, 'chat.you'),
             assistant: t(locale, 'chat.assistant'),
@@ -114,6 +167,7 @@ const themeScript = `(function () {
             problems: {
               stopped: t(locale, 'chat.stopped'),
               failed: t(locale, 'chat.failed'),
+              tooFast: t(locale, 'chat.tooFast'),
               tooLong: t(locale, 'chat.tooLong'),
             },
             composer: t(locale, 'home.askHeading'),
@@ -122,6 +176,7 @@ const themeScript = `(function () {
             send: t(locale, 'chat.send'),
             stop: t(locale, 'chat.stop'),
             startOver: t(locale, 'chat.startOver'),
+            logged: t(locale, 'chat.logged'),
             scrollToEnd: t(locale, 'chat.scrollToEnd'),
           }}
         />

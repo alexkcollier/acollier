@@ -1,10 +1,13 @@
 import Composer from './Composer';
+import StarterQuestions from './StarterQuestions';
 
 interface Props {
   label: string;
   placeholder: string;
   sendLabel: string;
-  prompts: string[];
+  /** Says that conversations are logged. */
+  note: string;
+  questions: readonly string[];
 }
 
 /** `ChatPanel` answers, and cancels the event while it is mid-reply. */
@@ -18,7 +21,8 @@ export default function HomeAsk({
   label,
   placeholder,
   sendLabel,
-  prompts,
+  note,
+  questions,
 }: Props) {
   return (
     <div className="home-ask">
@@ -30,28 +34,12 @@ export default function HomeAsk({
         onSend={ask}
       />
 
-      <ul className="home-ask__prompts list-bare">
-        {prompts.map((prompt) => (
-          <li key={prompt}>
-            <button
-              type="button"
-              className="home-ask__prompt"
-              onClick={() => ask(prompt)}
-            >
-              <svg
-                className="home-ask__arrow"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                {/* Lucide `arrow-right` */}
-                <path d="M5 12h14" />
-                <path d="m12 5 7 7-7 7" />
-              </svg>
-              {prompt}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <StarterQuestions
+        questions={questions}
+        onAsk={ask}
+      />
+
+      <p className="home-ask__note">{note}</p>
     </div>
   );
 }

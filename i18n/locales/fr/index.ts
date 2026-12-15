@@ -37,9 +37,6 @@ export default <LangSchema>{
     intro:
       "Plus de 10 ans en appareils médicaux, produits B2B et expériences d'IA.",
     askHeading: 'Pose une question sur mon travail',
-    prompt1: 'Quel genre de travail fait Alex ?',
-    prompt2: 'Montre-moi les projets en IA',
-    prompt3: 'Comment Alex travaille-t-il avec les développeurs ?',
     tag: "Moi, c'est Alex. Je donne forme aux expériences {0}.",
     experienceType: 'réfléchies',
   },
@@ -103,10 +100,14 @@ export default <LangSchema>{
     send: 'Envoyer',
     stop: 'Arrêter',
     startOver: 'Nouvelle conversation',
+    askAboutPage: 'Pose une question sur ce projet',
+    logged:
+      "Les conversations sont enregistrées. N'y inscris aucun renseignement personnel ou confidentiel.",
     scrollToEnd: 'Défiler vers le bas',
     thinking: 'En train de réfléchir…',
     stopped: 'Arrêté.',
     failed: "Quelque chose s'est mal passé.",
+    tooFast: 'Trop de messages de suite. Attends une minute.',
     tooLong:
       'Cette conversation a atteint sa limite. Commences-en une nouvelle pour continuer.',
     retry: 'Réessayer',

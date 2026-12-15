@@ -10,6 +10,7 @@ import {
 import type { ChatContext } from '../lib/chat-client';
 import { findOpening, referenceTo, type SiteMap } from '../lib/references';
 import { useChat } from '../lib/use-chat';
+import ChatIntro, { type ChatIntroContent } from './ChatIntro';
 import ChatMessage, { type ChatMessageLabels } from './ChatMessage';
 import Composer from './Composer';
 import './ChatPanel.css';
@@ -19,6 +20,8 @@ interface Props {
   site: SiteMap;
   /** The site's language, named in English for the assistant. */
   language: string;
+  /** What it says on this page before there's a conversation. */
+  intro: ChatIntroContent;
   labels: ChatMessageLabels & {
     composer: string;
     placeholder: string;
@@ -27,6 +30,8 @@ interface Props {
     send: string;
     stop: string;
     startOver: string;
+    /** Says that conversations are logged. */
+    logged: string;
     scrollToEnd: string;
   };
 }
@@ -87,7 +92,7 @@ function uncoverSamePage(href: string) {
  * page on wide screens and over it on phones. The styles decide which, from
  * the layout's `data-page`, so it changes in step with the page.
  */
-export default function ChatPanel({ site, language, labels }: Props) {
+export default function ChatPanel({ site, language, intro, labels }: Props) {
   const { isChatOpen } = useAgentState();
   const [isAtEnd, setIsAtEnd] = useState(true);
   const logRef = useRef<HTMLOListElement>(null);
@@ -295,6 +300,13 @@ export default function ChatPanel({ site, language, labels }: Props) {
       data-open={isChatOpen}
       data-conversing={isConversing}
     >
+      {!isConversing && (
+        <ChatIntro
+          {...intro}
+          onAsk={send}
+        />
+      )}
+
       <ol
         ref={logRef}
         className="chat-panel__log list-bare"
@@ -360,15 +372,35 @@ export default function ChatPanel({ site, language, labels }: Props) {
         onStop={isBusy ? stop : undefined}
       />
 
-      {isConversing && (
-        <button
-          type="button"
-          className="chat-panel__start-over"
-          onClick={startOver}
-        >
-          {labels.startOver}
-        </button>
-      )}
+      <div className="chat-panel__foot">
+        <p className="chat-panel__logged">{labels.logged}</p>
+
+        {isConversing && (
+          <button
+            type="button"
+            className="chat-panel__start-over"
+            aria-label={labels.startOver}
+            title={labels.startOver}
+            onClick={startOver}
+          >
+            {/* Lucide `square-pen` */}
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+            </svg>
+          </button>
+        )}
+      </div>
     </aside>
   );
 }

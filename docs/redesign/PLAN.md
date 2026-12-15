@@ -105,8 +105,9 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - [ ] SEO: titles, descriptions, Open Graph, `hreflang`, sitemap.
 - [ ] Redirects: `/contact/` → `/about/#contact`, and the French equivalent ([D-016](./DECISIONS.md#d-016)).
 - [ ] French documents sharing a slug with English ones serve the French text (fixes the Nuxt bug left in place by [D-007](./DECISIONS.md#d-007)).
-- [ ] Analytics (gtag, production only) and Sentry.
-- [ ] Rate limit the chat function. Netlify's limits need a custom `path`, and the Nuxt site calls the default one.
+- [x] Analytics: Google's tag, only in Netlify's production builds ([D-036](./DECISIONS.md#d-036)).
+- [ ] Sentry in the browser. The functions already report to it.
+- [x] Rate limit the chat function: 10 messages a minute per IP address, at `/api/chat` ([D-036](./DECISIONS.md#d-036)). Only Netlify enforces it, so check it on a deploy.
 - [ ] Drop `system-prompt.md` and the function's `currentPath`, which only the Nuxt site uses ([D-031](./DECISIONS.md#d-031)).
 - [ ] Image resizing (replaces `@nuxt/image`).
 - [ ] Content fetch at build time (replaces `@nuxt/content`'s git source and `scripts/fetch-prompts.js`).
@@ -126,4 +127,3 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - **Q-003: Live demos in case studies?** Probably only feasible for older work.
 - **Q-006: How do action results reach the model?** Deferred: only relevant once structured actions exist ([D-010](./DECISIONS.md#d-010)). Proposed: the server tells the model a tool call was dispatched so the reply keeps streaming. The browser records what actually happened (navigated, offered as a link, suppressed, section not found) and sends it as tool results with the next message. The model must phrase actions as attempts, since it can't know the outcome within the turn.
 - **Q-011: Tick-mark section nav for long reads?** Alex likes the pattern on Anthropic's news pages (seen 2026-12-15): a column of short horizontal ticks on the page's edge, apparently one per section. The current section's tick is longer and darker, and a dark pill beside a tick names its section. It shows progress and contents at once and takes almost no room. A candidate to replace the progress ring and section menu in the navbar pill ([D-016](./DECISIONS.md#d-016), [D-017](./DECISIONS.md#d-017)). To work out: names for keyboard and touch users, what phones get, and target size, since the ticks are thin and close together.
-- **Q-012: Tell visitors that conversations are logged?** They are, in AI Studio ([D-032](./DECISIONS.md#d-032)), and the chat doesn't say so. Leading option: one muted line by the composer before the first message.

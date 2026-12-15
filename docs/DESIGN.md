@@ -125,12 +125,12 @@ Lucide, outline only, in the colour of the text beside them. Use an icon alone o
 Three things in order: who Alex is, ask something, see the work.
 
 - The composer is the element to notice. It's the only thing that fills the full 48rem, and it has a sunken fill. The product piece draws the eye through colour, so keep it small and show one at a time.
-- Starter questions are plain muted text, each led by a small right arrow, not chips or cards.
+- Starter questions are plain muted text, each led by a small right arrow, not chips or cards. Each has a specific answer in the content: a decision, a change of mind, a trade-off. They live in `astro/src/lib/questions.ts`.
 - Featured projects are quiet rows, and must be visible without using the chat or scrolling far, on every screen size ([D-019](./redesign/DECISIONS.md#d-019)).
-- Beside them is a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). Pointing at or focusing a project shows its piece. The list and the piece sit close together, centred at the foot of the page, and share their top and bottom edges. On phones there are only the rows.
+- Beside them is a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). Pointing at or focusing a project shows its piece, with no cross-fade. The list and the piece sit close together, centred at the foot of the page, and are the same height. Hairlines separate the rows, with none above or below the list. On phones there are only the rows.
 - A piece keeps the product's real content and layout, with the surrounding app left out. Don't shrink a screenshot, and don't abstract it into a generic chart. Its colours stay in `WorkPiece.css`.
 
-**A conversation slides over home on its own surface** ([D-030](./redesign/DECISIONS.md#d-030)): the chat panel, as wide as home and centred, holding only the messages and the composer. Starter questions and featured projects stay behind on home. "New conversation", a small button under the composer, clears it and slides it away. Going to another page slides the conversation right, into the panel.
+**A conversation slides over home on its own surface** ([D-030](./redesign/DECISIONS.md#d-030)): the chat panel, as wide as home and centred, holding only the messages and the composer. Starter questions and featured projects stay behind on home. "New conversation", an icon button under the composer, clears it and slides it away. Going to another page slides the conversation right, into the panel.
 
 ### Work
 
@@ -140,8 +140,8 @@ Three things in order: who Alex is, ask something, see the work.
 
 ### Case study
 
-- One reading column, with media out to the frame. No sidebar.
-- The header is the title, the summary, then the facts as label and value rows. The facts aren't cards or tags.
+- One reading column, with media out to the frame. No sidebar. The header is wider than the text (`--page-header`, 48rem), and both are centred.
+- The header is the title, the summary, then the facts as label and value rows, with hairlines between them and none above or below. The facts aren't cards or tags.
 - It ends with "Ask about this project", the page's one primary action, followed by links and the neighbouring projects.
 
 ### About
@@ -154,9 +154,10 @@ Three things in order: who Alex is, ask something, see the work.
 - **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
 - **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
 - **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send. While a reply arrives, send becomes stop. Its placeholder becomes "Reply" once there's a conversation.
-- **Messages.** The visitor's sit on the right, filled, with the large radius. The assistant's are plain text on the surface, with no bubble; headings in them become bold text. While one is on its way it says "Thinking…". One that stops early says why, in muted text, with "Try again" beside it. "New conversation" is under the composer, on home and in the panel alike.
-- **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. It holds the section menu on case studies, then home, Work, About, chat and settings. Home has no chat button, because home is the chat. The section menu comes first so that its changing title never moves the links. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
-- **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). The option in effect has a check.
+- **Messages.** The visitor's sit on the right, filled, with the large radius. The assistant's are plain text on the surface, with no bubble; headings in them become bold text. While one is on its way it says "Thinking…". One that stops early says why, in muted text, with "Try again" beside it. "New conversation" is an icon button under the composer, on home and in the panel alike, beside a line saying that conversations are logged. On home that line comes last, under the starter questions, never inside the composer.
+- **Empty chat.** A heading and three questions, just above the composer, and nothing else ([D-034](./redesign/DECISIONS.md#d-034)). On a case study they're about that project; elsewhere, about the work.
+- **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. It holds the section menu on case studies, then home, Work, About, chat and settings. Home has no chat button, because home is the chat. The section menu comes first so that its changing title never moves the links. The current page, and the chat button while the chat is open, are marked by a small, light dot under them and stronger text. The settings button only gets the stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
+- **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). Settings is the smallest: a labelled segmented control for language (EN, FR) and one for theme (sun, moon), with the option in effect raised.
 - **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
 
 ## The assistant

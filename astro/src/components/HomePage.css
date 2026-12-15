@@ -46,45 +46,15 @@
     text-wrap: pretty;
   }
 
-  .home-ask__prompts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-    margin-block: var(--space-2) 0;
-
-    li {
-      margin: 0;
-    }
-  }
-
-  .home-ask__prompt {
-    background: none;
-    color: var(--color-text-muted);
-    display: flex;
-    font-size: var(--text-sm);
+  .home-ask {
+    display: grid;
     gap: var(--space-2);
-    padding: var(--space-1) 0;
-    text-align: start;
-
-    &:hover {
-      color: var(--color-text);
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.2em;
-    }
   }
 
-  /* As tall as a line of the text, so it stays level with the first one when
-     a question wraps. */
-  .home-ask__arrow {
-    block-size: 1lh;
-    fill: none;
-    flex-shrink: 0;
-    inline-size: 0.875rem;
-    stroke: currentcolor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.75;
+  .home-ask__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    margin-block: var(--space-2) 0;
   }
 
   /* The quick links are tested and key for conversion: always visible
@@ -102,33 +72,32 @@
     }
   }
 
-  /* Beside the piece, three equal rows share its height, so the rules at the
-     top and bottom of the list line up with its edges. */
+  /* Beside the piece, three equal rows share its height, with rules only between
+     them. */
   .home__projects {
-    border-block-start: 1px solid var(--color-border-subtle);
     display: grid;
     grid-auto-rows: 1fr;
     margin: 0;
 
     li {
-      border-block-end: 1px solid var(--color-border-subtle);
       display: grid;
+    }
+
+    li + li {
+      border-block-start: 1px solid var(--color-border-subtle);
     }
   }
 
   /* All three share one cell, so swapping them moves nothing. Only shown
-     where there is room beside the projects. They blend by adding up, so the
-     two halves of a cross-fade stay solid; drawn one over the other, they'd
-     let the page through halfway and flicker. */
+     where there is room beside the projects. Hidden ones aren't painted at
+     all: stacked and cross-faded, some graphics cards drew all three at once,
+     in torn pieces. */
   .home__pieces {
     display: none;
-    isolation: isolate;
 
     .work-piece {
       grid-area: 1 / 1;
-      mix-blend-mode: plus-lighter;
-      opacity: 0;
-      transition: opacity var(--duration-base) ease-out;
+      visibility: hidden;
     }
 
     @container (width >= 704px) {
@@ -154,6 +123,6 @@
       [data-work='customizable-dashboard']:is(:hover, :focus-within)
     )
     .work-piece[data-work='customizable-dashboard'] {
-    opacity: 1;
+    visibility: visible;
   }
 }

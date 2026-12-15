@@ -80,7 +80,7 @@ test('it never takes over from a visitor who has moved on', async ({
   // Holds the reply back until the visitor is somewhere else.
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  await page.route('**/.netlify/functions/chat', async (route) => {
+  await page.route('**/api/chat', async (route) => {
     await held;
     await route.continue();
   });
@@ -130,11 +130,23 @@ for (const [when, question] of [
   });
 }
 
+test('asking too fast says to wait', async ({ page }) => {
+  // Netlify does the limiting, so it can only be imitated here.
+  await page.route('**/api/chat', (route) => route.fulfill({ status: 429 }));
+  await page.goto('/');
+  await ask(page, 'hello');
+  await idle(page);
+
+  await expect(lastReply(page)).toContainText('Give it a minute.');
+});
+
 test('the server continues a conversation it knows', async ({ page }) => {
   await page.goto('/');
   await ask(page, 'hello');
   await idle(page);
   await page.reload();
+  // Until it's restored, home's own composer is the one showing.
+  await expect(page.locator('.chat-message')).toHaveCount(2);
   await ask(page, 'how many messages?');
   await idle(page);
 
@@ -202,7 +214,7 @@ test('on phones, a link to a section of this page uncovers it', async ({
 
 test('the endpoint refuses what it should', async ({ request }) => {
   const status = async (data: unknown) =>
-    (await request.post('/.netlify/functions/chat', { data })).status();
+    (await request.post('/api/chat', { data })).status();
   const user = (content: string) => ({ role: 'user', content });
 
   expect(await status({})).toBe(400);

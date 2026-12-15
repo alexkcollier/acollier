@@ -30,19 +30,19 @@ interface Question {
 
 const questions: Question[] = [
   {
-    name: 'starter: kind of work',
-    ask: ['What kind of work does Alex do?'],
-    mentions: /design/i,
+    name: 'starter: code',
+    ask: ['How much code does Alex write?'],
+    mentions: /front-?end|half|50/i,
   },
   {
     name: 'starter: AI work',
-    ask: ['Show me the AI work'],
+    ask: ['What AI products has Alex designed?'],
     linksTo: ['work:agentic-analysis-report'],
   },
   {
-    name: 'starter: developers',
-    ask: ['How does Alex work with developers?'],
-    mentions: /loop|together|team|collabor/i,
+    name: 'starter: user testing',
+    ask: ['What has user testing changed?'],
+    mentions: /topics|drivers|rings?|icon|navigation|impact/i,
   },
   {
     name: 'section link',

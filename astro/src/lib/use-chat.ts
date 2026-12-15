@@ -5,6 +5,7 @@ import {
   loadConversation,
   requestReply,
   saveConversation,
+  TooFastError,
   TooLongError,
   type ChatContext,
   type ChatMessage,
@@ -34,6 +35,10 @@ const replaceLast = (
 function problemFrom(error: unknown, signal: AbortSignal) {
   if (signal.aborted) {
     return 'stopped';
+  }
+
+  if (error instanceof TooFastError) {
+    return 'tooFast';
   }
 
   return error instanceof TooLongError ? 'tooLong' : 'failed';

@@ -29,9 +29,6 @@ export default {
     intro:
       'Over 10 years across medical devices, B2B products, and AI experiences.',
     askHeading: 'Ask about my work',
-    prompt1: 'What kind of work does Alex do?',
-    prompt2: 'Show me the AI work',
-    prompt3: 'How does Alex work with developers?',
     tag: "I'm Alex. I build {0} digital experiences.",
     experienceType: 'thoughtful',
   },
@@ -95,10 +92,14 @@ export default {
     send: 'Send',
     stop: 'Stop',
     startOver: 'New conversation',
+    askAboutPage: 'Ask about this project',
+    logged:
+      'Conversations are logged. Leave out personal or confidential details.',
     scrollToEnd: 'Scroll to end',
     thinking: 'Thinking…',
     stopped: 'Stopped.',
     failed: 'Something went wrong.',
+    tooFast: 'Too many messages in a row. Give it a minute.',
     tooLong:
       'This conversation has reached its limit. Start a new one to keep going.',
     retry: 'Try again',

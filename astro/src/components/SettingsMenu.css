@@ -4,12 +4,18 @@
   }
 
   .settings-menu {
+    --settings-on: light-dark(var(--grey-0), var(--grey-700));
+
+    align-items: center;
     background-color: var(--color-surface-raised);
     border: 1px solid var(--color-border-raised);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-float);
-    min-inline-size: 11rem;
-    padding: var(--space-2);
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    grid-template-columns: auto auto;
+    padding: var(--space-3);
+    padding-inline-start: var(--space-4);
     transition:
       opacity var(--duration-fast) ease-out,
       translate var(--duration-fast) ease-out;
@@ -22,51 +28,54 @@
   .settings-menu__label {
     color: var(--color-text-muted);
     font-size: var(--text-sm);
-    padding: var(--space-1) var(--space-2);
   }
 
-  .settings-menu__item {
-    align-items: center;
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    cursor: pointer;
+  /* A segmented control: a sunken track, with the option in effect raised. */
+  .settings-menu__control {
+    background-color: var(--color-surface-sunken);
+    border-radius: var(--radius-full);
     display: flex;
-    gap: var(--space-4);
-    justify-content: space-between;
-    padding: var(--space-1) var(--space-2);
+    padding: 0.125rem;
   }
 
-  .settings-menu__check {
+  .settings-menu__option {
+    align-items: center;
+    background: none;
+    block-size: 1.75rem;
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    display: flex;
+    font-size: var(--text-sm);
+    inline-size: 2.5rem;
+    justify-content: center;
+    padding: 0;
+    transition: color var(--duration-fast) ease-out;
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .settings-menu__icon {
     block-size: 1rem;
     fill: none;
     inline-size: 1rem;
     stroke: currentcolor;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 2;
-    visibility: hidden;
-  }
-
-  .settings-menu__separator {
-    background-color: var(--color-border-raised);
-    block-size: 1px;
-    margin-block: var(--space-2);
+    stroke-width: 1.75;
   }
 }
 
 @layer exception {
-  /* Base UI marks these by presence (D-018). Its highlight follows both the
-     pointer and the keyboard, so it stands in for hover and the focus ring. */
-  .settings-menu__item[data-highlighted] {
-    background-color: var(--color-surface-raised-hover);
-    outline: none;
+  .settings-menu__option[aria-current='true'],
+  .settings-menu__option[aria-pressed='true'] {
+    background-color: var(--settings-on);
+    color: var(--color-text-strong);
+    font-weight: var(--font-weight-medium);
   }
 
-  .settings-menu__item[aria-current='true'] .settings-menu__check,
-  .settings-menu__item[aria-checked='true'] .settings-menu__check {
-    visibility: visible;
-  }
-
+  /* Base UI marks these by presence (D-018). */
   .settings-menu[data-starting-style],
   .settings-menu[data-ending-style] {
     opacity: 0;
