@@ -147,3 +147,9 @@ Base UI components are React, so in Astro they run inside islands, and any part 
 **2026-12-15: One typeface, Public Sans, for now (resolves Q-010).**
 
 Body and headings share Public Sans, and monospace is kept for code. The aim was a sans that isn't humanist and reads as direct. Hanken Grotesk was too humanist. Schibsted Grotesk, Figtree and Archivo were each tried on the Agentic Analysis Report page before settling here. Inter was ruled out for being everywhere. Public Sans is plain by design, so personality has to come from the headings, colour and the work itself. `--font-heading` stays as its own token, so headings can still diverge.
+
+## D-021
+
+**2026-12-15: Neutral greys, with no accent colour for now.**
+
+The warm stone ramp and the green and amber ramps are replaced by one truly neutral grey ramp; red stays for errors. Body text is deliberately softer than full contrast (10.6:1 in light, 12.8:1 in dark), and headings take the stronger `--color-text-strong`. The primary action is the strongest contrast on the page, near-black in light and near-white in dark, so `--color-text-on-primary` inverts with the theme. Links are text-coloured and always underlined, since colour no longer marks them. An accent can return later as a ramp that the link or primary tokens point at. The lightbox is always dark, so it sets `color-scheme: dark` and uses the normal text colour.

@@ -25,11 +25,13 @@
 
     a {
       color: var(--color-link);
+      text-decoration: underline;
+      text-decoration-color: var(--color-link-underline);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
 
       &:hover {
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 0.2em;
+        text-decoration-color: currentcolor;
       }
     }
 
@@ -49,7 +51,7 @@
 
         &,
         &:visited {
-          color: var(--color-text);
+          color: inherit;
         }
 
         &::after {

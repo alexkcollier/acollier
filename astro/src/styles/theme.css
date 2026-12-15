@@ -15,14 +15,14 @@
      * Depth, not elevation: each step moves away from the page, which is
      * darker in light and lighter in dark. Steps are paired across themes
      * by measured contrast, never by ramp step count — mirroring the count
-     * is what once put a surface and its border on the same stone.
+     * is what once put a surface and its border on the same grey.
      *
      * Three is the maximum, not a starting point: at `--color-surface-2`
-     * the weakest text is 4.61:1 (muted, light) and 4.63:1 (primary,
+     * the weakest text is 4.97:1 (muted, light) and 4.51:1 (muted,
      * dark). A fourth step drops text under 4.5:1. */
-    --color-surface: light-dark(var(--stone-50), var(--stone-900));
-    --color-surface-1: light-dark(var(--stone-100), var(--stone-800));
-    --color-surface-2: light-dark(var(--stone-200), var(--stone-700));
+    --color-surface: light-dark(var(--grey-50), var(--grey-900));
+    --color-surface-1: light-dark(var(--grey-100), var(--grey-800));
+    --color-surface-2: light-dark(var(--grey-200), var(--grey-700));
 
     /* ── Surface roles ──────────────────────────────────────────────
      *
@@ -37,16 +37,11 @@
     --color-surface-input: var(--color-surface-sunken);
     --color-surface-input-focus: var(--color-surface);
 
-    /* filled — foregrounds are the `on-*` pair below */
-    --color-surface-primary: light-dark(var(--green-700), var(--green-600));
-
-    /* One step further from the page: darker in light, brighter in dark.
-       White text holds 10.8:1 and 4.8:1. */
-    --color-surface-primary-hover: light-dark(
-      var(--green-800),
-      var(--green-500)
-    );
-    --color-surface-accent: var(--amber-500);
+    /* Filled; its foreground is `--color-text-on-primary`. There is no
+       accent hue: the primary action is simply the strongest contrast on
+       the page, so it inverts with the theme. */
+    --color-surface-primary: light-dark(var(--grey-800), var(--grey-100));
+    --color-surface-primary-hover: light-dark(var(--grey-700), var(--grey-300));
     --color-surface-error: light-dark(var(--red-100), var(--red-800));
 
     /* ── Borders ────────────────────────────────────────────────────
@@ -55,35 +50,37 @@
      * `--color-border` covers `--color-surface` and `-1`; anything on
      * `-2` needs `--color-border-strong` or it collides with its own fill
      * in dark. That includes a block whose `:hover` lifts it to `-2`. */
-    --color-border: light-dark(var(--stone-300), var(--stone-700));
-    --color-border-strong: light-dark(var(--stone-400), var(--stone-600));
+    --color-border: light-dark(var(--grey-300), var(--grey-700));
+    --color-border-strong: light-dark(var(--grey-400), var(--grey-600));
 
     /* Below hairline contrast on purpose: the edge of an elevated surface
        whose shadow already does the separating (the navbar pill). Never
        the only thing separating a surface from the page. */
-    --color-border-subtle: light-dark(var(--stone-200), var(--stone-800));
+    --color-border-subtle: light-dark(var(--grey-200), var(--grey-800));
 
     /* Inputs sit on `-1`, so they take the standard border; focus steps
-       one further, 2.14:1 in both themes. */
+       one further, 2.35:1 light, 2.58:1 dark. */
     --color-border-input: var(--color-border);
-    --color-border-input-focus: light-dark(var(--stone-400), var(--stone-600));
+    --color-border-input-focus: light-dark(var(--grey-400), var(--grey-600));
 
     /* ── Text ───────────────────────────────────────────────────────
      *
      * By emphasis, not by surface: every token here clears 4.5:1 on all
      * three neutral surfaces in both themes, so there is no `on-surface`
      * family to keep in sync. Only filled surfaces need `on-*`. */
-    --color-text: light-dark(var(--stone-900), var(--stone-50));
-    --color-text-muted: light-dark(var(--stone-600), var(--stone-300));
-    --color-text-primary: light-dark(var(--green-700), var(--green-300));
-    --color-text-accent: light-dark(var(--amber-700), var(--amber-200));
-    --color-text-error: light-dark(var(--red-600), var(--red-300));
-    --color-text-on-primary: var(--stone-50);
-    --color-text-on-accent: var(--stone-900);
+    --color-text: light-dark(var(--grey-700), var(--grey-200));
 
-    /* Links keep their colour on hover and gain an underline; colour
-       shifts on hover read as noise against the calm palette. */
-    --color-link: var(--color-text-primary);
+    /* Headings. Body text sits a step softer, because full contrast is
+       tiring over long paragraphs. */
+    --color-text-strong: light-dark(var(--grey-900), var(--grey-50));
+    --color-text-muted: light-dark(var(--grey-600), var(--grey-400));
+    --color-text-error: light-dark(var(--red-600), var(--red-300));
+    --color-text-on-primary: light-dark(var(--grey-50), var(--grey-900));
+
+    /* Links are text-coloured, so the underline is what marks them. It
+       rests muted and takes the text's colour on hover. */
+    --color-link: var(--color-text);
+    --color-link-underline: var(--color-text-muted);
 
     /* heavier in dark, where a soft black barely reads on a near-black
        surface */
@@ -97,9 +94,9 @@
     --color-scrim: rgb(0 0 0 / 50%);
     --color-scrim-subtle: rgb(0 0 0 / 20%);
 
-    /* Neutral, not brand green, which read too loud beside the palette.
-       6.4:1 light, 7.5:1 dark, over the 3:1 a focus indicator needs. */
-    --color-focus: light-dark(var(--stone-600), var(--stone-400));
+    /* Quieter than the text, so the ring doesn't compete with it.
+       6.2:1 light, 6.8:1 dark, over the 3:1 a focus indicator needs. */
+    --color-focus: light-dark(var(--grey-600), var(--grey-400));
 
     color-scheme: light dark;
   }

@@ -3,6 +3,11 @@
     background: var(--color-surface);
     color: var(--color-text);
     font-family: var(--font-body);
+
+    /* macOS thickens text by default; this draws the weight as designed. */
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: antialiased;
+    font-weight: var(--font-weight-regular);
     line-height: var(--leading-normal);
     overflow-y: scroll;
   }
@@ -27,6 +32,7 @@
   h4,
   h5,
   h6 {
+    color: var(--color-text-strong);
     font-family: var(--font-heading);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-heading);

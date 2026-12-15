@@ -10,30 +10,16 @@
   :root {
     /* ── Colour ramps ───────────────────────────────────────────────── */
 
-    --green-50: #eaf4e8;
-    --green-100: #b6ddb1;
-    --green-200: #96cc90;
-    --green-300: #72b86a;
-    --green-400: #559e4d;
-    --green-500: #3a7d35;
-    --green-600: #2e6629;
-    --green-700: #245720;
-    --green-800: #1a4317;
-    --green-900: #13300f;
-    --stone-50: #fafaf8;
-    --stone-100: #edede8;
-    --stone-200: #d6d6cf;
-    --stone-300: #c4c4bc;
-    --stone-400: #a4a49c;
-    --stone-500: #7e7e76;
-    --stone-600: #5c5c56;
-    --stone-700: #3c3c38;
-    --stone-800: #2a2a27;
-    --stone-900: #1a1a18;
-    --amber-50: #fbf2e0;
-    --amber-200: #f5d48a;
-    --amber-500: #c28a1a;
-    --amber-700: #7a5310;
+    --grey-50: #f7f7f7;
+    --grey-100: #ededed;
+    --grey-200: #dedede;
+    --grey-300: #c6c6c6;
+    --grey-400: #a3a3a3;
+    --grey-500: #7d7d7d;
+    --grey-600: #5c5c5c;
+    --grey-700: #3a3a3a;
+    --grey-800: #272727;
+    --grey-900: #1b1b1b;
     --red-100: #f7d9d6;
     --red-300: #e59a93;
     --red-600: #a3241b;
@@ -76,7 +62,10 @@
     --tracking-heading: -0.01em;
     --tracking-display: -0.025em;
     --font-weight-light: 300;
-    --font-weight-regular: 400;
+
+    /* Lighter than 400, which Public Sans draws dark at reading sizes. The
+       font is variable, so any value works. */
+    --font-weight-regular: 360;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
     --font-weight-bold: 700;

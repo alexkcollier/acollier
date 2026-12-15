@@ -15,7 +15,10 @@
     background: none;
     border: none;
     box-sizing: border-box;
-    color: var(--color-text-on-primary);
+    color: var(--color-text);
+
+    /* Always a dark surface, whatever the page's theme. */
+    color-scheme: dark;
     display: flex;
     flex-direction: column;
     font-weight: var(--font-weight-medium);

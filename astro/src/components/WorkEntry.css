@@ -25,7 +25,7 @@
   }
 
   .work-entry__link {
-    color: var(--color-text);
+    color: inherit;
 
     &::after {
       content: '';

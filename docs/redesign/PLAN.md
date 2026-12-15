@@ -66,7 +66,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 ### 2. Design foundations
 
-- [ ] Type scale, colour, spacing, motion: revise token values. Type (2026-12-15): Public Sans for now ([D-020](./DECISIONS.md#d-020)), no positive tracking, fluid display sizes, tighter heading tracking, no monospace outside code. Case study text is 18px on a 40rem measure, with wide breaks between sections. Colour is next. The prototype now owns its stylesheets in `astro/src/styles/`, forked from the Nuxt app's.
+- [ ] Type scale, colour, spacing, motion: revise token values. Type (2026-12-15): Public Sans for now ([D-020](./DECISIONS.md#d-020)), no positive tracking, fluid display sizes, tighter heading tracking, no monospace outside code. Case study text is 18px on a 40rem measure, with wide breaks between sections. Colour (2026-12-15): neutral greys, no accent for now ([D-021](./DECISIONS.md#d-021)). The prototype now owns its stylesheets in `astro/src/styles/`, forked from the Nuxt app's.
 - [ ] Layout grid and the page shell with a persistent assistant surface.
 - [ ] Check both themes and phone width at each step.
 
