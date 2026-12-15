@@ -59,7 +59,7 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - [ ] Renderer resolves `work:` references per locale and fails the build on unresolved ones.
 - [ ] Locale switcher and fallback resolve through `translationKey`.
 - [ ] Content repo: update the system prompt build to use the new structure.
-- [ ] Re-evaluate how the agent learns the catalog (titles, URLs, section IDs per locale): system prompt or a tool. Section IDs are heading slugs, so renames and translations change them.
+- [x] How the agent learns the catalog: a list of references and sections in its prompt, built from the content ([D-031](./DECISIONS.md#d-031)). A browser test checks that every one exists.
 - [x] Fill French content gaps, or decide which pages stay English-only. No gaps: all six case studies are translated ([`inventory.md`](./inventory.md)).
 
 ### 2. Design foundations
@@ -74,26 +74,27 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 
 - [ ] Navbar: a floating pill at the top right ([D-017](./DECISIONS.md#d-017), [D-022](./DECISIONS.md#d-022), [D-026](./DECISIONS.md#d-026), [D-027](./DECISIONS.md#d-027)): the reading companion on case studies, home icon, Work, About, then chat and a settings menu. Fixed to the window, with the chat opening below it. Larger on desktop.
 - [ ] Reading progress ([D-016](./DECISIONS.md#d-016)): a ring in the navbar pill with a section counter and the current section, opening a menu of sections (replaces the sidebar table of contents). Supersedes the hairline first pass.
-- [ ] Assistant surface: centre stage on home, and a panel opened from the navbar everywhere ([D-016](./DECISIONS.md#d-016), [D-022](./DECISIONS.md#d-022), [D-027](./DECISIONS.md#d-027)): a floating panel, beside the page on wide screens and over it on phones. On home, a conversation slides over the page on the same surface, and moves into the panel when the visitor goes elsewhere ([D-029](./DECISIONS.md#d-029), [D-030](./DECISIONS.md#d-030)). First pass done (2026-12-15), with the mock agent.
+- [ ] Assistant surface: centre stage on home, and a panel opened from the navbar everywhere ([D-016](./DECISIONS.md#d-016), [D-022](./DECISIONS.md#d-022), [D-027](./DECISIONS.md#d-027)): a floating panel, beside the page on wide screens and over it on phones. On home, a conversation slides over the page on the same surface, and moves into the panel when the visitor goes elsewhere ([D-029](./DECISIONS.md#d-029), [D-030](./DECISIONS.md#d-030)). Done (2026-12-15), with the real chat.
 - [x] Theme switcher, in the settings menu.
 - [x] Locale switcher, in the settings menu.
 
 ### 4. Assistant
 
-- [ ] Port the chat UI to React: streaming, markdown rendering, scroll button, errors.
-- [ ] Persist conversation state across navigation and reloads.
-- [ ] Page context to the agent (replaces today's `currentPath`).
-- [ ] Reply format: markdown plus typed references the browser resolves (leading option, Q-008). This replaces the spike's mock actions and its highlight store.
-- [ ] References render as client-side links, so the conversation survives navigation; section references highlight their target with `:target` ([D-008](./DECISIONS.md#d-008), [D-010](./DECISIONS.md#d-010)).
-- [ ] Explicit "take me there" navigation as a reference type, honouring D-008 (suppressed if the visitor navigated during the turn).
+- [x] Port the chat UI to React: streaming, Markdown, scroll button, stop, retry, errors.
+- [x] Persist conversation state across navigation and reloads, in `sessionStorage` per tab ([D-032](./DECISIONS.md#d-032)).
+- [x] Page context to the agent: the page, its reference, the section in view and the site's language (replaces `currentPath`).
+- [x] Reply format: Markdown plus typed references the browser resolves ([D-031](./DECISIONS.md#d-031)). Replaces the spike's mock actions and highlight store.
+- [x] References render as client-side links, and a section they lead to is marked briefly with `:target`.
+- [x] "Take me there" navigation with `open:`, honouring D-008.
+- [x] Small set of real questions to check answers with: `pnpm eval`, in `astro/evals/`.
+- [ ] Run `pnpm eval` on Gemini, with the real prompt, in both languages, and adjust the prompt. This confirms D-031.
+- [ ] Merge the content repo's `agent-prompt` branch, which builds the prompt.
 - [ ] Later: a server-side `get_case_study(slug, section)` tool, so the agent reads content on demand instead of carrying it all in the system prompt. The tool loop stays on the server; the browser still receives text with references.
-- [ ] Conversation persistence: `sessionStorage` per tab for now; revisit.
-- [ ] Backend changes in `functions/chat.mts` as needed.
 - [ ] Local LLM for development (issue #650).
 
 ### 5. Pages
 
-- [ ] Home: conversation centre stage, becoming the conversation view after the first message ([D-016](./DECISIONS.md#d-016)). Prominent quick links to featured studies are required ([D-019](./DECISIONS.md#d-019)). First draft (2026-10-20): tagline, blurb, starter prompts that send into the chat, featured quick links; on phones the quick links come before the prompts. The conversation view is in, with the mock agent (2026-12-15, [D-029](./DECISIONS.md#d-029)). Second draft (2026-12-15): the intro on the composer's left edge, with a redrawn piece of each featured product beside the project rows ([D-025](./DECISIONS.md#d-025)). With the real chat, try opening answers on the page, with the project's piece inside them.
+- [ ] Home: conversation centre stage, becoming the conversation view after the first message ([D-016](./DECISIONS.md#d-016)). Prominent quick links to featured studies are required ([D-019](./DECISIONS.md#d-019)). First draft (2026-10-20): tagline, blurb, starter prompts that send into the chat, featured quick links; on phones the quick links come before the prompts. The conversation view is in (2026-12-15, [D-029](./DECISIONS.md#d-029)). Second draft (2026-12-15): the intro on the composer's left edge, with a redrawn piece of each featured product beside the project rows ([D-025](./DECISIONS.md#d-025)). With the real chat, try opening answers on the page, with the project's piece inside them.
 - [ ] Work index, with the archive tier presented more lightly ([D-014](./DECISIONS.md#d-014)). First draft: featured and standard studies as image-led entries, the archive as a hairline-ruled list.
 - [ ] Case study. First pass (2026-10-20): header from frontmatter (title, summary, role · company · period, outcomes); one reading column; no back link or sidebar; footer with "Ask about this project" (prefills the chat), links and next/previous.
 - [ ] About, ending in the contact form (→ `functions/mail.mts`) ([D-016](./DECISIONS.md#d-016)). First draft: blurb and links, experience, education, contact form. The form keeps exactly name, email and message, all required ([D-019](./DECISIONS.md#d-019)).
@@ -105,6 +106,8 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - [ ] Redirects: `/contact/` → `/about/#contact`, and the French equivalent ([D-016](./DECISIONS.md#d-016)).
 - [ ] French documents sharing a slug with English ones serve the French text (fixes the Nuxt bug left in place by [D-007](./DECISIONS.md#d-007)).
 - [ ] Analytics (gtag, production only) and Sentry.
+- [ ] Rate limit the chat function. Netlify's limits need a custom `path`, and the Nuxt site calls the default one.
+- [ ] Drop `system-prompt.md` and the function's `currentPath`, which only the Nuxt site uses ([D-031](./DECISIONS.md#d-031)).
 - [ ] Image resizing (replaces `@nuxt/image`).
 - [ ] Content fetch at build time (replaces `@nuxt/content`'s git source and `scripts/fetch-prompts.js`).
 - [ ] Netlify build command and publish dir.
@@ -122,6 +125,5 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - **Q-002: Colophon page?** A "how this site is built" page. Not yet convinced.
 - **Q-003: Live demos in case studies?** Probably only feasible for older work.
 - **Q-006: How do action results reach the model?** Deferred: only relevant once structured actions exist ([D-010](./DECISIONS.md#d-010)). Proposed: the server tells the model a tool call was dispatched so the reply keeps streaming. The browser records what actually happened (navigated, offered as a link, suppressed, section not found) and sends it as tool results with the next message. The model must phrase actions as attempts, since it can't know the outcome within the turn.
-- **Q-007: Who owns conversation history?** Deferred: there's no real persistence yet, so it doesn't bite. Today the browser sends the full message list, the Gemini path uses only the last message plus `previous_interaction_id` (history stored by Gemini, `store: true`), and the Ollama path uses the full list. Once the browser persists the transcript, a lost or expired interaction ID means a conversation the model no longer remembers. Options: the browser owns the history and sends it in full (the interaction ID becomes an optional optimisation), or Gemini owns it and the browser stores the ID and handles expiry. Also consider that `store: true` keeps conversations on Google's side.
-- **Q-008: Reply format?** Leading option: markdown with a small vocabulary of typed references (for example `[the outcome](work:schedio#outcome)`), which the browser resolves against the catalog to locale-correct links, chips or cards. Unknown references degrade to plain text. Compared with plain links, it keeps URLs out of the model's hands, prevents broken links by construction, gives the UI something to render, and makes references checkable in evals. Compared with fully structured JSON, it streams naturally and is more reliable on small models. To be tested against real models (Gemini Flash-Lite and a local model, EN and FR) before it becomes a decision; if adopted, it supersedes D-010.
 - **Q-011: Tick-mark section nav for long reads?** Alex likes the pattern on Anthropic's news pages (seen 2026-12-15): a column of short horizontal ticks on the page's edge, apparently one per section. The current section's tick is longer and darker, and a dark pill beside a tick names its section. It shows progress and contents at once and takes almost no room. A candidate to replace the progress ring and section menu in the navbar pill ([D-016](./DECISIONS.md#d-016), [D-017](./DECISIONS.md#d-017)). To work out: names for keyboard and touch users, what phones get, and target size, since the ticks are thin and close together.
+- **Q-012: Tell visitors that conversations are logged?** They are, in AI Studio ([D-032](./DECISIONS.md#d-032)), and the chat doesn't say so. Leading option: one muted line by the composer before the first message.

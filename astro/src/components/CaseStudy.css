@@ -105,13 +105,21 @@
     margin-inline-start: auto;
     text-align: end;
   }
+
+  @keyframes case-study-arrive {
+    0%,
+    50% {
+      background-color: var(--color-surface-sunken);
+      box-shadow: 0 0 0 var(--space-2) var(--color-surface-sunken);
+    }
+  }
 }
 
 @layer exception {
-  /* The section the assistant is pointing at; see `lib/agent-store.ts`. */
-  .nuxt-content h2[data-agent-focus='true'] {
-    background-color: var(--color-surface-sunken);
+  /* The section a link led to, marked for a moment. The time is a rhythm of
+     its own, long enough to notice after the page has scrolled. */
+  .nuxt-content h2:target {
+    animation: case-study-arrive 2s var(--ease-standard);
     border-radius: var(--radius-md);
-    box-shadow: 0 0 0 var(--space-2) var(--color-surface-sunken);
   }
 }

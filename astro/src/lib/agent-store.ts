@@ -16,15 +16,8 @@ export interface PageContext {
   sectionTitle?: string;
 }
 
-/** A section the agent is pointing at. */
-export interface AgentFocus {
-  path: string;
-  sectionId: string;
-}
-
 interface AgentState {
   page: PageContext | null;
-  focus: AgentFocus | null;
   /** Whether the chat panel is showing. Kept for the tab, like the messages. */
   isChatOpen: boolean;
   /** Whether there is a conversation. On home, it covers the page. */
@@ -45,7 +38,6 @@ function loadIsChatOpen(): boolean {
 /** What the server renders, and so what islands must hydrate with. */
 const serverState: AgentState = {
   page: null,
-  focus: null,
   isChatOpen: false,
   isConversing: false,
 };
@@ -56,7 +48,6 @@ const listeners = new Set<() => void>();
 function setState(patch: Partial<AgentState>) {
   state = { ...state, ...patch };
   listeners.forEach((listener) => listener());
-  applyFocus();
 }
 
 function subscribe(listener: () => void) {
@@ -77,10 +68,6 @@ export function getAgentState(): AgentState {
   return state;
 }
 
-export function setFocus(focus: AgentFocus | null) {
-  setState({ focus });
-}
-
 export function setChatOpen(isChatOpen: boolean) {
   setState({ isChatOpen });
 
@@ -93,21 +80,6 @@ export function setChatOpen(isChatOpen: boolean) {
 
 export function setConversing(isConversing: boolean) {
   setState({ isConversing });
-}
-
-/** Marks the focused heading so the page can style it (`[data-agent-focus='true']`). */
-function applyFocus() {
-  document
-    .querySelectorAll('[data-agent-focus]')
-    .forEach((el) => el.setAttribute('data-agent-focus', 'false'));
-
-  const { focus } = state;
-
-  if (focus && focus.path === location.pathname) {
-    document
-      .getElementById(focus.sectionId)
-      ?.setAttribute('data-agent-focus', 'true');
-  }
 }
 
 let sectionObserver: IntersectionObserver | null = null;

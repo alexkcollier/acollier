@@ -19,7 +19,7 @@ import ChatPanel from '../components/ChatPanel';
 import type { Section } from '../components/ReadingCompanion';
 import TheNavbar from '../components/TheNavbar.astro';
 import { homePath, htmlLang, t, type Locale } from '../lib/i18n';
-import { getCatalog } from '../lib/work';
+import { getSiteMap } from '../lib/work';
 
 interface Props {
   locale: Locale;
@@ -32,7 +32,7 @@ interface Props {
 }
 
 const { locale, title, description, alternateHref, sections } = Astro.props;
-const catalog = await getCatalog(locale);
+const site = await getSiteMap(locale);
 const isHome = Astro.url.pathname === homePath[locale];
 
 // Layer order is fixed by the first statement the browser parses, so it is
@@ -104,10 +104,26 @@ const themeScript = `(function () {
         <ChatPanel
           client:load
           transition:persist="chat"
-          catalog={catalog}
-          placeholder={t(locale, 'chat.placeholder')}
-          replyPlaceholder={t(locale, 'chat.reply')}
-          startOverLabel={t(locale, 'chat.startOver')}
+          site={site}
+          language={locale === 'en' ? 'English' : 'French'}
+          labels={{
+            you: t(locale, 'chat.you'),
+            assistant: t(locale, 'chat.assistant'),
+            thinking: t(locale, 'chat.thinking'),
+            retry: t(locale, 'chat.retry'),
+            problems: {
+              stopped: t(locale, 'chat.stopped'),
+              failed: t(locale, 'chat.failed'),
+              tooLong: t(locale, 'chat.tooLong'),
+            },
+            composer: t(locale, 'home.askHeading'),
+            placeholder: t(locale, 'chat.placeholder'),
+            reply: t(locale, 'chat.reply'),
+            send: t(locale, 'chat.send'),
+            stop: t(locale, 'chat.stop'),
+            startOver: t(locale, 'chat.startOver'),
+            scrollToEnd: t(locale, 'chat.scrollToEnd'),
+          }}
         />
       </div>
     </div>

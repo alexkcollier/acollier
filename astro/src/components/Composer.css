@@ -38,7 +38,8 @@
     }
   }
 
-  .composer__send {
+  .composer__send,
+  .composer__stop {
     background: none;
     border-radius: var(--radius-full);
     color: var(--color-text-muted);
@@ -50,11 +51,6 @@
 
     &:hover {
       color: var(--color-text);
-    }
-
-    &:disabled {
-      cursor: progress;
-      opacity: 0.6;
     }
   }
 }
@@ -74,8 +70,9 @@
     }
   }
 
-  /* Something to send. */
-  .composer:has(.composer__input:not(:placeholder-shown)) .composer__send {
+  /* Something to send, or to stop. */
+  .composer:has(.composer__input:not(:placeholder-shown)) .composer__send,
+  .composer__stop {
     background-color: var(--color-surface-hover);
     color: var(--color-text);
   }

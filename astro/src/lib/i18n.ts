@@ -44,6 +44,11 @@ export const workPath: Record<Locale, string> = {
   fr: '/fr/projets/',
 };
 
+export const aboutPath: Record<Locale, string> = {
+  en: '/about/',
+  fr: '/fr/a-propos/',
+};
+
 /** Each locale's name in its own language, for the language switch. */
 export const localeName: Record<Locale, string> = {
   en: 'English',

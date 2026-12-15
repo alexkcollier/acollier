@@ -12,9 +12,10 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
   },
   webServer: {
-    // `--ignore-lock` lets this run beside a dev server, which Astro 7
-    // otherwise refuses with a "server already running" lock.
-    command: `astro preview --port ${port} --ignore-lock`,
+    // The built site, with the chat function giving canned replies.
+    command: `node astro/scripts/functions-server.mts --static=astro/dist --port=${port}`,
+    cwd: '..',
+    env: { LOCAL_LLM_PROVIDER: 'mock' },
     url: `http://localhost:${port}/`,
     reuseExistingServer: false,
   },

@@ -1,4 +1,3 @@
-/* Spike styling: just enough to use the panel, not a design. */
 @layer block {
   /* Floats over the page like the navbar pill, with the same fill, edge and
      shadow. */
@@ -59,10 +58,32 @@
     }
   }
 
-  .chat-panel__message {
-    max-inline-size: var(--page-measure);
-    overflow-wrap: anywhere;
-    text-wrap: pretty;
+  /* Takes no room of its own: the button sits over the end of the log. */
+  .chat-panel__scroll {
+    block-size: 0;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: var(--z-raised);
+  }
+
+  .chat-panel__scroll-button {
+    align-self: flex-end;
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text-muted);
+    display: flex;
+    padding: var(--space-2);
+    transition:
+      color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
+
+    &:hover {
+      background-color: var(--color-surface-raised-hover);
+      color: var(--color-text);
+    }
   }
 
   @keyframes chat-sheet-in {
@@ -100,14 +121,6 @@
 
   .default-layout[data-page='home'] .chat-panel[data-conversing='false'] {
     display: none;
-  }
-
-  .chat-panel__message[data-role='user'] {
-    align-self: flex-end;
-    background-color: var(--color-surface-message);
-    border-radius: var(--radius-lg);
-    max-inline-size: 85%;
-    padding: var(--space-2) var(--space-4);
   }
 
   /* Only as the sheet comes and goes on home, not between pages. */

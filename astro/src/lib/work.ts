@@ -1,7 +1,7 @@
 import type { MarkdownHeading } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { workPath, type Locale } from './i18n';
-import type { CatalogEntry } from './mock-agent';
+import { aboutPath, homePath, workPath, type Locale } from './i18n';
+import type { CatalogEntry, SiteMap } from './references';
 
 export type WorkEntry = CollectionEntry<'work_en'> | CollectionEntry<'work_fr'>;
 
@@ -91,17 +91,51 @@ export async function getAlternateHref(
   return `${workPath[other]}${match?.id ?? entry.id}/`;
 }
 
-/** What the agent can show in a locale: every case study and its sections. */
-export async function getCatalog(locale: Locale): Promise<CatalogEntry[]> {
-  const paths = await getWorkPaths(locale);
+const sectionsOf = (entry: WorkEntry) =>
+  // Markdown entries always carry headings; the store types metadata loosely.
+  ((entry.rendered?.metadata?.headings ?? []) as MarkdownHeading[]).filter(
+    ({ depth }) => depth === 2,
+  );
 
-  return paths.map(({ params, props: { entry } }) => ({
-    href: `${workPath[locale]}${params.slug}/`,
-    title: entry.data.title,
-    slug: params.slug,
-    // Markdown entries always carry headings; the store types metadata loosely.
-    sections: ((entry.rendered?.metadata?.headings ?? []) as MarkdownHeading[])
-      .filter(({ depth }) => depth === 2)
-      .map(({ slug, text }) => ({ id: slug, title: text })),
-  }));
+/**
+ * Everything the assistant can link to, at its address in this locale.
+ *
+ * The assistant names sections by their English ids, whatever the language.
+ * Translations keep the same sections in the same order, so a section's
+ * position finds its English name. One that doesn't line up has no names, and
+ * links to its sections go to the top of the page.
+ */
+export async function getSiteMap(locale: Locale): Promise<SiteMap> {
+  const pages = await getWorkPages(locale);
+  const english = new Map(
+    (await getCollection('work_en')).map((entry) => [keyOf(entry), entry]),
+  );
+
+  const work = pages.map(({ entry }): CatalogEntry => {
+    const key = keyOf(entry);
+    const sections = sectionsOf(entry);
+    const names = sectionsOf(english.get(key) ?? entry);
+
+    return {
+      key,
+      href: `${workPath[locale]}${entry.id}/`,
+      sections:
+        names.length === sections.length
+          ? sections.map(({ slug }, index) => ({
+              id: slug,
+              name: names[index]!.slug,
+            }))
+          : [],
+    };
+  });
+
+  return {
+    work,
+    pages: {
+      home: homePath[locale],
+      work: workPath[locale],
+      about: aboutPath[locale],
+      contact: `${aboutPath[locale]}#contact`,
+    },
+  };
 }

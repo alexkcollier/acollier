@@ -97,6 +97,11 @@ export default {
     startOver: 'New conversation',
     scrollToEnd: 'Scroll to end',
     thinking: 'Thinking…',
+    stopped: 'Stopped.',
+    failed: 'Something went wrong.',
+    tooLong:
+      'This conversation has reached its limit. Start a new one to keep going.',
+    retry: 'Try again',
     you: 'You',
     assistant: 'Assistant',
     featuredWork: 'Or, jump straight to some of my work:',

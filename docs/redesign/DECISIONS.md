@@ -223,3 +223,33 @@ The conversation was a flat page of its own, and getting there was too big a mov
 Starter questions and featured projects aren't repeated once a conversation is under way. This narrows D-019: the quick links stay prominent on home itself, but not beside a conversation. "New conversation" is a small button under the composer, and now appears in the panel too. On home it slides the surface away; in the panel it clears the messages and leaves the panel open.
 
 The visitor's messages take the raised hover fill and the large radius, like the rest of what floats, and the composer's placeholder becomes "Reply".
+
+## D-031
+
+**2026-12-15: Replies link with typed references, which the site resolves (resolves Q-008, supersedes D-010).**
+
+Replies are Markdown. The assistant links with `work:<translationKey>`, optionally with `#section`, or `page:<name>`, and never writes a URL. The browser turns a reference into the address in the visitor's language, so a conversation's links follow a change of language. Anything the site doesn't know, including every ordinary URL, shows as plain text. An unknown section links to its page. Sections are named by their English heading ids; a translation's sections are matched by position.
+
+Putting `open:` in front (`open:work:schedio`) takes the visitor there, for when they ask to go. It happens at most once a reply, and not if they've gone somewhere else since asking (D-008); then it's only a link. Whether they asked is left to the model, and checked by `pnpm eval`.
+
+Replies are built as React elements from parsed Markdown, never as HTML, so nothing in one can inject markup.
+
+The references are taught by a second prompt, `agent-prompt.md`, built in the content repo from the same template. The site in production keeps `system-prompt.md`, because it can't resolve references. The chat function picks the prompt by whether the request describes a page (`context`), which only the redesign does.
+
+Still to confirm on Gemini, in both languages. Only a small local model has been tried, and it often leaves links out.
+
+## D-032
+
+**2026-12-15: Gemini keeps the conversation, and the browser keeps a copy (resolves Q-007).**
+
+Alex wants logs, and production runs on Gemini. Storing interactions (`store: true`) puts every conversation in AI Studio's logs, so the next message continues the stored one by ID. Logs need a project on the paid tier, which keeps them for up to 55 days.
+
+The browser keeps the transcript for the tab and sends all of it each time. When Gemini no longer knows the ID, the function starts a new interaction from the transcript, and the visitor notices nothing. A reply that was stopped or failed drops the ID, because what Gemini stored may not match what the visitor saw.
+
+The endpoint is public, so a question is capped at 2,000 characters and a conversation at 60 messages.
+
+## D-033
+
+**2026-12-15: The prototype runs the real chat function, locally and in tests.**
+
+`astro dev` starts `astro/scripts/functions-server.mts`, which runs the functions in `functions/` without the Netlify CLI. The browser tests use the same server over the built site, with canned replies (`LOCAL_LLM_PROVIDER=mock`), so they cover the function as well. Real answers are checked separately with `pnpm eval`, because they vary and can cost money.

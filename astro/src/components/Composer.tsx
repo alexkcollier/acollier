@@ -1,4 +1,5 @@
 import type { FormEvent, KeyboardEvent, RefObject } from 'react';
+import { limits } from '../lib/chat-client';
 import './Composer.css';
 
 interface Props {
@@ -9,7 +10,9 @@ interface Props {
   onSend: (question: string) => boolean;
   /** `large` is home's, with the send button on a row of its own. */
   size?: 'regular' | 'large';
-  busy?: boolean;
+  stopLabel?: string;
+  /** Set while a reply is arriving; sending gives way to stopping it. */
+  onStop?: () => void;
   inputRef?: RefObject<HTMLTextAreaElement | null>;
 }
 
@@ -24,7 +27,8 @@ export default function Composer({
   sendLabel,
   onSend,
   size = 'regular',
-  busy = false,
+  stopLabel,
+  onStop,
   inputRef,
 }: Props) {
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -61,32 +65,60 @@ export default function Composer({
         className="composer__input"
         name="question"
         rows={1}
+        maxLength={limits.questionLength}
         aria-label={label}
         placeholder={placeholder}
         autoComplete="off"
         onKeyDown={sendOnEnter}
       />
-      <button
-        type="submit"
-        className="composer__send"
-        aria-label={sendLabel}
-        disabled={busy}
-      >
-        <svg
-          aria-hidden="true"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      {onStop ? (
+        <button
+          key="stop"
+          type="button"
+          className="composer__stop"
+          aria-label={stopLabel}
+          onClick={onStop}
         >
-          <path d="m15 17 5-5-5-5" />
-          <path d="M4 18v-2a4 4 0 0 1 4-4h12" />
-        </svg>
-      </button>
+          {/* Lucide `square`, filled */}
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <rect
+              x="6"
+              y="6"
+              width="12"
+              height="12"
+              rx="2"
+            />
+          </svg>
+        </button>
+      ) : (
+        <button
+          key="send"
+          type="submit"
+          className="composer__send"
+          aria-label={sendLabel}
+        >
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m15 17 5-5-5-5" />
+            <path d="M4 18v-2a4 4 0 0 1 4-4h12" />
+          </svg>
+        </button>
+      )}
     </form>
   );
 }

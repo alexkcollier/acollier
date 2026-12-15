@@ -105,6 +105,11 @@ export default <LangSchema>{
     startOver: 'Nouvelle conversation',
     scrollToEnd: 'Défiler vers le bas',
     thinking: 'En train de réfléchir…',
+    stopped: 'Arrêté.',
+    failed: "Quelque chose s'est mal passé.",
+    tooLong:
+      'Cette conversation a atteint sa limite. Commences-en une nouvelle pour continuer.',
+    retry: 'Réessayer',
     you: 'Tu',
     assistant: 'Assistant',
     featuredWork: 'Ou, vas directement à mes projets :',

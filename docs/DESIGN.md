@@ -38,7 +38,7 @@ Precise, calm and direct, in the neighbourhood of Linear but with more room. A v
 | Home                                       | Settled for now                                                                                                                                                                          |
 | Navbar                                     | Settled: a pill at the top right, holding the chat and settings ([D-022](./redesign/DECISIONS.md#d-022), [D-026](./redesign/DECISIONS.md#d-026), [D-027](./redesign/DECISIONS.md#d-027)) |
 | Section navigation on long reads           | Open: progress ring or tick marks (Q-011)                                                                                                                                                |
-| Chat panel                                 | A floating panel ([D-027](./redesign/DECISIONS.md#d-027)); the messages inside are a placeholder                                                                                         |
+| Chat panel                                 | A floating panel ([D-027](./redesign/DECISIONS.md#d-027)); its messages are settled for now                                                                                              |
 
 Treat settled areas as rules. In the others, follow the principles and expect change; don't copy their details elsewhere.
 
@@ -153,15 +153,15 @@ Three things in order: who Alex is, ask something, see the work.
 
 - **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
 - **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
-- **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send. Its placeholder becomes "Reply" once there's a conversation.
-- **Messages.** The visitor's sit on the right, filled, with the large radius. The assistant's are plain text on the surface, with no bubble. "New conversation" is under the composer, on home and in the panel alike.
+- **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send. While a reply arrives, send becomes stop. Its placeholder becomes "Reply" once there's a conversation.
+- **Messages.** The visitor's sit on the right, filled, with the large radius. The assistant's are plain text on the surface, with no bubble; headings in them become bold text. While one is on its way it says "Thinking…". One that stops early says why, in muted text, with "Try again" beside it. "New conversation" is under the composer, on home and in the panel alike.
 - **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. It holds the section menu on case studies, then home, Work, About, chat and settings. Home has no chat button, because home is the chat. The section menu comes first so that its changing title never moves the links. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
 - **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). The option in effect has a check.
 - **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
 
 ## The assistant
 
-- **It's offered, never imposed.** It doesn't open by itself, interrupt, or take the visitor somewhere they didn't ask to go ([D-008](./redesign/DECISIONS.md#d-008)).
+- **It's offered, never imposed.** It doesn't open by itself, interrupt, or take the visitor somewhere they didn't ask to go ([D-008](./redesign/DECISIONS.md#d-008)). Scrolling up stops it following the reply, and a small round button leads back to the end.
 - **Nothing is reachable only through it.** Every page reads completely without the chat or JavaScript.
 - **It belongs to the site.** It uses the same type, greys and shapes as everything else, with no sparkles, gradients or mascot.
 - **Away from home, it opens from the navbar:** a floating panel with the pill's fill, edge and shadow. It sits under the pill. On wide screens the page moves left to make room and still runs behind it; on phones it covers the page.

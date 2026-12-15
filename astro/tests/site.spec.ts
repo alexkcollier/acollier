@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Framework spike (docs/redesign/PLAN.md, workstream 0). Each test is one
- * pass criterion. Runs against the built site: `pnpm build && pnpm test`.
+ * The site in a browser. Runs against the build, with canned chat replies from
+ * `functions/utils/llm/mock.mts`: `pnpm build && pnpm test`.
  */
 
 const log = (page: Page) => page.getByTestId('chat-log');
+const messages = (page: Page) => page.locator('.chat-message');
 const lastReply = (page: Page) =>
   log(page).locator('[data-role="assistant"]').last();
 
@@ -25,13 +26,17 @@ async function ask(page: Page, question: string) {
 async function markChat(page: Page) {
   await page
     .locator('.chat-panel')
-    .evaluate((el) => ((el as HTMLElement & { spike?: boolean }).spike = true));
+    .evaluate(
+      (el) => ((el as HTMLElement & { marked?: boolean }).marked = true),
+    );
 }
 
 async function chatIsSameNode(page: Page) {
   return page
     .locator('.chat-panel')
-    .evaluate((el) => (el as HTMLElement & { spike?: boolean }).spike === true);
+    .evaluate(
+      (el) => (el as HTMLElement & { marked?: boolean }).marked === true,
+    );
 }
 
 test.beforeEach(({ page }) => {
@@ -45,47 +50,27 @@ test('a reply keeps streaming through navigation, back and forward', async ({
 }) => {
   await page.goto('/');
   await markChat(page);
-  await ask(page, 'what can you show me?');
+  await ask(page, 'give me something long');
 
   // Navigate away as soon as the reply starts, mid-stream.
-  await expect(lastReply(page)).not.toHaveText('');
-  const partial = await lastReply(page).textContent();
+  await expect(lastReply(page)).toContainText('One more paragraph');
   await page.getByRole('link', { name: 'About', exact: true }).click();
   await expect(page).toHaveURL(/\/about\/$/);
 
-  await expect(lastReply(page)).toHaveText(/I will open it\.$/, {
+  await expect(lastReply(page).locator('p')).toHaveCount(30, {
     timeout: 10_000,
   });
-  expect((await lastReply(page).textContent())!.startsWith(partial!)).toBe(
-    true,
-  );
   expect(await chatIsSameNode(page)).toBe(true);
 
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  await expect(log(page).locator('li')).toHaveCount(2);
+  await expect(messages(page)).toHaveCount(2);
   expect(await chatIsSameNode(page)).toBe(true);
 
   await page.goForward();
   await expect(page).toHaveURL(/\/about\/$/);
-  await expect(log(page).locator('li')).toHaveCount(2);
+  await expect(messages(page)).toHaveCount(2);
   expect(await chatIsSameNode(page)).toBe(true);
-});
-
-test('the agent can navigate and point at a section', async ({ page }) => {
-  await page.goto('/');
-  await ask(page, 'show me the schedio outcome');
-
-  await expect(page).toHaveURL(/\/work\/schedio\/#outcome$/);
-  await expect(page.locator('h2#outcome')).toHaveAttribute(
-    'data-agent-focus',
-    'true',
-  );
-  await expect(page.locator('h2#outcome')).toBeInViewport();
-  // The same reply carries on after the page it triggered has loaded.
-  await expect(lastReply(page)).toHaveText(/keeps streaming/, {
-    timeout: 10_000,
-  });
 });
 
 test('page and agent share context', async ({ page }) => {
@@ -98,17 +83,17 @@ test('page and agent share context', async ({ page }) => {
 
   await ask(page, 'where am I?');
   await expect(lastReply(page)).toHaveText(
-    /Schedio.*case study.*"Documentation"/,
+    /Schedio.*work:schedio.*section "Documentation"/,
   );
 });
 
 test('the conversation survives a reload', async ({ page }) => {
   await page.goto('/');
   await ask(page, 'where am I?');
-  await expect(lastReply(page)).toHaveText(/home/);
+  await expect(lastReply(page)).toHaveText(/page:home/);
 
   await page.reload();
-  await expect(log(page).locator('li')).toHaveCount(2);
+  await expect(messages(page)).toHaveCount(2);
 });
 
 test('the navbar button opens and closes the chat', async ({ page }) => {
@@ -126,7 +111,7 @@ test('the navbar button opens and closes the chat', async ({ page }) => {
   await toggle.click();
   await expect(input).toBeHidden();
   await toggle.click();
-  await expect(log(page).locator('li')).toHaveCount(2);
+  await expect(messages(page)).toHaveCount(2);
 });
 
 test('on home the conversation covers the page, then moves to the panel', async ({
@@ -149,7 +134,7 @@ test('on home the conversation covers the page, then moves to the panel', async 
   await page.getByRole('link', { name: 'About', exact: true }).click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toHaveCSS('width', '352px');
-  await expect(log(page).locator('li')).toHaveCount(2);
+  await expect(messages(page)).toHaveCount(2);
 
   await page.getByRole('link', { name: 'Home' }).click();
   await expect(panel).toHaveCSS('width', '768px');
@@ -168,7 +153,7 @@ test('a new conversation in the panel keeps it open', async ({ page }) => {
   await expect(lastReply(page)).toHaveText(/About/i);
 
   await page.getByRole('button', { name: 'New conversation' }).click();
-  await expect(log(page).locator('li')).toHaveCount(0);
+  await expect(messages(page)).toHaveCount(0);
   await expect(
     page.getByRole('textbox', { name: 'Ask about my work' }),
   ).toBeFocused();
