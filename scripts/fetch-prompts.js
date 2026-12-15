@@ -3,7 +3,7 @@
 // Reuses CONTENT_REPO_URL, CONTENT_REPO_USER, and CONTENT_REPO_TOKEN.
 
 import { execSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,11 +33,17 @@ async function main() {
     run('node scripts/build-prompt.mts', { cwd: tmpDir });
 
     mkdirSync(resolve(ROOT, 'prompts'), { recursive: true });
-    copyFileSync(
-      join(tmpDir, 'dist/system-prompt.md'),
-      resolve(ROOT, 'prompts/system-prompt.md'),
-    );
-    console.log('[fetch-prompts] Wrote prompts/system-prompt.md');
+
+    // The redesign's prompt is newer than some checkouts of the content repo.
+    ['system-prompt.md', 'agent-prompt.md']
+      .filter((name) => existsSync(join(tmpDir, 'dist', name)))
+      .forEach((name) => {
+        copyFileSync(
+          join(tmpDir, 'dist', name),
+          resolve(ROOT, 'prompts', name),
+        );
+        console.log(`[fetch-prompts] Wrote prompts/${name}`);
+      });
   } finally {
     rmSync(tmpDir, { recursive: true, force: true });
   }

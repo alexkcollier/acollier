@@ -1,15 +1,21 @@
+export interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 export interface InteractionParams {
-  /** The list of messages. Used for supporting multi-turn in non-Gemini APIs */
-  messages: { role: 'user' | 'assistant'; content: string }[];
+  /** The whole conversation, ending with the visitor's latest message. */
+  messages: Message[];
   /** System prompt */
   systemInstruction: string;
-  /** Interaction ID used by Gemini for multi-turn */
+  /** The last reply's ID, when Gemini already holds the conversation so far. */
   previousInteractionId?: string;
   /** AbortSignal to cancel request */
   signal?: AbortSignal;
 }
 
 export interface InteractionResult {
-  textStream: ReadableStream<string>;
+  /** Throws if the reply fails partway. */
+  text: AsyncIterable<string>;
   interactionId: string;
 }

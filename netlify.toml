@@ -10,4 +10,5 @@ publish = "dist"
 directory = "functions"
 
 [functions."chat"]
+included_files = ["prompts/*.md"]
 timeout = 30
