@@ -107,6 +107,22 @@
 }
 
 @layer exception {
+  /* Until a project is pointed at or focused, the piece is drawn in the site's
+     greys, so it sits back. Its own colours come with the interest. */
+  .home__featured:not(:has(li:is(:hover, :focus-within))) .work-piece {
+    --piece-neutral: var(--color-border-strong);
+    --piece-neutral-fill: var(--color-surface-sunken);
+    --piece-neutral-text: var(--color-text-muted);
+    --piece-strength: var(--color-border-strong);
+    --piece-strength-fill: var(--color-surface-sunken);
+    --piece-strength-text: var(--color-text-muted);
+    --piece-tooltip: var(--color-surface-hover);
+    --piece-tooltip-text: var(--color-text-muted);
+    --piece-weakness: var(--color-border-strong);
+    --piece-weakness-fill: var(--color-surface-sunken);
+    --piece-weakness-text: var(--color-text-muted);
+  }
+
   /* The project being pointed at or focused shows its piece. Otherwise it's
      the Focus Recommendations chart, the easiest to read at a glance. */
   .home__featured:not(:has(li:is(:hover, :focus-within)))

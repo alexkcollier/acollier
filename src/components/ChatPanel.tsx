@@ -3,8 +3,10 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import {
   getAgentState,
+  isPhone,
   setChatOpen,
   setConversing,
+  toggleChat,
   useAgentState,
 } from '../lib/agent-store';
 import type { ChatContext } from '../lib/chat-client';
@@ -40,9 +42,6 @@ interface Props {
 const END_TOLERANCE = 24;
 
 const isHome = () => getAgentState().page?.kind === 'home';
-
-/** The panel covers the page at this size. Matches `ChatPanel.css`. */
-const isPhone = () => matchMedia('(width <= 960px)').matches;
 
 /**
  * Slides the conversation over home, or back off it (`ChatPanel.css`).
@@ -88,8 +87,8 @@ function uncoverSamePage(href: string) {
  * client-side navigation.
  *
  * On home, a conversation slides over the page. Everywhere else it's a
- * floating panel that the navbar's chat button opens and closes, beside the
- * page on wide screens and over it on phones. The styles decide which, from
+ * floating panel that the navbar's chat button opens and closes: beside the
+ * page on wide screens, where it starts open, and over it on phones. The styles decide which, from
  * the layout's `data-page`, so it changes in step with the page.
  */
 export default function ChatPanel({ site, language, intro, labels }: Props) {
@@ -139,30 +138,24 @@ export default function ChatPanel({ site, language, intro, labels }: Props) {
   const isConversing = messages.length > 0;
 
   // `chat:open` (the navbar's button) opens the panel with the input focused.
-  // `chat:prefill` ("Ask about this project") also fills in a question; the
-  // visitor still decides whether to send it.
   useEffect(() => {
-    const open = (event: Event) => {
+    const open = () => {
       // The input can't take focus until the panel is showing.
-      flushSync(() => setChatOpen(true));
-
-      if (event.type === 'chat:prefill' && inputRef.current) {
-        inputRef.current.value = (event as CustomEvent<string>).detail;
-      }
-
+      flushSync(() => toggleChat(true));
       inputRef.current?.focus();
     };
 
     document.addEventListener('chat:open', open);
-    document.addEventListener('chat:prefill', open);
 
-    return () => {
-      document.removeEventListener('chat:open', open);
-      document.removeEventListener('chat:prefill', open);
-    };
+    return () => document.removeEventListener('chat:open', open);
   }, []);
 
   useEffect(() => setConversing(isConversing), [isConversing]);
+
+  // The saved conversation is back by now (`Base.astro`).
+  useEffect(() => {
+    delete document.documentElement.dataset.chatRestoring;
+  }, []);
 
   function scrollToEnd() {
     // Scrolls the log itself; `scrollIntoView` could move the page too.
@@ -297,7 +290,6 @@ export default function ChatPanel({ site, language, intro, labels }: Props) {
       id="chat"
       className="chat-panel"
       aria-label={labels.assistant}
-      data-open={isChatOpen}
       data-conversing={isConversing}
     >
       {!isConversing && (

@@ -270,10 +270,11 @@ A line under the composer says that conversations are logged and tells visitors 
 
 **2026-12-15: Smaller signals in the navbar, a wider case study header, and no cross-fade on home.**
 
-- **Navbar:** a light grey dot under the item replaces the filled background for the current page and the open chat (amends D-022). The settings button has none.
-- **Settings:** a sliders icon, and two small labelled segmented controls instead of lists. It's a popover now, not a menu, because it holds links and toggles side by side.
+- **Navbar:** a muted dot under the item replaces the filled background for the current page and the open chat (amends D-022). The settings button has none.
+- **Settings:** a sliders icon, and two small labelled segmented controls instead of lists. Each has two options, so pressing anywhere on one switches it. It's a popover now, not a menu, because it holds links and toggles side by side.
 - **Case study header:** 48rem, over text that stays at 40rem. Both are centred, so their left edges differ. The facts have hairlines between them, and none above or below. The featured projects on home now do the same.
-- **Home's pieces:** they swapped with a blended cross-fade, which some graphics cards drew as torn fragments of all three. Now only the one being shown is painted, and the swap is instant (amends D-025).
+- **Case study footer:** "Ask about this project" is gone. The navbar's chat button already offers questions about the project.
+- **Home's pieces:** they swapped with a blended cross-fade, which some graphics cards drew as torn fragments of all three. Now only the one being shown is painted, and the swap is instant (amends D-025). At rest the piece is drawn in greys; in full colour it competed with the composer.
 
 ## D-036
 
@@ -287,8 +288,16 @@ Google's tag is the same one as production's. It's added when Netlify builds for
 
 **2026-12-15: The Astro site replaces the Nuxt app in one step.**
 
-The branch removes the Nuxt app instead of keeping both. They couldn't be separated halfway: the Astro site imported the strings and résumé data from the Nuxt app's folders, and building those on a clean checkout needed Nuxt's generated TypeScript config. Both now live in `astro/src/`.
+The branch removes the Nuxt app instead of keeping both. They couldn't be separated halfway: the Astro site imported the strings and résumé data from the Nuxt app's folders, and building those on a clean checkout needed Nuxt's generated TypeScript config. Both now live in `src/`.
 
-The site stays in `astro/` with its own lockfile. The root package holds what the functions need, and the linting tools. Netlify clones the content repo before building (`scripts/fetch-content.js`), and the build fails if there's no content, because Astro would otherwise publish a site with no case studies.
+The site moves from `astro/` to the repo root, where Astro expects it, with one `package.json` and lockfile. Netlify clones the content repo before building (`scripts/fetch-content.js`), and the build fails if there's no content, because Astro would otherwise publish a site with no case studies.
 
 Merging to `main` is the cutover. To go back, republish an earlier deploy in Netlify, or revert the merge. Old addresses such as `/contact/` don't redirect, by choice.
+
+## D-038
+
+**2026-12-15: The chat starts open beside the page.**
+
+On wide screens the panel is open on every page except home until the visitor closes it, and it stays closed from then on (`localStorage`). It was closed until asked for, which hid the assistant behind an icon. On phones it covers the page, so it still starts closed there.
+
+A script in the page's head decides this before the first paint, so the page doesn't shift as the chat loads. Opening and closing it has a short animation; moving between pages doesn't replay it.

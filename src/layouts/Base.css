@@ -75,11 +75,14 @@
   /* Makes room for the open chat. The page still runs behind it, so full-width
      blocks and the scrollbar reach the window's edge. */
   @media screen and (width > 960px) {
-    .default-layout[data-page='inner']:has(.chat-panel[data-open='true'])
-      .content {
+    :root[data-chat='open'] .default-layout[data-page='inner'] .content {
       padding-inline-end: calc(
         var(--chat-width) + 2 * var(--page-side-padding)
       );
+    }
+
+    :root[data-chat-toggling] .default-layout[data-page='inner'] .content {
+      transition: padding-inline-end var(--duration-slow) var(--ease-standard);
     }
   }
 }

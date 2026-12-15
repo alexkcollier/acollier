@@ -36,12 +36,16 @@
     --navbar-item-size: 2.5rem;
     --navbar-text-size: var(--text-sm);
 
+    /* Draws stems as thick as the icons' 1.5px lines at each size. */
+    --navbar-text-weight: 500;
+
     align-items: center;
     background-color: var(--color-surface-raised);
     border: 1px solid var(--color-border-raised);
     border-radius: var(--radius-full);
     box-shadow: var(--shadow-float);
     display: flex;
+    font-weight: var(--navbar-text-weight);
     gap: var(--space-1);
     margin-inline: auto;
     max-inline-size: 100%;
@@ -59,6 +63,7 @@
     @media screen and (width > 960px) {
       --navbar-item-size: 2.25rem;
       --navbar-text-size: var(--text-base);
+      --navbar-text-weight: 450;
 
       flex-shrink: 0;
       max-inline-size: none;
@@ -141,7 +146,7 @@
     stroke: currentcolor;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 1.75;
+    stroke-width: 2;
   }
 
   .navbar__divider {
@@ -192,7 +197,7 @@
   .navbar__button[aria-current='page'],
   .navbar__button[aria-controls='chat'][aria-expanded='true'] {
     &::after {
-      background-color: var(--color-border-strong);
+      background-color: var(--color-text-muted);
       block-size: 0.25rem;
       border-radius: var(--radius-full);
       content: '';

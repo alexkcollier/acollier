@@ -72,20 +72,27 @@ const analyticsId = process.env.CONTEXT === 'production' && 'G-G07YCE0VSK';
 // inlined ahead of every stylesheet. See `layers.css`.
 const layerOrder = layers.replace(/\/\*[\s\S]*?\*\//g, '').trim();
 
-// Pins a saved theme before first paint. The client router replaces the
-// root element's attributes on every navigation, so it re-applies after
+// What has to be right at the first paint: a saved theme, and whether the chat
+// is open (`agent-store.ts` takes over from there). The client router replaces
+// the root element's attributes on every navigation, so this runs again after
 // each swap too (registered once; inline scripts can run again).
-const themeScript = `(function () {
+const rootScript = `(function () {
+  function read(storage, key) {
+    try { return window[storage].getItem(key); } catch (e) { return null; }
+  }
   function apply() {
-    try {
-      var t = localStorage.getItem('theme');
-      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
-    } catch (e) {}
+    var root = document.documentElement.dataset;
+    var theme = read('localStorage', 'theme');
+    if (theme === 'light' || theme === 'dark') root.theme = theme;
+    var isOpen = matchMedia('(width > 960px)').matches && read('localStorage', 'chat-collapsed') !== 'true';
+    root.chat = isOpen ? 'open' : 'closed';
   }
   apply();
-  if (!window.__themeOnSwap) {
-    window.__themeOnSwap = true;
+  if (!window.__rootOnSwap) {
+    window.__rootOnSwap = true;
     document.addEventListener('astro:after-swap', apply);
+    // Hides the starter questions until a saved conversation replaces them.
+    if (/"role"/.test(read('sessionStorage', 'chat'))) document.documentElement.dataset.chatRestoring = 'true';
   }
 })();`;
 ---
@@ -109,7 +116,7 @@ const themeScript = `(function () {
     <meta property="og:description" content={description} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <script is:inline set:html={themeScript} />
+    <script is:inline set:html={rootScript} />
     {
       analyticsId && (
         <>

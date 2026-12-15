@@ -1,5 +1,6 @@
 import { Popover } from '@base-ui/react/popover';
-import { useState } from 'react';
+import { navigate } from 'astro:transitions/client';
+import { useState, type MouseEvent } from 'react';
 import { localeName, locales, type Locale } from '../lib/i18n';
 import { applyTheme, readTheme, type Theme } from '../lib/theme';
 import './SettingsMenu.css';
@@ -24,10 +25,38 @@ const themeIcon: Record<Theme, string> = {
   dark: 'M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401',
 };
 
+/** As long as the thumb takes to slide (`--duration-slow`). */
+const SLIDE_TIME = 200;
+
 /** Language and theme, behind the navbar's settings button. */
 export default function SettingsMenu({ locale, hrefs, labels }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [theme, setTheme] = useState<Theme | null>(null);
+  const [isSwitchingLocale, setIsSwitchingLocale] = useState(false);
+  const otherLocale = locales.find((option) => option !== locale)!;
+  const shownLocale = isSwitchingLocale ? otherLocale : locale;
+
+  /** Lets the thumb finish sliding before the page changes under it. */
+  function switchLocale(event: MouseEvent<HTMLAnchorElement>) {
+    // Opening it in a new tab or window is the browser's business.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (!isSwitchingLocale) {
+      setIsSwitchingLocale(true);
+      setTimeout(() => navigate(hrefs[otherLocale]), SLIDE_TIME);
+    }
+  }
+
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+
+    applyTheme(next);
+    setTheme(next);
+  }
 
   return (
     <Popover.Root
@@ -82,27 +111,28 @@ export default function SettingsMenu({ locale, hrefs, labels }: Props) {
             >
               {labels.language}
             </span>
-            <div
+            {/* Each control has two options, so pressing anywhere on it
+                switches to the other one. */}
+            <a
               className="settings-menu__control"
-              role="group"
-              aria-label={labels.language}
+              href={hrefs[otherLocale]}
+              hrefLang={otherLocale}
+              lang={otherLocale}
+              aria-label={localeName[otherLocale]}
+              title={localeName[otherLocale]}
+              data-side={shownLocale === locales[0] ? 'start' : 'end'}
+              onClick={switchLocale}
             >
               {locales.map((option) => (
-                <a
+                <span
                   key={option}
                   className="settings-menu__option"
-                  href={hrefs[option]}
-                  hrefLang={option}
-                  lang={option}
-                  aria-current={option === locale ? 'true' : 'false'}
-                  aria-label={localeName[option]}
-                  title={localeName[option]}
-                  onClick={() => setIsOpen(false)}
+                  data-on={option === shownLocale}
                 >
                   {option.toUpperCase()}
-                </a>
+                </span>
               ))}
-            </div>
+            </a>
 
             <span
               className="settings-menu__label"
@@ -110,23 +140,20 @@ export default function SettingsMenu({ locale, hrefs, labels }: Props) {
             >
               {labels.theme}
             </span>
-            <div
+            <button
+              type="button"
+              role="switch"
               className="settings-menu__control"
-              role="group"
-              aria-label={labels.theme}
+              aria-checked={theme === 'dark'}
+              aria-label={`${labels.theme}: ${labels.dark}`}
+              data-side={theme === 'dark' ? 'end' : 'start'}
+              onClick={toggleTheme}
             >
               {(['light', 'dark'] as const).map((option) => (
-                <button
+                <span
                   key={option}
-                  type="button"
                   className="settings-menu__option"
-                  aria-label={labels[option]}
-                  aria-pressed={option === theme}
-                  title={labels[option]}
-                  onClick={() => {
-                    applyTheme(option);
-                    setTheme(option);
-                  }}
+                  data-on={option === theme}
                 >
                   <svg
                     className="settings-menu__icon"
@@ -135,9 +162,9 @@ export default function SettingsMenu({ locale, hrefs, labels }: Props) {
                   >
                     <path d={themeIcon[option]} />
                   </svg>
-                </button>
+                </span>
               ))}
-            </div>
+            </button>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

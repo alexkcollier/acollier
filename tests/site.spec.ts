@@ -75,7 +75,6 @@ test('a reply keeps streaming through navigation, back and forward', async ({
 
 test('page and agent share context', async ({ page }) => {
   await page.goto('/work/schedio/');
-  await page.getByRole('button', { name: 'Assistant' }).click();
   // Sections count as "in view" in the top 20% of the viewport, like the TOC.
   await page
     .locator('h2#documentation')
@@ -96,22 +95,44 @@ test('the conversation survives a reload', async ({ page }) => {
   await expect(messages(page)).toHaveCount(2);
 });
 
-test('the navbar button opens and closes the chat', async ({ page }) => {
+test('the chat starts open, and stays closed once it has been closed', async ({
+  page,
+}) => {
   await page.goto('/about/');
   const input = page.getByRole('textbox', { name: 'Ask about my work' });
   const toggle = page.getByRole('button', { name: 'Assistant' });
-  await expect(input).toBeHidden();
 
-  await toggle.click();
-  await expect(input).toBeFocused();
+  await expect(input).toBeVisible();
+  await expect(input).not.toBeFocused();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await ask(page, 'where am I?');
   await expect(lastReply(page)).toHaveText(/About/i);
 
   await toggle.click();
   await expect(input).toBeHidden();
+  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(input).toBeHidden();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(input).toBeHidden();
+
   await toggle.click();
+  await expect(input).toBeFocused();
   await expect(messages(page)).toHaveCount(2);
+  await page.reload();
+  await expect(input).toBeVisible();
+});
+
+test('on phones the chat starts closed', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/about/');
+
+  await expect(page.getByRole('button', { name: 'Assistant' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect(page.locator('.chat-panel')).toBeHidden();
 });
 
 test('on home the conversation covers the page, then moves to the panel', async ({
@@ -148,7 +169,6 @@ test('on home the conversation covers the page, then moves to the panel', async 
 
 test('a new conversation in the panel keeps it open', async ({ page }) => {
   await page.goto('/about/');
-  await page.getByRole('button', { name: 'Assistant' }).click();
   await ask(page, 'where am I?');
   await expect(lastReply(page)).toHaveText(/About/i);
 
@@ -162,28 +182,10 @@ test('a new conversation in the panel keeps it open', async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test('asking about a project opens the chat with the question', async ({
-  page,
-}) => {
-  await page.goto('/work/schedio/');
-  const button = page.getByRole('button', { name: 'Ask about this project' });
-  const input = page.getByRole('textbox', { name: 'Ask about my work' });
-
-  // It hydrates once it scrolls into view; a click before that does nothing.
-  await button.scrollIntoViewIfNeeded();
-  await expect(page.locator('astro-island[ssr]', { has: button })).toHaveCount(
-    0,
-  );
-  await button.click();
-  await expect(input).toBeFocused();
-  await expect(input).toHaveValue(/Schedio/);
-});
-
 test('an empty chat offers questions about the page', async ({ page }) => {
   const panel = page.locator('.chat-panel');
 
   await page.goto('/work/schedio/');
-  await page.getByRole('button', { name: 'Assistant' }).click();
   await expect(panel.getByRole('heading')).toHaveText('Ask about this project');
   await expect(panel.getByRole('button', { name: /Storybook/ })).toBeVisible();
 
@@ -228,12 +230,34 @@ test('settings switch the theme and the language', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/about/');
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('button', { name: 'Dark' }).click();
+  await page.getByRole('switch', { name: 'Theme: Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.getByRole('link', { name: 'Français' }).click();
   await expect(page).toHaveURL(/\/fr\/a-propos\/$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+test('pressing either side of a setting switches it', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/about/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+
+  const html = page.locator('html');
+  const theme = page.getByRole('switch', { name: 'Theme: Dark' });
+
+  // The left side is light, which is already on.
+  await theme.click({ position: { x: 10, y: 10 } });
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(theme).toBeChecked();
+  await theme.click({ position: { x: 10, y: 10 } });
+  await expect(html).toHaveAttribute('data-theme', 'light');
+
+  // The left side is EN, the language already in use.
+  await page
+    .getByRole('link', { name: 'Français' })
+    .click({ position: { x: 10, y: 10 } });
+  await expect(page).toHaveURL(/\/fr\/a-propos\/$/);
 });
 
 test.describe('without JavaScript', () => {
@@ -243,6 +267,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/work/schedio/');
 
     await expect(page.locator('h1')).toHaveText(/Schedio/);
+    await expect(page.locator('.chat-panel')).toBeHidden();
     await expect(page.locator('h2#outcome')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Français' })).toBeVisible();
   });

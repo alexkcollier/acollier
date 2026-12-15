@@ -1,4 +1,4 @@
-import { setChatOpen, useAgentState } from '../lib/agent-store';
+import { toggleChat, useAgentState } from '../lib/agent-store';
 
 interface Props {
   label: string;
@@ -17,7 +17,7 @@ export default function ChatToggle({ label }: Props) {
       aria-label={label}
       onClick={() =>
         isChatOpen
-          ? setChatOpen(false)
+          ? toggleChat(false)
           : // The panel opens itself, so that it can focus its input.
             document.dispatchEvent(new CustomEvent('chat:open'))
       }

@@ -85,7 +85,6 @@ test('it never takes over from a visitor who has moved on', async ({
     await route.continue();
   });
 
-  await page.getByRole('button', { name: 'Assistant' }).click();
   await ask(page, 'open schedio');
   await page.getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/$/);
@@ -167,7 +166,6 @@ test('reloading mid-reply keeps what arrived', async ({ page }) => {
 
 test('a new conversation drops the reply in progress', async ({ page }) => {
   await page.goto('/about/');
-  await page.getByRole('button', { name: 'Assistant' }).click();
   await ask(page, 'give me something long');
   await expect(lastReply(page)).toContainText('One more');
   await page.getByRole('button', { name: 'New conversation' }).click();

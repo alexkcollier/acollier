@@ -70,8 +70,6 @@ export default {
     period: 'Period',
     outcomes: 'Outcomes',
     present: 'present',
-    askAboutProject: 'Ask about this project',
-    askAboutProjectPrompt: 'Tell me more about {title}',
     previous: 'Previous',
     next: 'Next',
     sectionProgress: 'Section {current} of {total}',

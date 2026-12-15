@@ -18,20 +18,31 @@ export interface PageContext {
 
 interface AgentState {
   page: PageContext | null;
-  /** Whether the chat panel is showing. Kept for the tab, like the messages. */
+  /** Whether the chat panel is showing. Open by default on wide screens. */
   isChatOpen: boolean;
   /** Whether there is a conversation. On home, it covers the page. */
   isConversing: boolean;
 }
 
-const CHAT_OPEN_KEY = 'chat-open';
+/** Set while the visitor prefers the panel closed. `Base.astro` reads it too. */
+const COLLAPSED_KEY = 'chat-collapsed';
 
-function loadIsChatOpen(): boolean {
-  try {
-    return sessionStorage.getItem(CHAT_OPEN_KEY) === 'true';
-  } catch {
-    // No storage (or no browser): it starts closed.
+/** The panel covers the page at this size. Matches `ChatPanel.css`. */
+export const isPhone = () => matchMedia('(width <= 960px)').matches;
+
+/**
+ * Open unless the visitor has closed it, or it would cover the page. The
+ * script in `Base.astro` decides the same thing before the first paint.
+ */
+function isOpenByDefault(): boolean {
+  if (typeof document === 'undefined' || isPhone()) {
     return false;
+  }
+
+  try {
+    return localStorage.getItem(COLLAPSED_KEY) !== 'true';
+  } catch {
+    return true;
   }
 }
 
@@ -42,7 +53,7 @@ const serverState: AgentState = {
   isConversing: false,
 };
 
-let state: AgentState = { ...serverState, isChatOpen: loadIsChatOpen() };
+let state: AgentState = { ...serverState, isChatOpen: isOpenByDefault() };
 const listeners = new Set<() => void>();
 
 function setState(patch: Partial<AgentState>) {
@@ -68,13 +79,43 @@ export function getAgentState(): AgentState {
   return state;
 }
 
+/** On the root element, where the panel and the page's padding both see it. */
+function stampChatOpen() {
+  document.documentElement.dataset.chat = state.isChatOpen ? 'open' : 'closed';
+}
+
 export function setChatOpen(isChatOpen: boolean) {
   setState({ isChatOpen });
+  stampChatOpen();
+}
+
+/** As long as the panel's animation (`--duration-slow`). */
+const TOGGLE_TIME = 200;
+let toggleTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * The visitor opening or closing the panel: it's animated, and on wide screens
+ * the choice is remembered.
+ */
+export function toggleChat(isChatOpen: boolean) {
+  const { dataset } = document.documentElement;
+
+  if (isChatOpen !== state.isChatOpen) {
+    dataset.chatToggling = isChatOpen ? 'opening' : 'closing';
+    clearTimeout(toggleTimer);
+    toggleTimer = setTimeout(() => delete dataset.chatToggling, TOGGLE_TIME);
+  }
+
+  setChatOpen(isChatOpen);
+
+  if (isPhone()) {
+    return;
+  }
 
   try {
-    sessionStorage.setItem(CHAT_OPEN_KEY, String(isChatOpen));
+    localStorage.setItem(COLLAPSED_KEY, String(!isChatOpen));
   } catch {
-    // Without storage it just starts closed after a reload.
+    // Without storage it's open again on the next visit.
   }
 }
 
@@ -143,11 +184,14 @@ if (typeof document !== 'undefined') {
     const isLeavingHome = state.page?.kind === 'home';
 
     // On phones the panel covers the page, so going somewhere closes it.
-    if (matchMedia('(width <= 960px)').matches) {
+    if (isPhone()) {
       setChatOpen(false);
 
       return;
     }
+
+    // The router has just replaced the root element's attributes.
+    stampChatOpen();
 
     if (!state.isConversing) {
       return;
@@ -167,6 +211,12 @@ if (typeof document !== 'undefined') {
       setChatOpen(true);
     }
   });
+
+  // A window made narrow shouldn't find its page covered, nor a wide one its
+  // panel missing.
+  matchMedia('(width <= 960px)').addEventListener('change', () =>
+    setChatOpen(isOpenByDefault()),
+  );
 
   document.addEventListener('astro:page-load', onPageLoad);
 

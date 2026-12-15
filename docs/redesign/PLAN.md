@@ -25,23 +25,23 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 
 ## Current state
 
-- `astro/` is the site: Astro 7 + React. See `astro/README.md`.
+- The site is Astro 7 + React, at the repo root. See [`site.md`](../site.md).
 - The Nuxt app is gone from this branch ([D-037](./DECISIONS.md#d-037)). It's still what's live until this merges to `main`.
 
 ## Workstreams
 
 ### 0. Framework decision
 
-- [x] Spike: persistent streaming chat in the Astro prototype. Pass criteria, each a test in `astro/tests/spike.spec.ts`:
+- [x] Spike: persistent streaming chat in the Astro prototype. Pass criteria, each a test in `tests/spike.spec.ts`:
   - [x] The conversation, including a response mid-stream, survives navigation, including back/forward.
   - [x] The agent can trigger navigation and scroll to a section.
   - [x] The page knows what the agent is showing, and the agent knows what page and section the visitor is on.
   - [x] Static pages still render fully without JavaScript.
 - [x] Decide Astro vs React Router v7 (prerendered): Astro ([D-009](./DECISIONS.md#d-009)).
 
-**Spike results (2026-10-18).** All criteria pass, using a mock agent (`astro/src/lib/mock-agent.ts`) rather than the real chat function.
+**Spike results (2026-10-18).** All criteria pass, using a mock agent (`src/lib/mock-agent.ts`) rather than the real chat function.
 
-- **How it works:** Astro's `ClientRouter` plus `transition:persist` on one React chat island in the base layout. A small module store (`astro/src/lib/agent-store.ts`) carries page context and agent focus between the chat and the page.
+- **How it works:** Astro's `ClientRouter` plus `transition:persist` on one React chat island in the base layout. A small module store (`src/lib/agent-store.ts`) carries page context and agent focus between the chat and the page.
 - **Friction found:**
   - Bundled scripts run once under the client router, so per-page setup must listen for `astro:page-load` (the lightbox needed this).
   - Shared state between islands is hand-rolled; module singletons work because the router never reloads scripts.
@@ -64,7 +64,7 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 
 ### 2. Design foundations
 
-- [ ] Type scale, colour, spacing, motion: revise token values. Type (2026-12-15): Public Sans for now ([D-020](./DECISIONS.md#d-020)), no positive tracking, fluid display sizes, tighter heading tracking, no monospace outside code. Case study text is 18px on a 40rem measure, with wide breaks between sections. Colour (2026-12-15): neutral greys, no accent for now ([D-021](./DECISIONS.md#d-021)), with a lighter fill for what floats ([D-028](./DECISIONS.md#d-028)). The prototype now owns its stylesheets in `astro/src/styles/`, forked from the Nuxt app's.
+- [ ] Type scale, colour, spacing, motion: revise token values. Type (2026-12-15): Public Sans for now ([D-020](./DECISIONS.md#d-020)), no positive tracking, fluid display sizes, tighter heading tracking, no monospace outside code. Case study text is 18px on a 40rem measure, with wide breaks between sections. Colour (2026-12-15): neutral greys, no accent for now ([D-021](./DECISIONS.md#d-021)), with a lighter fill for what floats ([D-028](./DECISIONS.md#d-028)). The prototype now owns its stylesheets in `src/styles/`, forked from the Nuxt app's.
 - [ ] Layout grid and the page shell with a persistent assistant surface. Layouts, third pass (2026-12-15): every page sits in one centred 60rem frame (`--page-wide`, set in `Base.css`). Case studies use a reading layout: one centred 40rem column (`--page-measure`, about 75 characters a line), with media out to the frame. Home's composer fills 48rem, with the intro at its left edge and the work centred under it ([D-025](./DECISIONS.md#d-025)): the tagline and one sentence, the composer at body size on a sunken grey fill, starter questions as plain text, then the three featured projects beside a redrawn piece of one. A 60rem composer with a near-black border and larger text was too much. On wide screens the work sits at the foot of the window, and the rest settles midway above it. A centred version closer to the Vue home was tried and rejected; left alignment is part of the design. Home and the chat panel share one `Composer`. Work has a full-width lead project over a pair. Cards show the one-line `description`, not the full `summary`. About, and Work's archive, use the `.split` composition: heading on the left, 40rem of text on the right. All reflow with container queries, so the open chat counts.
 - [ ] Check both themes and phone width at each step.
 
@@ -86,7 +86,7 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - [x] Reply format: Markdown plus typed references the browser resolves ([D-031](./DECISIONS.md#d-031)). Replaces the spike's mock actions and highlight store.
 - [x] References render as client-side links, and a section they lead to is marked briefly with `:target`.
 - [x] "Take me there" navigation with `open:`, honouring D-008.
-- [x] Small set of real questions to check answers with: `pnpm eval`, in `astro/evals/`.
+- [x] Small set of real questions to check answers with: `pnpm eval`, in `evals/`.
 - [x] Run `pnpm eval` on Gemini, with the real prompt, in both languages, and adjust the prompt. This confirms D-031.
 - [ ] Merge the content repo's `agent-prompt` branch, which builds the prompt.
 - [ ] Later: a server-side `get_case_study(slug, section)` tool, so the agent reads content on demand instead of carrying it all in the system prompt. The tool loop stays on the server; the browser still receives text with references.
@@ -96,7 +96,7 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 
 - [ ] Home: conversation centre stage, becoming the conversation view after the first message ([D-016](./DECISIONS.md#d-016)). Prominent quick links to featured studies are required ([D-019](./DECISIONS.md#d-019)). First draft (2026-10-20): tagline, blurb, starter prompts that send into the chat, featured quick links; on phones the quick links come before the prompts. The conversation view is in (2026-12-15, [D-029](./DECISIONS.md#d-029)). Second draft (2026-12-15): the intro on the composer's left edge, with a redrawn piece of each featured product beside the project rows ([D-025](./DECISIONS.md#d-025)). With the real chat, try opening answers on the page, with the project's piece inside them.
 - [ ] Work index, with the archive tier presented more lightly ([D-014](./DECISIONS.md#d-014)). First draft: featured and standard studies as image-led entries, the archive as a hairline-ruled list.
-- [ ] Case study. First pass (2026-10-20): header from frontmatter (title, summary, role · company · period, outcomes); one reading column; no back link or sidebar; footer with "Ask about this project" (prefills the chat), links and next/previous.
+- [ ] Case study. First pass (2026-10-20): header from frontmatter (title, summary, role · company · period, outcomes); one reading column; no back link or sidebar; footer with links and next/previous.
 - [ ] About, ending in the contact form (→ `functions/mail.mts`) ([D-016](./DECISIONS.md#d-016)). First draft: blurb and links, experience, education, contact form. The form keeps exactly name, email and message, all required ([D-019](./DECISIONS.md#d-019)).
 - [ ] 404.
 

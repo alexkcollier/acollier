@@ -78,8 +78,6 @@ export default <LangSchema>{
     period: 'Période',
     outcomes: 'Résultats',
     present: 'aujourd’hui',
-    askAboutProject: 'Poser une question sur ce projet',
-    askAboutProjectPrompt: 'Parle-moi davantage de {title}',
     previous: 'Précédent',
     next: 'Suivant',
     sectionProgress: 'Section {current} sur {total}',

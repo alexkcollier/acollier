@@ -30,30 +30,44 @@
     font-size: var(--text-sm);
   }
 
-  /* A segmented control: a sunken track, with the option in effect raised. */
+  /* A segmented control: a sunken track, with a raised thumb that slides to
+     the option in effect. The whole track is one link or button. */
   .settings-menu__control {
     background-color: var(--color-surface-sunken);
     border-radius: var(--radius-full);
-    display: flex;
-    padding: 0.125rem;
-  }
-
-  .settings-menu__option {
-    align-items: center;
-    background: none;
-    block-size: 1.75rem;
-    border-radius: var(--radius-full);
     color: var(--color-text-muted);
     display: flex;
-    font-size: var(--text-sm);
-    inline-size: 2.5rem;
-    justify-content: center;
-    padding: 0;
-    transition: color var(--duration-fast) ease-out;
+    padding: 0.125rem;
+    position: relative;
+
+    &::before {
+      background-color: var(--settings-on);
+      block-size: 1.75rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 1px 2px var(--color-shadow-soft);
+      content: '';
+      inline-size: 2.5rem;
+      position: absolute;
+      transition: translate var(--duration-slow) var(--ease-standard);
+    }
 
     &:hover {
       color: var(--color-text);
     }
+  }
+
+  .settings-menu__option {
+    align-items: center;
+    block-size: 1.75rem;
+    display: flex;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    inline-size: 2.5rem;
+    justify-content: center;
+
+    /* Over the thumb. */
+    position: relative;
+    transition: color var(--duration-slow) var(--ease-standard);
   }
 
   .settings-menu__icon {
@@ -68,11 +82,12 @@
 }
 
 @layer exception {
-  .settings-menu__option[aria-current='true'],
-  .settings-menu__option[aria-pressed='true'] {
-    background-color: var(--settings-on);
+  .settings-menu__control[data-side='end']::before {
+    translate: 100%;
+  }
+
+  .settings-menu__option[data-on='true'] {
     color: var(--color-text-strong);
-    font-weight: var(--font-weight-medium);
   }
 
   /* Base UI marks these by presence (D-018). */
