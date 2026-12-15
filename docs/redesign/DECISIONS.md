@@ -236,7 +236,7 @@ Replies are built as React elements from parsed Markdown, never as HTML, so noth
 
 The references are taught by a second prompt, `agent-prompt.md`, built in the content repo from the same template. The site in production keeps `system-prompt.md`, because it can't resolve references. The chat function picks the prompt by whether the request describes a page (`context`), which only the redesign does.
 
-Still to confirm on Gemini, in both languages. Only a small local model has been tried, and it often leaves links out.
+Confirmed on Gemini 3.5 Flash-Lite, the model in production, in both languages: `pnpm eval` passes all 14 questions with the full prompt. A 1.5B local model often leaves links out, so it only suits checking that things work.
 
 ## D-032
 

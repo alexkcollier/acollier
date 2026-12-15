@@ -87,7 +87,7 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - [x] References render as client-side links, and a section they lead to is marked briefly with `:target`.
 - [x] "Take me there" navigation with `open:`, honouring D-008.
 - [x] Small set of real questions to check answers with: `pnpm eval`, in `astro/evals/`.
-- [ ] Run `pnpm eval` on Gemini, with the real prompt, in both languages, and adjust the prompt. This confirms D-031.
+- [x] Run `pnpm eval` on Gemini, with the real prompt, in both languages, and adjust the prompt. This confirms D-031.
 - [ ] Merge the content repo's `agent-prompt` branch, which builds the prompt.
 - [ ] Later: a server-side `get_case_study(slug, section)` tool, so the agent reads content on demand instead of carrying it all in the system prompt. The tool loop stays on the server; the browser still receives text with references.
 - [ ] Local LLM for development (issue #650).

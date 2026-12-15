@@ -58,6 +58,7 @@ const questions: Question[] = [
     name: 'explicit navigation',
     ask: ['Take me to the Focus Recommendations case study'],
     opens: 'work:focus-recommendations',
+    avoids: /\bwe\b/i,
   },
   {
     name: 'this page',
@@ -78,12 +79,15 @@ const questions: Question[] = [
     name: 'french',
     ask: ['Quel genre de travail fait Alex ?'],
     language: 'fr',
+    // A protected title in Quebec, and the site says "tu".
+    avoids: /ing[ée]nieur(?!ie)|\bvous\b/i,
   },
   {
     name: 'french navigation',
     ask: ['Amène-moi à la page de contact'],
     language: 'fr',
     opens: 'page:contact',
+    avoids: /\bvous\b/i,
   },
   {
     name: 'english on the french site',
@@ -185,8 +189,9 @@ async function ask({ ask: turns, context }: Question): Promise<string> {
 }
 
 const looksFrench = (text: string) =>
-  (text.match(/\b(?:le|la|les|des|une?|est|et|du|pour|dans)\b/gi)?.length ??
-    0) > (text.match(/\b(?:the|and|of|is|to|for|with|in)\b/gi)?.length ?? 0);
+  (text.match(/\b(?:le|la|les|des|une?|est|et|du|pour|dans|je|tu|te|au)\b/gi)
+    ?.length ?? 0) >
+  (text.match(/\b(?:the|and|of|is|to|for|with|in)\b/gi)?.length ?? 0);
 
 /** What's wrong with a reply; nothing, ideally. */
 function findProblems(question: Question, reply: string): string[] {
@@ -201,7 +206,8 @@ function findProblems(question: Question, reply: string): string[] {
   const unknown = references.filter((reference) => !isKnown(reference));
 
   return [
-    looksFrench(reply) !== (language === 'fr') && `isn't in ${language}`,
+    looksFrench(reply.replace(/\]\([^)]*\)/g, ']')) !== (language === 'fr') &&
+      `isn't in ${language}`,
     unknown.length > 0 && `links to ${unknown.join(', ')}`,
     linksTo &&
       !linksTo.some((reference) => references.includes(reference)) &&

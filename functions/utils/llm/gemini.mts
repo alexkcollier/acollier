@@ -26,7 +26,7 @@ async function start(
   previousInteractionId?: string,
 ) {
   const stream = await ai.interactions.create({
-    model: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash-lite',
+    model: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
     input,
     stream: true,
     // Keeps the conversation in AI Studio's logs, and lets the next message
