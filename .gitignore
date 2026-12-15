@@ -5,19 +5,18 @@ node_modules
 npm-debug.log
 ffmpeg*.log
 
-# Nuxt build
-.output
-.data
-.nuxt
-.nitro
-.cache
-dist
-
-# Nuxt generate
-dist
-
-# Astro prototype
+# build
 .astro
+dist
+
+# left behind by the old Nuxt site
+.nuxt
+.output
+
+# clone of the content repo
+.data
+
+# tests
 test-results
 playwright-report
 

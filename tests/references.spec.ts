@@ -76,7 +76,7 @@ test('half-written Markdown is tidied', () => {
  * way. This catches the two disagreeing.
  */
 test('every reference the assistant is taught exists', async ({ page }) => {
-  const prompt = '../prompts/agent-prompt.md';
+  const prompt = 'prompts/agent-prompt.md';
   test.skip(
     !existsSync(prompt),
     'No prompt here; see scripts/fetch-content.js',

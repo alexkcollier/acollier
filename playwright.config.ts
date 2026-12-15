@@ -13,8 +13,7 @@ export default defineConfig({
   },
   webServer: {
     // The built site, with the chat function giving canned replies.
-    command: `node astro/scripts/functions-server.mts --static=astro/dist --port=${port}`,
-    cwd: '..',
+    command: `node scripts/functions-server.mts --static=dist --port=${port}`,
     env: { LOCAL_LLM_PROVIDER: 'mock' },
     url: `http://localhost:${port}/`,
     reuseExistingServer: false,

@@ -1,4 +1,0 @@
-# Separate from the root workspace so the prototype installs on its own.
-allowBuilds:
-  esbuild: true
-  sharp: true

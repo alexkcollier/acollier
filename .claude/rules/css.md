@@ -9,7 +9,7 @@ The organising idea is CUBE CSS: **C**omposition, **U**tility, **B**lock,
 ## Cascade layers
 
 Every rule in the project lives in a layer. The order is declared once, in
-`astro/src/styles/layers.css`, which holds that one statement and nothing
+`src/styles/layers.css`, which holds that one statement and nothing
 else:
 
 ```css
@@ -68,7 +68,7 @@ reduce)` block anywhere else.
 
 ## File conventions
 
-- Global stylesheets live in `astro/src/styles/*.css`, each wrapping its
+- Global stylesheets live in `src/styles/*.css`, each wrapping its
   whole contents in the single `@layer` it belongs to, and each imported in
   `Base.astro`. The import order is documentation; the cascade order comes
   from the layer statement.

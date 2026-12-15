@@ -38,7 +38,7 @@ const findFreePort = () =>
   });
 
 const functionsPort = await findFreePort();
-const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+const repoRoot = fileURLToPath(new URL('.', import.meta.url));
 
 /**
  * Runs the Netlify functions beside `astro dev`, restarting them when they or
@@ -53,7 +53,7 @@ const netlifyFunctions: AstroIntegration = {
           process.execPath,
           [
             '--env-file-if-exists=.env',
-            'astro/scripts/functions-server.mts',
+            'scripts/functions-server.mts',
             `--port=${functionsPort}`,
           ],
           {
@@ -84,8 +84,6 @@ const netlifyFunctions: AstroIntegration = {
 };
 
 export default defineConfig({
-  // At the repo root, with the functions.
-  publicDir: '../public',
   // Pages build to `slug/index.html` either way; 'ignore' just stops dev
   // from 404ing on a URL typed without the slash.
   trailingSlash: 'ignore',
@@ -100,8 +98,6 @@ export default defineConfig({
   },
   vite: {
     server: {
-      // `public/`, and the content repo's checkout.
-      fs: { allow: ['..'] },
       proxy: {
         '/.netlify/functions': `http://127.0.0.1:${functionsPort}`,
         '/api': `http://127.0.0.1:${functionsPort}`,

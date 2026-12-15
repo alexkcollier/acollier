@@ -3,10 +3,8 @@
 command = "pnpm dev"
 
 [build]
-# Netlify installs the root package, which the functions need. The site has its
-# own lockfile.
-command = "node scripts/fetch-content.js && pnpm --dir astro install --frozen-lockfile && pnpm --dir astro build"
-publish = "astro/dist"
+command = "node scripts/fetch-content.js && pnpm build"
+publish = "dist"
 
 [functions]
 directory = "functions"

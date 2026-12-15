@@ -22,7 +22,7 @@ mise settings add idiomatic_version_file_enable_tools node
 mise settings add idiomatic_version_file_enable_tools pnpm
 ```
 
-Packages allowed to run build scripts are listed under `allowBuilds` in each `pnpm-workspace.yaml`.
+Packages allowed to run build scripts are listed under `allowBuilds` in `pnpm-workspace.yaml`.
 
 ## Setup
 
@@ -30,9 +30,8 @@ Packages allowed to run build scripts are listed under `allowBuilds` in each `pn
 # install the pinned Node and pnpm versions
 mise install
 
-# install the functions and tooling, then the site
+# install dependencies
 pnpm install
-pnpm --dir astro install
 
 # get the content, unless there's a checkout of it at ../acollier-content
 node --env-file=.env scripts/fetch-content.js
@@ -41,7 +40,7 @@ node --env-file=.env scripts/fetch-content.js
 pnpm dev
 ```
 
-See [`astro/README.md`](./astro/README.md) for the site's layout, its tests, and how to set up the chat locally.
+See [`docs/site.md`](./docs/site.md) for the site's layout, its tests, and how to set up the chat locally.
 
 ### Encoding `.webm`
 

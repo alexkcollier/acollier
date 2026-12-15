@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Clones the content repo for `astro build` to read (`astro/src/content.config.ts`),
+// Clones the content repo for `astro build` to read (`src/content.config.ts`),
 // builds the assistant's prompts from it, and copies them to `prompts/`.
 // Needs CONTENT_REPO_URL, CONTENT_REPO_USER and CONTENT_REPO_TOKEN.
 

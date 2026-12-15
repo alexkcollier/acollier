@@ -6,11 +6,11 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['**/.astro/**', '**/dist/**', '.netlify/**', '.data/**']),
+  globalIgnores(['.astro/', 'dist/', '.netlify/', '.data/']),
   eslint.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ['astro/src/**/*.{ts,tsx}'],
+    files: ['src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',

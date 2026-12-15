@@ -7,11 +7,11 @@
  *   pnpm eval french          only those whose name matches
  *
  * Without `LOCAL_LLM_PROVIDER` it uses Gemini, which costs money and adds to
- * the logs. A small local model needs `AGENT_PROMPT_PATH=astro/evals/short-prompt.md`,
+ * the logs. A small local model needs `AGENT_PROMPT_PATH=evals/short-prompt.md`,
  * and will fail some of these.
  */
 import { readFileSync } from 'node:fs';
-import chat from '../../functions/chat.mts';
+import chat from '../functions/chat.mts';
 
 interface Question {
   name: string;

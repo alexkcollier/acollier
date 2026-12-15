@@ -1,13 +1,6 @@
 /** @type {import('stylelint').Config} */
 export default {
   plugins: ['stylelint-order'],
-  // The `.css` glob would otherwise pick up generated build output
-  ignoreFiles: [
-    '**/node_modules/**',
-    '.netlify/**',
-    'astro/.astro/**',
-    'astro/dist/**',
-  ],
   extends: ['stylelint-config-standard'],
   rules: {
     'at-rule-empty-line-before': [

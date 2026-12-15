@@ -108,7 +108,7 @@ async function getSize(src: string): Promise<Size | undefined> {
   }
 
   // `publicDir` in `astro.config.ts`; Astro runs from the project root.
-  const path = resolve('../public', `.${src}`);
+  const path = resolve('public', `.${src}`);
   const { width, height } = await imageMetadata(await readFile(path), path);
 
   return { width, height };

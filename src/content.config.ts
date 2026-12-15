@@ -8,12 +8,12 @@ import { z } from 'astro/zod';
  * checkout (`../acollier-content`), else the clone `scripts/fetch-content.js`
  * makes, which is what Netlify builds from.
  */
-const siblingCheckout = '../../acollier-content/content';
+const siblingCheckout = '../acollier-content/content';
 const contentDir =
   process.env.CONTENT_DIR ??
   (existsSync(siblingCheckout)
     ? siblingCheckout
-    : '../.data/content-repo/content');
+    : '.data/content-repo/content');
 
 // Astro only warns about a missing folder, and would build a site with no work.
 if (!existsSync(contentDir)) {
