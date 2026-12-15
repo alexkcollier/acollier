@@ -6,7 +6,7 @@
  * first: order is fixed by the *first* `@layer` statement parsed, and the
  * bundler may hand an SFC's `\3c style>` chunk over ahead of any file in the
  * `css` array — registering `block` and `exception` first, which no later
- * statement can undo. So `nuxt.config.ts` inlines this into the head ahead
+ * statement can undo. So `Base.astro` inlines this into the head ahead
  * of every stylesheet, and `reset.css` imports it as a fallback.
  */
 @layer reset, tokens, theme, global, composition, utility, block, exception;

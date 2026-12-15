@@ -1,7 +1,7 @@
 /**
  * `sanitize.css` and its partials, imported into the `reset` layer. The
  * `layers.css` import is the fallback copy of the layer order; the binding
- * one is inlined into the head by `nuxt.config.ts`.
+ * one is inlined into the head by `Base.astro`.
  */
 @import url('layers.css');
 @import url('sanitize.css') layer(reset);

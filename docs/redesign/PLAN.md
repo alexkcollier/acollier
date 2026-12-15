@@ -25,8 +25,8 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 
 ## Current state
 
-- `astro/` holds a prototype of the case study page: Astro 7 + React, sharing content, CSS, i18n strings and `public/` with the Nuxt app. See `astro/README.md`.
-- The Nuxt app in `app/` is still production.
+- `astro/` is the site: Astro 7 + React. See `astro/README.md`.
+- The Nuxt app is gone from this branch ([D-037](./DECISIONS.md#d-037)). It's still what's live until this merges to `main`.
 
 ## Workstreams
 
@@ -108,12 +108,13 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 - [x] Analytics: Google's tag, only in Netlify's production builds ([D-036](./DECISIONS.md#d-036)).
 - [ ] Sentry in the browser. The functions already report to it.
 - [x] Rate limit the chat function: 10 messages a minute per IP address, at `/api/chat` ([D-036](./DECISIONS.md#d-036)). Only Netlify enforces it, so check it on a deploy.
-- [ ] Drop `system-prompt.md` and the function's `currentPath`, which only the Nuxt site uses ([D-031](./DECISIONS.md#d-031)).
+- [x] Drop the function's `currentPath`, which only the Nuxt site used ([D-031](./DECISIONS.md#d-031)).
+- [ ] Drop `system-prompt.md` once the content repo builds `agent-prompt.md` on `main`. Until then the function falls back to it.
 - [ ] Image resizing (replaces `@nuxt/image`).
-- [ ] Content fetch at build time (replaces `@nuxt/content`'s git source and `scripts/fetch-prompts.js`).
-- [ ] Netlify build command and publish dir.
+- [x] Content fetch at build time: `scripts/fetch-content.js` clones the content repo and builds the prompts.
+- [x] Netlify build command and publish dir. Merging to `main` puts this site live in place of the Nuxt one.
 - [ ] Content repo: remove the `tools` frontmatter ([D-023](./DECISIONS.md#d-023)), and delete `public/images/tools/`.
-- [ ] Remove the Nuxt app; update `CLAUDE.md`, `README.md` and `.claude/rules/`. The CSS rules gain the Base UI presence-attribute carve-out ([D-018](./DECISIONS.md#d-018)), and `vue.md` gives way to React and Astro conventions.
+- [x] Remove the Nuxt app; update `CLAUDE.md`, `README.md` and `.claude/rules/`. The CSS rules gain the Base UI presence-attribute carve-out ([D-018](./DECISIONS.md#d-018)), and `vue.md` gives way to React and Astro conventions.
 
 ### Quality gates (every page, before cutover)
 

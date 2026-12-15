@@ -1,6 +1,5 @@
-// The Nuxt app's string tables, reused as-is.
-import en from '../../../i18n/locales/en/index';
-import fr from '../../../i18n/locales/fr/index';
+import en from '../i18n/en';
+import fr from '../i18n/fr';
 
 export const locales = ['en', 'fr'] as const;
 

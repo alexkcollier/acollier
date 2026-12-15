@@ -6,22 +6,20 @@ import { describeContext, parseChatRequest } from './utils/chat-request.mts';
 import { createInteraction } from './utils/llm/create-interaction.ts';
 import { reportError } from './utils/sentry.mts';
 
-const systemPrompt = readFileSync(
+// `AGENT_PROMPT_PATH` swaps in a shorter prompt for small local models. The
+// last one stands in until the content repo builds `agent-prompt.md`: it knows
+// the same things, but not how to link to them.
+const promptPath = [
+  process.env.AGENT_PROMPT_PATH,
+  join(process.cwd(), 'prompts/agent-prompt.md'),
   join(process.cwd(), 'prompts/system-prompt.md'),
-  {
-    encoding: 'utf8',
-  },
-);
+].find((path) => path && existsSync(path));
 
-// For the redesigned site, whose replies link with references. Until the
-// content repo builds it everywhere, the original prompt stands in.
-// `AGENT_PROMPT_PATH` swaps in a shorter one for small local models.
-const agentPromptPath =
-  process.env.AGENT_PROMPT_PATH ??
-  join(process.cwd(), 'prompts/agent-prompt.md');
-const agentPrompt = existsSync(agentPromptPath)
-  ? readFileSync(agentPromptPath, { encoding: 'utf8' })
-  : systemPrompt;
+if (!promptPath) {
+  throw new Error('No prompt. Run `node scripts/fetch-content.js`.');
+}
+
+const prompt = readFileSync(promptPath, { encoding: 'utf8' });
 
 /**
  * The endpoint is public and every message costs something. Netlify answers 429
@@ -48,7 +46,6 @@ export default async (req: Request) => {
   }
 
   const context = describeContext(request);
-  const prompt = request.context ? agentPrompt : systemPrompt;
 
   try {
     const { text, interactionId } = await createInteraction({

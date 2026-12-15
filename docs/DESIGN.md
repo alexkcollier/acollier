@@ -1,6 +1,6 @@
 # Design
 
-Read this before any UI work on the prototype in `astro/`. It holds the rules and the reasons behind them.
+Read this before any UI work on the site in `astro/`. It holds the rules and the reasons behind them.
 
 - **Values** live in `astro/src/styles/tokens.css` and `theme.css`. This file names tokens and doesn't repeat their values, except where the number is the point.
 - **How to write the CSS** (layers, CUBE, naming, ordering) is in `.claude/rules/css.md`.
@@ -177,13 +177,13 @@ Three things in order: who Alex is, ask something, see the work.
 
 ## Known gaps
 
-Where the prototype doesn't follow this document yet. Remove each line as it's fixed.
+Where the site doesn't follow this document yet. Remove each line as it's fixed.
 
 - [ ] Work thumbnails use `--shadow-float` and lift on hover (`WorkEntry.css`), and case study media has a drop shadow (`prose.css`). Both should be flat.
 - [ ] The section menu on case studies uses the medium radius (`ReadingCompanion.css`); menus use the large one.
 - [ ] `base.css` sets `label` in monospace.
 - [ ] Contact fields change their border on focus to a colour below 3:1. The focus ring still shows, so the border change can go.
-- [ ] `typography.css`, most of `forms.css`, and the button and arrow links in `elements.css` are unused leftovers from the Nuxt app, some with shapes that contradict this document.
+- [ ] `typography.css`, most of `forms.css`, and the button and arrow links in `elements.css` are unused leftovers from the old site, some with shapes that contradict this document.
 
 ## Review checklist
 

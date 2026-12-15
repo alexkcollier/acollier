@@ -1,4 +1,3 @@
-/* Ported from the Nuxt app's `layouts/default.vue`, minus the chat sidebar. */
 @layer block {
   /* The window scrolls on narrow screens, `.content` on wide ones. */
   html {

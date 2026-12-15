@@ -2,26 +2,27 @@
 description: TypeScript conventions for this project
 paths:
   - '**/*.ts'
-  - '**/*.vue'
+  - '**/*.tsx'
+  - '**/*.mts'
 ---
 
 # TypeScript authoring conventions
 
 ## Always use TypeScript
 
-All new files use `.ts` or have `lang="ts"` on `<script setup>`. Do not use plain `.js` for app code.
+All new files use `.ts`, `.tsx` or `.mts`. Do not use plain `.js` for app code.
 
 ## Declarative, functional patterns
 
-Prefer `map`, `filter`, `reduce`, and `computed` chains over imperative loops. Mutation and `forEach` side-effects are a last resort.
+Prefer `map`, `filter`, and `reduce` over imperative loops. Mutation and `forEach` side-effects are a last resort.
 
 ```ts
 // preferred
-const enabled = computed(() => items.value.filter((i) => i.active));
+const enabled = items.filter((item) => item.active);
 
 // avoid
 const enabled = [];
-for (const item of items.value) {
+for (const item of items) {
   if (item.active) enabled.push(item);
 }
 ```
@@ -44,4 +45,4 @@ Avoid `any`. Prefer `unknown` when the type is truly unknown and narrow it expli
 
 Prefer named function declarations for module-level functions. Use arrow functions for callbacks and inline expressions.
 
-Keep functions small and single-purpose. Derive values with `computed` rather than syncing state manually with `watch` wherever possible.
+Keep functions small and single-purpose. Derive values while rendering rather than syncing state in an effect.

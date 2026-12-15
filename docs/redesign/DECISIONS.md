@@ -282,3 +282,13 @@ A line under the composer says that conversations are logged and tells visitors 
 The chat function now lives at `/api/chat`, because Netlify only limits functions with a path of their own. It allows 10 messages a minute per IP address, and the chat asks visitors past that to wait. The Nuxt site calls the new address too.
 
 Google's tag is the same one as production's. It's added when Netlify builds for production (`CONTEXT`), so previews and tests aren't counted. It relies on the tag's own tracking of history changes to count moves between pages, as the Nuxt site did.
+
+## D-037
+
+**2026-12-15: The Astro site replaces the Nuxt app in one step.**
+
+The branch removes the Nuxt app instead of keeping both. They couldn't be separated halfway: the Astro site imported the strings and résumé data from the Nuxt app's folders, and building those on a clean checkout needed Nuxt's generated TypeScript config. Both now live in `astro/src/`.
+
+The site stays in `astro/` with its own lockfile. The root package holds what the functions need, and the linting tools. Netlify clones the content repo before building (`scripts/fetch-content.js`), and the build fails if there's no content, because Astro would otherwise publish a site with no case studies.
+
+Merging to `main` is the cutover. To go back, republish an earlier deploy in Netlify, or revert the merge. Old addresses such as `/contact/` don't redirect, by choice.

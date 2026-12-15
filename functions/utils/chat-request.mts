@@ -1,6 +1,6 @@
 import type { Message } from './types/interaction.mts';
 
-/** Where the visitor is, as the redesigned site describes it. */
+/** Where the visitor is, as the site describes it. */
 export interface PageContext {
   path: string;
   title: string;
@@ -15,15 +15,12 @@ export interface PageContext {
 export interface ChatRequest {
   messages: Message[];
   interactionId?: string;
-  /** Sent by the redesigned site, which understands references in replies. */
   context?: PageContext;
-  /** Sent by the Nuxt site. */
-  currentPath?: string;
 }
 
 /**
  * The endpoint is public and every message costs something, so both are
- * capped. The redesigned site's `chat-client.ts` stops visitors before they
+ * capped. The site's `chat-client.ts` stops visitors before they
  * reach either.
  */
 export const limits = {
@@ -96,14 +93,13 @@ export function parseChatRequest(
     messages,
     interactionId: toLine(body.interactionId),
     context: parseContext(body.context),
-    currentPath: toLine(body.currentPath),
   };
 }
 
 /** The visitor's whereabouts, added to the end of the system prompt. */
-export function describeContext({ context, currentPath }: ChatRequest): string {
+export function describeContext({ context }: ChatRequest): string {
   if (!context) {
-    return currentPath ? `The user is currently viewing: ${currentPath}` : '';
+    return '';
   }
 
   const { path, title, reference, section, language } = context;

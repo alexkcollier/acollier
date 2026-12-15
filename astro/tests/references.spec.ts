@@ -79,7 +79,7 @@ test('every reference the assistant is taught exists', async ({ page }) => {
   const prompt = '../prompts/agent-prompt.md';
   test.skip(
     !existsSync(prompt),
-    'No prompt here; see scripts/fetch-prompts.js',
+    'No prompt here; see scripts/fetch-content.js',
   );
 
   const taught = [

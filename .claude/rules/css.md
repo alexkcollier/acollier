@@ -9,7 +9,7 @@ The organising idea is CUBE CSS: **C**omposition, **U**tility, **B**lock,
 ## Cascade layers
 
 Every rule in the project lives in a layer. The order is declared once, in
-`app/assets/styles/layers.css`, which holds that one statement and nothing
+`astro/src/styles/layers.css`, which holds that one statement and nothing
 else:
 
 ```css
@@ -17,24 +17,16 @@ else:
 ```
 
 **That statement has to be the first one the browser parses.** Layer order
-is fixed by first mention, and the bundler — not the `css` array — decides
-which stylesheet reaches the browser first: an SFC's `<style>` chunk can
-arrive ahead of every file in `app/assets/styles`, and when it does `block`
-and `exception` are registered first and no later statement can move them.
-The remaining names are then appended _after_ them, which ranks
-`sanitize.css` and every utility _above_ every component — the cascade
-quietly inverts.
+is fixed by first mention, and the bundler decides which stylesheet
+arrives first. If a component's does, `block` and `exception` are
+registered ahead of everything, and no later statement can move them: the
+cascade quietly inverts. So the statement reaches the browser two ways:
 
-So `layers.css` reaches the browser two ways, and the file itself is the
-only copy of the order:
+- `Base.astro` inlines `layers.css` into the head, ahead of every
+  stylesheet. This is the one that binds.
+- `reset.css` `@import`s it, in case the inlined copy ever goes missing.
 
-- `nuxt.config.ts` reads it and inlines it into `app.head.style` with
-  `tagPriority: -100`, putting it ahead of every stylesheet. This is the
-  one that binds.
-- `reset.css` `@import`s it, so the contract still holds through the
-  normal stylesheet path if the head copy ever goes missing.
-
-Never write the order out a third time — add a layer by editing
+Never write the order out a third time: add a layer by editing
 `layers.css`.
 
 | Layer         | Holds                                                                            |
@@ -45,7 +37,7 @@ Never write the order out a third time — add a layer by editing
 | `global`      | `base.css` — bare element styling                                                |
 | `composition` | `compositions.css` — layout primitives                                           |
 | `utility`     | `utilities.css` — single-job, token-derived classes                              |
-| `block`       | components: global block sheets and every `<style>` block                        |
+| `block`       | components: each component's stylesheet, and `prose.css`                         |
 | `exception`   | state and variant rules, keyed off `data-*` attributes                           |
 
 A later layer beats an earlier one **regardless of specificity**, so
@@ -55,25 +47,20 @@ carry the default for a recurring decision, blocks specialise it, and
 exceptions override everything.
 
 Note the direction that implies — **a block beats a utility**, not the
-other way round. That is what lets `.work-list-item__tags` take
-`.list-bare` for the reset and still set its own top margin.
+other way round. That is what lets a block take `.list-bare` for the reset and still set
+its own margins.
 
 A few consequences to remember:
 
 - **Unlayered CSS beats every layer.** Anything you add must be inside a
-  layer or it silently wins over the whole system. Third-party CSS Nuxt
-  injects for its own components (`nuxt-icon`, the error pages, `ProsePre`)
-  is unlayered; leave it alone rather than trying to override it from a
-  layer.
+  layer or it silently wins over the whole system.
 - **`@import` cannot appear inside `@layer { … }`.** Import into a layer
   instead — `@import url('x.css') layer(reset)` — or keep the `@import` at
   the top of the file, above the layer block, when the imported file wraps
   itself.
 - **A block outranks `global`, so a block must defer on purpose.**
-  `typography.css`'s heading rules keep a `:not(:first-child)` guard on
-  their `.nuxt-content` selectors for exactly this reason — without it,
-  the block layer would override `base.css`'s `h*:first-child { margin-top:
-0 }` instead of leaving it alone.
+  `prose.css` keeps its heading rules from overriding `base.css`'s
+  `h*:first-child { margin-top: 0 }`, for example.
 - **`prefers-reduced-motion` is handled once, globally, in `reset`.**
   `reduce-motion.css` already covers it for every animation and transition
   in the project — don't add a second `@media (prefers-reduced-motion:
@@ -81,17 +68,13 @@ reduce)` block anywhere else.
 
 ## File conventions
 
-- Global stylesheets live in `app/assets/styles/*.css`, each wrapping its
-  whole contents in the single `@layer` it belongs to, and each listed
-  explicitly in the `css` array in `nuxt.config.ts`. The array order is
-  documentation; the cascade order comes from the layer statement.
-- Component styles belong in the `<style>` block of the component they
-  style, wrapped in `@layer block { … }`, with an `@layer exception { … }`
-  block after it if the component has states or variants.
-  `app/assets/styles` is only for global and reusable styles.
-  - An exception can be made for global styles with no corresponding
-    component, like `.link`, or overrides for framework components
-    provided by Vue or Nuxt and its modules. Avoid this where possible.
+- Global stylesheets live in `astro/src/styles/*.css`, each wrapping its
+  whole contents in the single `@layer` it belongs to, and each imported in
+  `Base.astro`. The import order is documentation; the cascade order comes
+  from the layer statement.
+- A component's styles are in a `.css` file beside it with the same name,
+  which the component imports. Rules go in `@layer block { … }`, followed by
+  `@layer exception { … }` if it has states or variants.
 
 ## Design tokens
 
@@ -109,12 +92,10 @@ themed focus colour. A bare literal in any of those categories —
 `250ms`, `font-weight: 700`, `z-index: 12` — is a defect now, the same
 way a hardcoded hex value already was.
 
-Two deliberate carve-outs, so nobody "finishes" them later: only the two
-`cubic-bezier()` curves actually in use are tokenised, as `--ease-standard`
-and `--ease-emphasized` — bare `ease` / `ease-out` keywords stay keywords.
-And a few one-off rhythms stay literal because they are not scale steps:
-`AssistantPip`'s `1900ms` idle breathe, the contact form's `0.5s` spinner,
-and `TheNavbar`'s `0ms` JS-toggled delay sentinels.
+Only the two `cubic-bezier()` curves in use are tokenised, as
+`--ease-standard` and `--ease-emphasized`; bare `ease` and `ease-out`
+keywords stay keywords. A one-off rhythm that isn't a step on a scale can
+stay literal, with a comment saying so.
 
 Both themes are declared once, via `light-dark()` resolving against
 `color-scheme`. To add a token that differs between themes, add a single
@@ -123,7 +104,7 @@ Both themes are declared once, via `light-dark()` resolving against
 
 `theme.css` holds every value that depends on which theme is in effect:
 the whole `--color-*` namespace, plus the `color-scheme` switch and the
-`[data-theme]` overrides `ColorSwitcher` stamps. It is a layer of its own,
+`[data-theme]` overrides the settings menu stamps. It is a layer of its own,
 after `tokens`, so a theme that restates a palette token outranks the
 default by layer as well as by selector weight.
 
@@ -147,22 +128,20 @@ are the vocabulary over the scale and travel with it — as do the
 theme-invariant members of the palette like `--color-text-on-primary` and
 `--color-scrim`.
 
-A blocking inline script in `nuxt.config.ts`'s `app.head.script` reads any
-theme saved to `localStorage` and stamps `data-theme` on `:root` before
-first paint, so a visitor with a pinned preference never sees a flash of
-the OS theme — only a visitor with nothing stored falls through to
-`color-scheme: light dark` following the OS. `ColorSwitcher` defers
-rendering its icon until mounted, so the markup it renders can't disagree
-with what the script already pinned.
+A blocking inline script in `Base.astro` reads any theme saved to
+`localStorage` and stamps `data-theme` on `:root` before first paint, so a
+visitor with a saved choice never sees a flash of the OS theme. It runs
+again after each client-side navigation, which replaces the root element's
+attributes.
 
-A ramp step (`--stone-700`) is not a value to style with — reach for the
+A ramp step (`--grey-700`) is not a value to style with — reach for the
 semantic palette (`--color-text-muted`). Naming a themed colour a
 component owns is the one place a ramp is fair game outside `tokens.css`,
 because that is what `light-dark()` needs:
 
 ```css
 .chat-form {
-  --submit-bg: light-dark(var(--stone-200), var(--stone-800));
+  --submit-bg: light-dark(var(--grey-200), var(--grey-800));
 }
 ```
 
@@ -179,91 +158,51 @@ you reach for, not weight to trim.
 
 ## Surfaces
 
-Surfaces are two layers, both in `tokens.css`: a **scale** that defines
-values and a **role vocabulary** that names them. Components consume
-roles and never the numbered steps — the same discipline that keeps a
-ramp step out of a component, moved up one layer.
+Surfaces are a **scale** that defines values and a **role vocabulary** that
+names them, both in `theme.css`. Components use the roles
+(`--color-surface-sunken`, `--color-surface-hover`) and never the numbered
+steps.
 
-```css
-/* scale — three steps, each moving away from the page */
---color-surface: light-dark(var(--stone-50), var(--stone-900));
---color-surface-1: light-dark(var(--stone-100), var(--stone-800));
---color-surface-2: light-dark(var(--stone-200), var(--stone-700));
+It is a **depth** scale: each step moves _away from the page_, which is
+darker in light and lighter in dark. **Three steps is the ceiling.** A
+fourth would drop the weakest text under 4.5:1.
 
-/* roles — one line each, no new values */
---color-surface-sunken: var(--color-surface-1);
---color-surface-hover: var(--color-surface-2);
-```
+- Adding a **step** is expensive: it needs a contrast check against its
+  neighbours, every text token and its border.
+- Adding a **role** is one line reusing a checked value. Delete a role
+  nothing uses.
 
-It is a **depth** scale, not an elevation scale. Each step moves _away
-from the page_, which is darker in light and lighter in dark; the page
-sits at the end of the ramp in both themes, so the direction flips and
-`light-dark()` carries it.
-
-**Three steps is the ceiling, not a starting point.** At
-`--color-surface-2` the weakest body text measures 4.61:1
-(`--color-text-muted`, light) and 4.63:1 (`--color-text-primary`, dark).
-A fourth step drops text under 4.5:1 and would force per-surface text
-tokens, which is exactly the maintenance burden this shape avoids.
-
-The two halves have very different costs, and that asymmetry is the
-whole point:
-
-- Adding a **step** is expensive. It needs a contrast check against its
-  neighbours, against every text token, and against its border.
-- Adding a **role** is one line reusing an already-verified value.
-
-So keep the scale minimal and let the vocabulary grow. And unlike a
-ramp, roles are _not_ a designed set — an unused role is dead weight,
-not the next value you reach for. Delete them freely.
-
-Panels (`--color-surface-panel`) deliberately sit level with the page
-and separate by border and shadow. In light there is nowhere lighter to
-go without adding white to the ramp, which would give the scale two
-directions in light and one in dark. Lifting them in dark later is a
-one-line change to that role.
+What floats over the page (the navbar, menus and the chat) is outside the
+scale, because it gets lighter in both themes: `--color-surface-raised`.
 
 ### Borders pair with their surface
 
 A border is matched to the surface it sits on **by measured contrast
-ratio, not by ramp step count**. Mirroring the step count is what
-originally put `--color-bg-subtle` and `--color-border` on the same
-stone in dark, where a border on a raised surface disappeared into its
-own fill.
+ratio, not by ramp step count**.
 
-| Surface                 | Border                  |
-| ----------------------- | ----------------------- |
-| `--color-surface`, `-1` | `--color-border`        |
-| `--color-surface-2`     | `--color-border-strong` |
-| `--color-surface-input` | `--color-border-input`  |
+| Surface                  | Border                  |
+| ------------------------ | ----------------------- |
+| `--color-surface`, `-1`  | `--color-border`        |
+| `--color-surface-2`      | `--color-border-strong` |
+| `--color-surface-input`  | `--color-border-input`  |
+| `--color-surface-raised` | `--color-border-raised` |
 
-A block whose `:hover` lifts its fill to `--color-surface-2` needs
-`--color-border-strong` at rest — `ChatScrollButton` is the live
-example.
+`--color-border-subtle` is below hairline contrast on purpose, for quiet
+rules inside a region.
 
 ### Text is named by emphasis, not by surface
 
-`--color-text`, `--color-text-muted`, `--color-text-primary`,
-`--color-text-accent` and `--color-text-error` all clear 4.5:1 on all
-three neutral surfaces in both themes. That is a checked invariant, and
-it is why there is no `on-surface-1` family to keep in sync. Only
-_filled_ surfaces carry an `on-*` pair: `--color-text-on-primary`,
-`--color-text-on-accent`.
-
-Link hover **increases** contrast in both themes rather than lightening
-in one and darkening in the other, matching the filled button's
-`:active`. Most links here are undecorated, so colour carries the whole
-signal and a hover that loses contrast on a raised surface is a real
-failure, not a cosmetic one.
+`--color-text`, `--color-text-strong`, `--color-text-muted` and
+`--color-text-error` clear 4.5:1 on every neutral surface in both themes.
+That is a checked invariant, and it is why there is no `on-surface` family
+to keep in sync. Only _filled_ surfaces carry an `on-*` pair:
+`--color-text-on-primary`.
 
 ### Do not re-declare a value under a second name
 
-`--color-input-bg` and `--color-bg-subtle` were once byte-identical, as
-were `--color-input-text` / `--color-text` and `--color-link` /
-`--color-text-primary` — three pairs free to drift apart silently. When
-two roles legitimately share a value, alias one to the other
-(`--color-surface-input: var(--color-surface-sunken)`) so the sameness
-is enforced and a future divergence is a one-line edit.
+When two roles legitimately share a value, alias one to the other
+(`--color-surface-input: var(--color-surface-sunken)`) so the sameness is
+enforced and a future divergence is a one-line edit.
 
 ## Focus
 
@@ -277,19 +216,11 @@ ring for the whole site:
 }
 ```
 
-`--color-focus` is deliberately a neutral stone, not brand green: a
-saturated ring read as too loud beside the rest of the palette, and a
-focus indicator only needs 3:1.
-
-Components should not hand-roll their own — no bespoke `outline` or
-`box-shadow` on `:focus-visible` in a block. The one carve-out is a
-control whose own edges would clip a ring: `ChatForm` deletes the
-textarea's outline and lets the wrapper carry the treatment instead,
-matching `:has(textarea:focus-visible)` on `.chat-form` to shift the
-border colour it already draws. That is a border shift, _not_ a second
-ring — stacking an outline on top of it produced a doubled inner border
-in light mode. Where a wrapper already has a border to work with, moving
-the indicator onto it beats drawing another one.
+Components should not hand-roll their own. The one carve-out is a control
+whose own edges would clip a ring: the composer deletes its textarea's
+outline and shifts the border of its wrapper instead, with
+`:has(.composer__input:focus-visible)`. Don't stack an outline on top of
+that.
 
 ## Custom property shadowing
 
@@ -299,15 +230,9 @@ inherited from `:root`, whatever layer either rule sits in. Layer order
 only decides between rules that target the _same_ property on the _same_
 element; it has no say once a nearer ancestor already supplies a value.
 
-That makes reusing a global token's name inside a component dangerous,
-not just redundant. Five components used to declare a local
-`--transition-duration` or `--transition-time` directly on their root
-class, which would have silently shadowed any global token of that name
-for the component's whole subtree, forever, with no layer able to win it
-back. The rule: a component-local custom property must never share a
-name with a token declared in `tokens.css` — alias it (`--submit-bg:
-light-dark(...)`, above) or give it a name the token set doesn't use;
-never shadow it.
+So a component-local custom property must never share a name with a token:
+it would shadow the token for the component's whole subtree, and no layer
+could win it back. Alias the token or use another name.
 
 ## Compositions
 
@@ -331,24 +256,8 @@ a new primitive only when it has at least two unrelated call sites; if a
 rule would only ever apply to one component, it belongs in that
 component's `<style>` block.
 
-Compositions stack on one element, and the block sets the knobs:
-
-```html
-<main class="about-layout wrapper stack"></main>
-```
-
-```css
-.about-layout {
-  --wrapper-max: calc(var(--bp-xl) * 2 / 3);
-  --stack-space: var(--space-16);
-}
-```
-
-Knobs are custom properties, so they **inherit**. A knob set for one
-composition is visible to every descendant, and a nested composition of
-the same kind picks it up unless it sets its own — `.work-links__list`
-has to restate `--stack-space` because the sticky rail around it already
-set one.
+Knobs are custom properties, so they **inherit**. A nested composition of
+the same kind picks up the outer one's value unless it sets its own.
 
 ## Utilities
 
@@ -367,7 +276,7 @@ utility cannot rescue you from a block that sets the same property: fix
 the block instead.
 
 Only reach for a utility where a template can actually carry the class.
-Styling that lands on rendered markdown (`nuxt-content.css`), on a bare
+Styling that lands on rendered markdown (`prose.css`), on a bare
 element (`label`, `code`, `kbd`), or on a pseudo-element stays a
 declaration.
 
@@ -395,19 +304,19 @@ a utility.
 ## Exceptions
 
 An exception is a block in a state (`data-open`, `data-active`) or in a
-variant (`data-variant="mini"`, `data-role="user"`). Both live in the
+variant (`data-variant="quick"`, `data-role="user"`). Both live in the
 `exception` layer, which is last, so they beat the block without needing
 to out-specify it:
 
 ```css
 @layer block {
-  .work-list-item__title {
+  .work-entry__title {
     font-size: var(--text-2xl);
   }
 }
 
 @layer exception {
-  .work-list-item[data-variant='mini'] .work-list-item__title {
+  .work-entry[data-variant='quick'] .work-entry__title {
     font-size: var(--text-sm);
   }
 }
@@ -433,25 +342,16 @@ an ARIA state that has to be kept in sync:
 Only where nothing native fits — a purely presentational state like
 `data-collapsed` or `data-resizing` — reach for `data-*`.
 
-**Bind the value, never the presence.** `:data-collapsed="isCollapsed"`
-and select `[data-collapsed='true']`. Presence-testing (`[data-collapsed]`)
-looks tidier but forces the binding to erase the attribute when false —
-Vue renders `false` as `data-collapsed="false"`, which is present and
-matches — and that sentinel is easy to drop and never notice, because the
-result is a state that is silently always on.
+**Match the value, never the presence.** Write `data-open={isOpen}` and
+select `[data-open='true']`. React renders `false` as `data-open="false"`,
+which is present, so testing for presence gives a state that is always on.
 
-Where the value is already data, bind it straight through instead of
-composing a class name from it — `:data-role="role"`, not
-`` `chat-message--${role}` ``.
+Base UI is the exception: it marks its own states by presence
+(`[data-popup-open]`, `[data-starting-style]`), so those are selected that
+way. Keep them in the `exception` layer with a comment.
 
-A structural distinction that is not state — two placements of the same
-component, say — stays a modifier class. `.navbar__sidebar-toggle--mobile`
-and `--desktop` are two different elements, not one element in two states.
-
-The same reasoning keeps `.link--button` / `--button-filled` / `--arrow`
-as modifier classes rather than a `data-variant`: they _compose_ —
-`contact.vue` puts three of them on one element — and a single-valued
-attribute can't express that without reinventing a class list.
+A structural distinction that is not state, such as two placements of the
+same component, stays a modifier class.
 
 ## Nesting
 

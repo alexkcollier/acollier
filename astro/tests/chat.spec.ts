@@ -224,12 +224,5 @@ test('the endpoint refuses what it should', async ({ request }) => {
   ).toBe(400);
   expect(await status({ messages: [user('x'.repeat(2_001))] })).toBe(413);
   expect(await status({ messages: Array(61).fill(user('hi')) })).toBe(413);
-  // The Nuxt site's shape.
-  expect(
-    await status({
-      messages: [user('hello')],
-      interactionId: null,
-      currentPath: '/work',
-    }),
-  ).toBe(200);
+  expect(await status({ messages: [user('hello')] })).toBe(200);
 });

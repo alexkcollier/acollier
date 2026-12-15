@@ -5,18 +5,23 @@ import { z } from 'astro/zod';
 
 /**
  * A local checkout of the content repo: `CONTENT_DIR` if set, else a sibling
- * checkout (`../acollier-content`), else the clone `@nuxt/content` caches
- * under `.data/`. A production build would clone it first, the way
- * `scripts/fetch-prompts.js` fetches prompts.
+ * checkout (`../acollier-content`), else the clone `scripts/fetch-content.js`
+ * makes, which is what Netlify builds from.
  */
 const siblingCheckout = '../../acollier-content/content';
 const contentDir =
   process.env.CONTENT_DIR ??
   (existsSync(siblingCheckout)
     ? siblingCheckout
-    : '../.data/content/github.com-alexkcollier-acollier-content-main/content');
+    : '../.data/content-repo/content');
 
-/** Same shape as the Nuxt app's `content.config.ts`. */
+// Astro only warns about a missing folder, and would build a site with no work.
+if (!existsSync(contentDir)) {
+  throw new Error(
+    `No content at ${contentDir}. Run \`node scripts/fetch-content.js\` from the repo root.`,
+  );
+}
+
 const schema = z.object({
   title: z.string(),
   // The new frontmatter schema (docs/redesign/frontmatter-schema.md),
@@ -42,13 +47,16 @@ const schema = z.object({
   order: z.number().optional(),
   tags: z.array(z.string()),
   featured: z.boolean().optional(),
-  tools: z.array(
-    z.object({
-      name: z.string(),
-      img: z.string(),
-      href: z.string(),
-    }),
-  ),
+  // No longer shown (D-023); the content can drop it.
+  tools: z
+    .array(
+      z.object({
+        name: z.string(),
+        img: z.string(),
+        href: z.string(),
+      }),
+    )
+    .optional(),
   links: z
     .array(
       z.object({

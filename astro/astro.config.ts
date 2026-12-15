@@ -84,7 +84,7 @@ const netlifyFunctions: AstroIntegration = {
 };
 
 export default defineConfig({
-  // Case study media lives in the Nuxt app's `public/`; share it rather than copy it.
+  // At the repo root, with the functions.
   publicDir: '../public',
   // Pages build to `slug/index.html` either way; 'ignore' just stops dev
   // from 404ing on a URL typed without the slash.
@@ -100,7 +100,7 @@ export default defineConfig({
   },
   vite: {
     server: {
-      // Global stylesheets and i18n strings are imported from the Nuxt app.
+      // `public/`, and the content repo's checkout.
       fs: { allow: ['..'] },
       proxy: {
         '/.netlify/functions': `http://127.0.0.1:${functionsPort}`,

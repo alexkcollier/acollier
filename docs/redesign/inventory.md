@@ -12,7 +12,7 @@ What exists today, and where it lives, as of 2026-10-18. This is the input to wo
 | Résumé data               | **Two copies:** content repo `resume/work-experience.mts`, and this repo `app/assets/data/work-experience.ts` | They differ. The content repo's copy feeds the assistant; this repo's copy feeds the About page |
 | Résumé PDFs               | This repo: `public/docs/` (EN and FR)                                                                         | A third, hand-maintained copy of the résumé                                                     |
 | UI strings                | This repo: `i18n/locales/{en,fr}/index.ts`                                                                    | The French table is cast to the English type, so French-only keys are invisible to TypeScript   |
-| Assistant prompt          | Content repo: `prompts/system-prompt.md` (template) → `scripts/build-prompt.mts` → `dist/system-prompt.md`    | Fetched at Netlify build by `scripts/fetch-prompts.js`                                          |
+| Assistant prompt          | Content repo: `prompts/system-prompt.md` (template) → `scripts/build-prompt.mts` → `dist/system-prompt.md`    | Fetched at Netlify build by `scripts/fetch-content.js`                                          |
 | Navigation                | This repo: `app/assets/data/navbar-links.ts`                                                                  | About, Work, Contact                                                                            |
 
 A push to the content repo's `main` triggers a Netlify build through a build hook (`.github/workflows/deploy-acollier.yml`).

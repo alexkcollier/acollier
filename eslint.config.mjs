@@ -1,29 +1,28 @@
 // @ts-check
-import eslintConfigPrettierFlat from 'eslint-config-prettier/flat';
-import withNuxt from './.nuxt/eslint.config.mjs';
+import eslint from '@eslint/js';
+import prettier from 'eslint-config-prettier/flat';
+import reactHooks from 'eslint-plugin-react-hooks';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
-export default withNuxt([
-  eslintConfigPrettierFlat,
+export default defineConfig(
+  globalIgnores(['**/.astro/**', '**/dist/**', '.netlify/**', '.data/**']),
+  eslint.configs.recommended,
+  tseslint.configs.recommended,
   {
-    // Astro's generated types and build output
-    ignores: ['astro/.astro/**', 'astro/dist/**'],
+    files: ['astro/src/**/*.{ts,tsx}'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+    },
   },
   {
     rules: {
       'prefer-template': 'error',
-      'vue/html-self-closing': 'off',
+      // TypeScript already checks these, and knows about Node and the browser.
+      'no-undef': 'off',
     },
   },
-  {
-    files: ['**/*.vue'],
-    rules: {
-      'import/first': 'off',
-    },
-  },
-  {
-    files: ['app/pages/**/*.vue'],
-    rules: {
-      'vue/multi-word-component-names': 'off',
-    },
-  },
-]);
+  prettier,
+);
