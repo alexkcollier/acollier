@@ -117,12 +117,16 @@
   }
 
   /* All three share one cell, so swapping them moves nothing. Only shown
-     where there is room beside the projects. */
+     where there is room beside the projects. They blend by adding up, so the
+     two halves of a cross-fade stay solid; drawn one over the other, they'd
+     let the page through halfway and flicker. */
   .home__pieces {
     display: none;
+    isolation: isolate;
 
     .work-piece {
       grid-area: 1 / 1;
+      mix-blend-mode: plus-lighter;
       opacity: 0;
       transition: opacity var(--duration-base) ease-out;
     }

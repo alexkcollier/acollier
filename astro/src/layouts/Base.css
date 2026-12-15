@@ -3,6 +3,12 @@
   /* The window scrolls on narrow screens, `.content` on wide ones. */
   html {
     scroll-padding-block-start: var(--space-24);
+
+    /* `base.css` always shows the window's scrollbar, which would sit beside
+       `.content`'s own. */
+    @media screen and (width > 960px) {
+      overflow-y: hidden;
+    }
   }
 
   .default-layout {
