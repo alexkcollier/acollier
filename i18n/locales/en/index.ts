@@ -90,6 +90,7 @@ export default {
     placeholder: 'What would you like to know?',
     send: 'Send',
     stop: 'Stop',
+    startOver: 'New conversation',
     scrollToEnd: 'Scroll to end',
     thinking: 'Thinking…',
     you: 'You',

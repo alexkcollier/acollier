@@ -132,6 +132,37 @@ test('the navbar button opens and closes the chat', async ({ page }) => {
   await expect(log(page).locator('li')).toHaveCount(2);
 });
 
+test('on home the conversation takes over, then moves to the panel', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Assistant' });
+  const heading = page.getByRole('heading', { level: 1 });
+  const panel = page.locator('.chat-panel');
+  await expect(toggle).toHaveCount(0);
+
+  await ask(page, 'where am I?');
+  await expect(heading).toBeHidden();
+  await expect(toggle).toHaveCount(0);
+  await expect(
+    page.getByRole('textbox', { name: 'Ask about my work' }),
+  ).toBeFocused();
+  await expect(panel).toHaveCSS('width', '1280px');
+
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toHaveCSS('width', '352px');
+  await expect(log(page).locator('li')).toHaveCount(2);
+
+  await page.getByRole('link', { name: 'Home' }).click();
+  await expect(panel).toHaveCSS('width', '1280px');
+  // The button's copy animates out, then leaves nothing behind.
+  await expect(page.locator('[data-slot="chat"]')).toBeEmpty();
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await expect(heading).toBeVisible();
+  await expect(panel).toBeHidden();
+});
+
 test('asking about a project opens the chat with the question', async ({
   page,
 }) => {

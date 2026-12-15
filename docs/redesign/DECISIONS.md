@@ -191,3 +191,25 @@ Also mocked up, and left for the real chat: opening a starter question's answer 
 **2026-12-15: The navbar pill floats at the top right (amends D-022).**
 
 It moves from the bottom of the window to the top right of the content column, on every page and screen size. What it holds is unchanged. Its menus open downwards, and on phones the chat panel opens below it. This frees the foot of home for the work.
+
+## D-027
+
+**2026-12-15: The chat is a floating panel, and reading progress leads the navbar pill (amends D-022 and D-026).**
+
+On wide screens the chat was a square dock in its own tone. It's now a raised panel with the pill's fill, edge and shadow, sitting under the pill. The pill is centred above it, unless the pill is wider, as on case studies; then their right edges line up. The pill is fixed to the window instead of riding the content column, and keeps its place when the chat is closed, so the button doesn't move when it's pressed. The page moves left to make room, but still runs behind the panel, so full-width blocks and the scrollbar reach the window's edge. Phones keep the panel over the page, with the same look.
+
+The reading companion moves from after the links to the far left of the pill. On wide screens a case study's pill is anchored on the right, so a changing section title grows it leftwards and the links stay still. Pages also start lower, to give the pill more room.
+
+## D-028
+
+**2026-12-15: What floats over the page is lighter than the page.**
+
+The navbar, menus and chat had the page's own fill, so only a shadow and a hairline separated them, and in dark the shadow barely shows. They now take `--color-surface-raised`: white in light, `#212121` in dark. It sits outside the depth scale, which gets darker in light. Dark couldn't reuse the next grey, because that's the sunken fill. Muted text clears 4.5:1 on the raised fill and on its hover and current fills. The composer is a sunken field everywhere, as it already was on home.
+
+## D-029
+
+**2026-12-15: On home, a conversation is the whole page (refines D-016 and D-022).**
+
+Home has no chat button, because its composer is the chat. The first message replaces the page with the conversation, with the composer moving to the foot. Going to another page moves the conversation into the floating panel, already open, and the chat button appears in the navbar. On phones, where the panel would cover the page the visitor just asked for, it starts closed behind the button. Returning home makes the conversation the page again.
+
+The featured projects stay as links under the composer (D-019). "New conversation" clears the messages and brings home back. Every page but home shows the chat button even before there's a conversation, since it's the only way to start one there.

@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 import {
   getAgentState,
   setChatOpen,
+  setConversing,
   setFocus,
   useAgentState,
 } from '../lib/agent-store';
@@ -18,6 +19,9 @@ import './ChatPanel.css';
 
 interface Props {
   catalog: CatalogEntry[];
+  /** Names the links to featured work beside home's conversation. */
+  shortcutsLabel: string;
+  startOverLabel: string;
 }
 
 const STORAGE_KEY = 'chat-messages';
@@ -36,6 +40,36 @@ function saveMessages(messages: ChatMessage[]) {
   } catch {
     // Storage unavailable (private mode, blocked); the chat still works.
   }
+}
+
+const isHome = () => getAgentState().page?.kind === 'home';
+
+/**
+ * Home turning into the conversation: the page fades, and the composer moves
+ * to its new place (`ChatPanel.css`). Resolves once `update` has run.
+ */
+async function animateTakeover(update: () => void) {
+  if (
+    !document.startViewTransition ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    update();
+
+    return;
+  }
+
+  const root = document.documentElement;
+  root.dataset.chatTakeover = 'true';
+
+  const transition = document.startViewTransition(update);
+  // It rejects when skipped, by a navigation for example; nothing to do then.
+  const ignore = () => {};
+  transition.ready.catch(ignore);
+  transition.finished
+    .catch(ignore)
+    .finally(() => delete root.dataset.chatTakeover);
+
+  await transition.updateCallbackDone;
 }
 
 function runAction(action: AgentAction) {
@@ -62,15 +96,24 @@ function runAction(action: AgentAction) {
  * `transition:persist`, so it — and any reply it is streaming — survives
  * client-side navigation.
  *
- * The navbar's chat button opens and closes it: a dock beside the page on
- * wide screens, a panel over it on phones.
+ * On home, a conversation takes over the whole page. Everywhere else it's a
+ * floating panel that the navbar's chat button opens and closes, beside the
+ * page on wide screens and over it on phones. The styles decide which, from
+ * the layout's `data-page`, so it changes in step with the page.
  */
-export default function ChatPanel({ catalog }: Props) {
+export default function ChatPanel({
+  catalog,
+  shortcutsLabel,
+  startOverLabel,
+}: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const { isChatOpen } = useAgentState();
   const logRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  /** The reply in progress. Set at once, unlike `isStreaming`. */
+  const replyRef = useRef<AbortController | null>(null);
+  const isConversing = messages.length > 0;
 
   useEffect(() => setMessages(loadMessages()), []);
 
@@ -98,6 +141,8 @@ export default function ChatPanel({ catalog }: Props) {
     };
   }, []);
 
+  useEffect(() => setConversing(isConversing), [isConversing]);
+
   useEffect(() => {
     saveMessages(messages);
 
@@ -110,24 +155,45 @@ export default function ChatPanel({ catalog }: Props) {
   async function ask(text: string) {
     const question = text.trim();
 
-    if (!question || isStreaming) {
+    if (!question || replyRef.current) {
       return;
     }
+
+    const reply = new AbortController();
+    replyRef.current = reply;
 
     const history: ChatMessage[] = [
       ...messages,
       { role: 'user', content: question },
     ];
 
-    setChatOpen(true);
-    setIsStreaming(true);
-    setMessages([...history, { role: 'assistant', content: '' }]);
+    const show = () =>
+      flushSync(() => {
+        setChatOpen(true);
+        setIsStreaming(true);
+        setMessages([...history, { role: 'assistant', content: '' }]);
+      });
 
     try {
+      if (isHome() && !isConversing) {
+        // Home's composer is about to go, and focus with it. A tapped starter
+        // question shouldn't bring up a phone's keyboard, though.
+        const wasTyping = document.activeElement?.matches('textarea');
+
+        await animateTakeover(show);
+
+        if (wasTyping || matchMedia('(pointer: fine)').matches) {
+          inputRef.current?.focus();
+        }
+      } else {
+        show();
+      }
+
       for await (const agentEvent of streamReply(
         history,
         getAgentState().page,
         catalog,
+        reply.signal,
       )) {
         if (agentEvent.type === 'action') {
           runAction(agentEvent.action);
@@ -141,14 +207,26 @@ export default function ChatPanel({ catalog }: Props) {
           ]);
         }
       }
+    } catch (error) {
+      if (!reply.signal.aborted) {
+        throw error;
+      }
     } finally {
+      replyRef.current = null;
       setIsStreaming(false);
     }
   }
 
+  /** Clears the conversation, which brings home back. */
+  function startOver() {
+    replyRef.current?.abort();
+    flushSync(() => setMessages([]));
+    document.querySelector<HTMLElement>('.home .composer__input')?.focus();
+  }
+
   /** Whether the question was taken; not while a reply is streaming. */
   function send(question: string): boolean {
-    if (isStreaming) {
+    if (replyRef.current) {
       return false;
     }
 
@@ -180,6 +258,7 @@ export default function ChatPanel({ catalog }: Props) {
       className="chat-panel"
       aria-label="Assistant"
       data-open={isChatOpen}
+      data-conversing={isConversing}
     >
       <ol
         ref={logRef}
@@ -206,6 +285,34 @@ export default function ChatPanel({ catalog }: Props) {
         busy={isStreaming}
         onSend={send}
       />
+
+      {/* Only shown on home, where the conversation has replaced the page. */}
+      <div className="chat-panel__shortcuts">
+        <nav aria-label={shortcutsLabel}>
+          <ul className="chat-panel__links list-bare">
+            {catalog
+              .filter(({ isFeatured }) => isFeatured)
+              .map(({ href, title }) => (
+                <li key={href}>
+                  <a
+                    className="chat-panel__shortcut"
+                    href={href}
+                  >
+                    {title}
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </nav>
+
+        <button
+          type="button"
+          className="chat-panel__shortcut"
+          onClick={startOver}
+        >
+          {startOverLabel}
+        </button>
+      </div>
     </aside>
   );
 }

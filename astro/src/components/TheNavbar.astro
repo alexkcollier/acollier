@@ -1,5 +1,5 @@
 ---
-import { localeName, locales, t, workPath, type Locale } from '../lib/i18n';
+import { homePath, localeName, locales, t, workPath, type Locale } from '../lib/i18n';
 import ChatToggle from './ChatToggle';
 import ReadingCompanion, { type Section } from './ReadingCompanion';
 import SettingsMenu from './SettingsMenu';
@@ -15,7 +15,7 @@ interface Props {
 
 const { locale, alternateHref, sections = [] } = Astro.props;
 const otherLocale = locales.find((l) => l !== locale)!;
-const home = locale === 'en' ? '/' : '/fr/';
+const home = homePath[locale];
 const aboutPath = locale === 'en' ? '/about/' : '/fr/a-propos/';
 const path = Astro.url.pathname;
 
@@ -26,97 +26,109 @@ const links = [
 ---
 
 <header class="navbar">
-  {/* Named here, not on the header: that has no height, so its snapshot
-      would be empty and the pill would vanish while pages cross-fade. */}
-  <nav
-    class="navbar__pill"
-    aria-label={t(locale, 'navigation.main')}
-    transition:name="navbar"
-    transition:animate="none"
-  >
-    <a
-      class="navbar__button"
-      href={home}
-      aria-current={path === home ? 'page' : 'false'}
-      aria-label={t(locale, 'navigation.home')}
+  <div class="navbar__column">
+    <nav
+      class="navbar__pill"
+      aria-label={t(locale, 'navigation.main')}
     >
-      <svg
-        class="navbar__icon"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        {/* Lucide `house` */}
-        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
-        <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-      </svg>
-    </a>
+      {/* First, so its changing title grows the pill leftwards and the links
+          stay put. The slots are always here, and empty where they don't apply,
+          so their contents can animate in and out between pages. */}
+      <div
+        class="navbar__slot"
+        data-slot="sections"
+      >{sections.length > 0 && (
+          <>
+            <ReadingCompanion
+              client:load
+              sections={sections}
+              sectionProgress={t(locale, 'work.sectionProgress')}
+              sectionsLabel={t(locale, 'work.sections')}
+            />
+            <span
+              class="navbar__divider"
+              aria-hidden="true"
+            />
+          </>
+        )}</div>
 
-    <ul class="navbar__links list-bare">
-      {
-        links.map(({ href, label, isCurrent }) => (
-          <li>
-            <a
-              class="navbar__link"
-              href={href}
-              aria-current={isCurrent ? 'page' : 'false'}
-            >
-              {label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-
-    {
-      sections.length > 0 && (
-        <>
-          <span
-            class="navbar__divider"
-            aria-hidden="true"
-          />
-          <ReadingCompanion
-            client:load
-            sections={sections}
-            sectionProgress={t(locale, 'work.sectionProgress')}
-            sectionsLabel={t(locale, 'work.sections')}
-          />
-        </>
-      )
-    }
-
-    <span
-      class="navbar__divider"
-      aria-hidden="true"
-    ></span>
-
-    <ChatToggle
-      client:load
-      label={t(locale, 'chat.assistant')}
-    />
-
-    <SettingsMenu
-      client:load
-      locale={locale}
-      hrefs={{ [locale]: path, [otherLocale]: alternateHref } as Record<Locale, string>}
-      labels={{
-        settings: t(locale, 'navigation.settings'),
-        language: t(locale, 'navigation.language'),
-        theme: t(locale, 'navigation.theme'),
-        light: t(locale, 'navigation.themeLight'),
-        dark: t(locale, 'navigation.themeDark'),
-      }}
-    />
-
-    {/* The menu needs JavaScript; the other language shouldn't. */}
-    <noscript>
       <a
-        class="navbar__link"
-        href={alternateHref}
-        hreflang={otherLocale}
-        lang={otherLocale}
+        class="navbar__button"
+        href={home}
+        aria-current={path === home ? 'page' : 'false'}
+        aria-label={t(locale, 'navigation.home')}
       >
-        {localeName[otherLocale]}
+        <svg
+          class="navbar__icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          {/* Lucide `house` */}
+          <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+          <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
       </a>
-    </noscript>
-  </nav>
+
+      <ul class="navbar__links list-bare">
+        {
+          links.map(({ href, label, isCurrent }) => (
+            <li>
+              <a
+                class="navbar__link"
+                href={href}
+                aria-current={isCurrent ? 'page' : 'false'}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <span
+        class="navbar__divider"
+        aria-hidden="true"
+      ></span>
+
+      {/* Home is the chat, so it needs no button for it. */}
+      <div
+        class="navbar__slot"
+        data-slot="chat"
+      >{path !== home && (
+          <ChatToggle
+            client:load
+            label={t(locale, 'chat.assistant')}
+          />
+        )}</div>
+
+      <SettingsMenu
+        client:load
+        locale={locale}
+        hrefs={{ [locale]: path, [otherLocale]: alternateHref } as Record<Locale, string>}
+        labels={{
+          settings: t(locale, 'navigation.settings'),
+          language: t(locale, 'navigation.language'),
+          theme: t(locale, 'navigation.theme'),
+          light: t(locale, 'navigation.themeLight'),
+          dark: t(locale, 'navigation.themeDark'),
+        }}
+      />
+
+      {/* The menu needs JavaScript; the other language shouldn't. */}
+      <noscript>
+        <a
+          class="navbar__link"
+          href={alternateHref}
+          hreflang={otherLocale}
+          lang={otherLocale}
+        >
+          {localeName[otherLocale]}
+        </a>
+      </noscript>
+    </nav>
+  </div>
 </header>
+
+<script>
+  import '../lib/navbar-motion';
+</script>

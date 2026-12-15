@@ -10,6 +10,7 @@
   :root {
     /* ── Colour ramps ───────────────────────────────────────────────── */
 
+    --grey-0: #fff;
     --grey-50: #f7f7f7;
     --grey-100: #ededed;
     --grey-200: #dedede;
@@ -18,7 +19,9 @@
     --grey-500: #7d7d7d;
     --grey-600: #5c5c5c;
     --grey-700: #3a3a3a;
+    --grey-750: #303030;
     --grey-800: #272727;
+    --grey-850: #212121;
     --grey-900: #1b1b1b;
     --red-100: #f7d9d6;
     --red-300: #e59a93;
@@ -122,16 +125,19 @@
     --bp-xxl: 1440px;
 
     /* ── Component tokens ── here because more than one sheet reads them ── */
-    --page-top-padding: var(--space-20);
+    --page-top-padding: var(--space-36);
     --page-side-padding: var(--space-8);
 
     /* The frame every page sits in, centred. It fits beside the open chat
-       dock at 1440px. */
+       at 1440px. */
     --page-wide: 60rem;
 
     /* Running text, about 75 characters a line. Case studies narrow the
        whole page to it, and only their media takes the full frame. */
     --page-measure: 40rem;
+
+    /* The chat on wide screens, where it floats beside the page. */
+    --chat-width: 22rem;
 
     /* ── Stacking ───────────────────────────────────────────────────
      *
@@ -145,9 +151,9 @@
     --z-modal: 60;
     --z-nav: 70;
 
-    /* The navbar pill floats over the top padding, and here it can reach
-       across the title. */
-    @media screen and (width <= 960px) {
+    /* The navbar pill floats over the top padding. Less of it here, where
+       height is scarcer. */
+    @media screen and ((width <= 960px) or (height <= 800px)) {
       --page-top-padding: var(--space-24);
     }
 

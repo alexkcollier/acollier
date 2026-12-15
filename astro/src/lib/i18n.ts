@@ -36,6 +36,8 @@ function lookup(table: unknown, key: string): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
+export const homePath: Record<Locale, string> = { en: '/', fr: '/fr/' };
+
 /** The same page in each locale; the segments differ, so this is a lookup, not a prefix. */
 export const workPath: Record<Locale, string> = {
   en: '/work/',

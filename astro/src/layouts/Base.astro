@@ -18,7 +18,7 @@ import layers from '../styles/layers.css?raw';
 import ChatPanel from '../components/ChatPanel';
 import type { Section } from '../components/ReadingCompanion';
 import TheNavbar from '../components/TheNavbar.astro';
-import { htmlLang, type Locale } from '../lib/i18n';
+import { homePath, htmlLang, t, type Locale } from '../lib/i18n';
 import { getCatalog } from '../lib/work';
 
 interface Props {
@@ -33,6 +33,7 @@ interface Props {
 
 const { locale, title, description, alternateHref, sections } = Astro.props;
 const catalog = await getCatalog(locale);
+const isHome = Astro.url.pathname === homePath[locale];
 
 // Layer order is fixed by the first statement the browser parses, so it is
 // inlined ahead of every stylesheet. See `layers.css`.
@@ -85,14 +86,18 @@ const themeScript = `(function () {
     />
   </head>
   <body>
-    <div class="default-layout">
+    <div
+      class="default-layout"
+      data-page={isHome ? 'home' : 'inner'}
+    >
+      <TheNavbar
+        locale={locale}
+        alternateHref={alternateHref}
+        sections={sections}
+      />
+
       <div class="default-layout__body">
         <div class="content">
-          <TheNavbar
-            locale={locale}
-            alternateHref={alternateHref}
-            sections={sections}
-          />
           <slot />
         </div>
 
@@ -100,6 +105,8 @@ const themeScript = `(function () {
           client:load
           transition:persist="chat"
           catalog={catalog}
+          shortcutsLabel={t(locale, 'chat.featuredWork')}
+          startOverLabel={t(locale, 'chat.startOver')}
         />
       </div>
     </div>

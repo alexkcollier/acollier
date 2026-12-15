@@ -32,7 +32,8 @@ export default <LangSchema>{
     contact: 'Contact',
   },
   home: {
-    intro: 'Je travaille à la jonction du design et du développement front-end.',
+    intro:
+      'Je travaille à la jonction du design et du développement front-end.',
     askHeading: 'Pose une question sur mon travail',
     prompt1: 'Quel genre de travail fait Alex ?',
     prompt2: 'Montre-moi les projets en IA',
@@ -98,6 +99,7 @@ export default <LangSchema>{
     placeholder: "Qu'est-ce que tu aimerais savoir ?",
     send: 'Envoyer',
     stop: 'Arrêter',
+    startOver: 'Nouvelle conversation',
     scrollToEnd: 'Défiler vers le bas',
     thinking: 'En train de réfléchir…',
     you: 'Tu',

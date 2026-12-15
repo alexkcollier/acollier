@@ -11,6 +11,8 @@ export interface CatalogEntry {
   href: string;
   title: string;
   slug: string;
+  /** Offered as a quick link beside home's conversation (D-019). */
+  isFeatured: boolean;
   sections: { id: string; title: string }[];
 }
 

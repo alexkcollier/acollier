@@ -1,27 +1,34 @@
 @layer block {
-  /* Top right, over the page's top padding: it takes no height, so the page
-     starts where it would without it. Sticky inside `.content`, so on wide
-     screens it rides the content column and never overlaps the chat dock. */
+  /* Fixed over the page's top padding, across the whole window. It's what
+     takes part in page transitions, not the pill: its size never changes, so
+     the browser never stretches a snapshot of the pill to fit. */
   .navbar {
-    --navbar-offset: var(--space-4);
-
-    align-items: flex-start;
-    block-size: 0;
     display: flex;
-    flex-shrink: 0;
-    inset-block-start: var(--navbar-offset);
+    inset-block-start: var(--space-4);
+    inset-inline: var(--page-side-padding);
     justify-content: flex-end;
-    margin-block: calc(var(--navbar-offset) - var(--page-top-padding))
-      calc(var(--page-top-padding) - var(--navbar-offset));
     pointer-events: none;
-    position: sticky;
+    position: fixed;
+    view-transition-name: navbar;
     z-index: var(--z-nav);
 
-    /* `.content` scrolls here, and adds its own padding to the inset. */
     @media screen and (width > 960px) {
-      --navbar-offset: var(--space-6);
+      inset-block-start: var(--space-6);
+    }
+  }
 
-      inset-block-start: calc(var(--navbar-offset) - var(--page-top-padding));
+  /* The same column as the chat that opens below: the whole width on phones,
+     the right-hand side on wide screens. The pill is centred on it. When it's
+     wider, its auto margins drop to nothing and `flex-end` lines up their
+     right edges. It sits in the same place with the chat closed, so opening
+     it moves nothing under the pointer. */
+  .navbar__column {
+    display: flex;
+    inline-size: 100%;
+    justify-content: flex-end;
+
+    @media screen and (width > 960px) {
+      inline-size: var(--chat-width);
     }
   }
 
@@ -30,18 +37,20 @@
     --navbar-text-size: var(--text-sm);
 
     align-items: center;
-    background-color: var(--color-surface-panel);
-    border: 1px solid var(--color-border-subtle);
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
     border-radius: var(--radius-full);
     box-shadow: var(--shadow-float);
     display: flex;
     gap: var(--space-1);
+    margin-inline: auto;
     max-inline-size: 100%;
     padding: var(--space-1);
     pointer-events: auto;
 
-    /* The smallest phones, where a case study's pill would spill over. */
-    @media screen and (width <= 360px) {
+    /* Small phones, where a case study's pill is a tight fit, above all in
+       French. */
+    @media screen and (width <= 400px) {
       --navbar-item-size: 2.25rem;
 
       gap: 0;
@@ -51,8 +60,31 @@
       --navbar-item-size: 2.25rem;
       --navbar-text-size: var(--text-base);
 
+      flex-shrink: 0;
+      max-inline-size: none;
       padding: var(--space-2);
     }
+  }
+
+  /* Holds what only some pages have, and animates as it comes and goes. */
+  .navbar__slot {
+    align-items: center;
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-1);
+    min-inline-size: 0;
+
+    /* Only the timing: `navbar-motion.ts` reads it and runs the animation. */
+    transition: none var(--duration-slowest) var(--ease-standard);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  /* On phones the section menu gives way before the pill overflows. */
+  .navbar__slot[data-slot='sections'] {
+    flex-shrink: 1;
   }
 
   .navbar__links {
@@ -81,7 +113,7 @@
       background-color var(--duration-fast) ease-out;
 
     &:hover {
-      background-color: var(--color-surface-sunken);
+      background-color: var(--color-surface-raised-hover);
       color: var(--color-text);
     }
   }
@@ -91,7 +123,7 @@
     padding-inline: var(--space-3);
     white-space: nowrap;
 
-    @media screen and (width <= 360px) {
+    @media screen and (width <= 400px) {
       padding-inline: var(--space-2);
     }
   }
@@ -118,9 +150,35 @@
     inline-size: 1px;
     margin-inline: var(--space-1);
   }
+
+  /* The pill animates its own contents, so there's nothing to cross-fade. It
+     stays above whatever page is arriving. */
+  ::view-transition-group(navbar) {
+    z-index: var(--z-raised);
+  }
+
+  ::view-transition-old(navbar) {
+    display: none;
+  }
+
+  ::view-transition-new(navbar) {
+    animation: none;
+  }
 }
 
 @layer exception {
+  /* While it grows or shrinks (`navbar-motion.ts`), a slot crops what's in it
+     instead of squeezing it. */
+  .navbar__slot[data-moving='true'] {
+    flex-shrink: 0;
+    overflow: clip;
+
+    > *,
+    > astro-island > * {
+      flex-shrink: 0;
+    }
+  }
+
   /* Where you are, and what's open. */
   .navbar__link[aria-current='page'],
   .navbar__button[aria-current='page'],

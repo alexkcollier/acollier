@@ -27,6 +27,8 @@ interface AgentState {
   focus: AgentFocus | null;
   /** Whether the chat panel is showing. Kept for the tab, like the messages. */
   isChatOpen: boolean;
+  /** Whether there is a conversation. On home, it takes over the page. */
+  isConversing: boolean;
 }
 
 const CHAT_OPEN_KEY = 'chat-open';
@@ -41,7 +43,12 @@ function loadIsChatOpen(): boolean {
 }
 
 /** What the server renders, and so what islands must hydrate with. */
-const serverState: AgentState = { page: null, focus: null, isChatOpen: false };
+const serverState: AgentState = {
+  page: null,
+  focus: null,
+  isChatOpen: false,
+  isConversing: false,
+};
 
 let state: AgentState = { ...serverState, isChatOpen: loadIsChatOpen() };
 const listeners = new Set<() => void>();
@@ -82,6 +89,10 @@ export function setChatOpen(isChatOpen: boolean) {
   } catch {
     // Without storage it just starts closed after a reload.
   }
+}
+
+export function setConversing(isConversing: boolean) {
+  setState({ isConversing });
 }
 
 /** Marks the focused heading so the page can style it (`[data-agent-focus='true']`). */
@@ -137,10 +148,26 @@ function onPageLoad() {
 }
 
 if (typeof document !== 'undefined') {
-  // On phones the panel covers the page, so going somewhere closes it.
+  // Navigating again cuts a transition short, which rejects this promise. The
+  // router leaves that unhandled, and there's nothing to do about it.
+  document.addEventListener('astro:before-swap', ({ viewTransition }) => {
+    viewTransition?.ready?.catch(() => {});
+  });
+
   document.addEventListener('astro:after-swap', () => {
+    // `page` is still the page being left; it updates on `astro:page-load`.
+    const isLeavingHome = state.page?.kind === 'home';
+
+    // On phones the panel covers the page, so going somewhere closes it.
     if (matchMedia('(width <= 960px)').matches) {
       setChatOpen(false);
+
+      return;
+    }
+
+    // Home's conversation moves into the panel.
+    if (isLeavingHome && state.isConversing) {
+      setChatOpen(true);
     }
   });
 

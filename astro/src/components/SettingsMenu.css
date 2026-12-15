@@ -4,8 +4,8 @@
   }
 
   .settings-menu {
-    background-color: var(--color-surface-panel);
-    border: 1px solid var(--color-border-subtle);
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-float);
     min-inline-size: 11rem;
@@ -48,7 +48,7 @@
   }
 
   .settings-menu__separator {
-    background-color: var(--color-border-subtle);
+    background-color: var(--color-border-raised);
     block-size: 1px;
     margin-block: var(--space-2);
   }
@@ -58,7 +58,7 @@
   /* Base UI marks these by presence (D-018). Its highlight follows both the
      pointer and the keyboard, so it stands in for hover and the focus ring. */
   .settings-menu__item[data-highlighted] {
-    background-color: var(--color-surface-sunken);
+    background-color: var(--color-surface-raised-hover);
     outline: none;
   }
 

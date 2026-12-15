@@ -99,6 +99,7 @@ export async function getCatalog(locale: Locale): Promise<CatalogEntry[]> {
     href: `${workPath[locale]}${params.slug}/`,
     title: entry.data.title,
     slug: params.slug,
+    isFeatured: entry.data.tier === 'featured',
     // Markdown entries always carry headings; the store types metadata loosely.
     sections: ((entry.rendered?.metadata?.headings ?? []) as MarkdownHeading[])
       .filter(({ depth }) => depth === 2)

@@ -30,15 +30,15 @@ Precise, calm and direct, in the neighbourhood of Linear but with more room. A v
 
 ## What's settled
 
-| Area                                       | Status                                                                                                                                           |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Type, colour, spacing                      | Settled for now ([D-020](./redesign/DECISIONS.md#d-020), [D-021](./redesign/DECISIONS.md#d-021))                                                 |
-| Shape and elevation                        | Settled                                                                                                                                          |
-| Page frame, case study column, Work, About | Settled                                                                                                                                          |
-| Home                                       | Settled for now                                                                                                                                  |
-| Navbar                                     | Settled: a pill at the top right, holding the chat and settings ([D-022](./redesign/DECISIONS.md#d-022), [D-026](./redesign/DECISIONS.md#d-026)) |
-| Section navigation on long reads           | Open: progress ring or tick marks (Q-011)                                                                                                        |
-| Chat panel                                 | How it opens is settled (D-022); its styling is a placeholder                                                                                    |
+| Area                                       | Status                                                                                                                                                                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type, colour, spacing                      | Settled for now ([D-020](./redesign/DECISIONS.md#d-020), [D-021](./redesign/DECISIONS.md#d-021))                                                                                         |
+| Shape and elevation                        | Settled                                                                                                                                                                                  |
+| Page frame, case study column, Work, About | Settled                                                                                                                                                                                  |
+| Home                                       | Settled for now                                                                                                                                                                          |
+| Navbar                                     | Settled: a pill at the top right, holding the chat and settings ([D-022](./redesign/DECISIONS.md#d-022), [D-026](./redesign/DECISIONS.md#d-026), [D-027](./redesign/DECISIONS.md#d-027)) |
+| Section navigation on long reads           | Open: progress ring or tick marks (Q-011)                                                                                                                                                |
+| Chat panel                                 | A floating panel ([D-027](./redesign/DECISIONS.md#d-027)); the messages inside are a placeholder                                                                                         |
 
 Treat settled areas as rules. In the others, follow the principles and expect change; don't copy their details elsewhere.
 
@@ -71,7 +71,8 @@ Balance headings that can wrap (`text-wrap: balance`) and use `text-wrap: pretty
 - **The primary action is the strongest contrast on the page:** near-black in light, near-white in dark. Use at most one per view.
 - **Body text is softer than full contrast,** which is tiring over long paragraphs. Headings take `--color-text-strong`.
 - **Links in running text are always underlined.** They share the text's colour, so the underline is the only thing marking them. It rests muted and takes the text's colour on hover. Links whose position already marks them (navigation, project titles) have no underline at rest.
-- **Surfaces show depth, not importance.** Use the roles (`--color-surface-sunken`, `--color-surface-hover`), never the numbered steps. There are three steps because a fourth would drop muted text below 4.5:1.
+- **What floats is lighter than the page,** in both themes: `--color-surface-raised`, edged with `--color-border-raised`. It's only for the navbar, menus and the chat panel. A black shadow barely shows in dark, so the fill has to do the lifting. Hover on it is `--color-surface-raised-hover`.
+- **Surfaces in the page show depth, not importance.** Use the roles (`--color-surface-sunken`, `--color-surface-hover`), never the numbered steps. There are three steps because a fourth would drop muted text below 4.5:1.
 - **Both themes are equal.** Declare a colour once with `light-dark()` and check it in both. The lightbox is the one surface that's always dark.
 
 ### Space
@@ -84,24 +85,25 @@ Balance headings that can wrap (`text-wrap: balance`) and use `text-wrap: pretty
 
 Corners depend on what the thing is, not on how big it is:
 
-| Shape        | Token           | Use for                                                                |
-| ------------ | --------------- | ---------------------------------------------------------------------- |
-| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it                  |
-| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, menus, the chat over a page |
-| Medium (6px) | `--radius-md`   | Images, video, form fields, chat messages, menu items                  |
-| Square       | none            | Page regions, such as the contact block and the chat dock              |
+| Shape        | Token           | Use for                                                          |
+| ------------ | --------------- | ---------------------------------------------------------------- |
+| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it            |
+| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, menus, the chat panel |
+| Medium (6px) | `--radius-md`   | Images, video, form fields, chat messages, menu items            |
+| Square       | none            | Page regions, such as the contact block                          |
 
 An outer shape is always rounder than what sits inside it.
 
 ### Elevation
 
-**Only things that float over the page cast a shadow:** the navbar, menus, and the chat when it covers the page. They use `--shadow-float` with `--color-border-subtle` or a stronger border. Everything in the page is flat and is set apart by space, a hairline or its fill. Images count as part of the page; where a pale screenshot would dissolve into the background, give it a hairline border.
+**Only things that float over the page cast a shadow:** the navbar, menus and the chat panel. They use `--shadow-float` with the raised fill and border. Everything in the page is flat and is set apart by space, a hairline or its fill. Images count as part of the page; where a pale screenshot would dissolve into the background, give it a hairline border.
 
 ### Motion
 
 - **Motion explains a change:** where something came from or went. It never decorates.
+- **What comes and goes in the navbar makes its own room.** The chat button and section menu grow in and shrink away between pages, and the pill resizes with them.
 - **It's quick and never blocks input.** Colour changes use `--duration-fast`; small movements use `--duration-fast` or `--duration-base`. Only the lightbox, which changes the whole screen, uses `--duration-slowest`.
-- **Movements are small.** A menu fades in over 4px. Nothing slides across the page, and nothing animates on scroll.
+- **Movements are small.** A menu fades in over 4px. Nothing animates on scroll, and nothing slides across the page except the chat, when home's conversation moves into its panel.
 - **Reduced motion is handled once, in the reset.** Don't add another media query for it.
 
 ### Icons
@@ -128,6 +130,8 @@ Three things in order: who Alex is, ask something, see the work.
 - Beside them is a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). Pointing at or focusing a project shows its piece. The list and the piece sit close together, centred at the foot of the page, and share their top and bottom edges. On phones there are only the rows.
 - A piece keeps the product's real content and layout, with the surrounding app left out. Don't shrink a screenshot, and don't abstract it into a generic chart. Its colours stay in `WorkPiece.css`.
 
+**Once there's a conversation, it becomes the whole page** ([D-029](./redesign/DECISIONS.md#d-029)): one column on the measure, flat, with the composer at the foot. Below it are plain links to the featured projects and "New conversation", which brings home back. Going to another page moves the conversation into the panel.
+
 ### Work
 
 - The first project leads with an image across the frame; the rest pair up below. The archive is a list of one-line rows ([D-014](./redesign/DECISIONS.md#d-014)).
@@ -150,7 +154,7 @@ Three things in order: who Alex is, ask something, see the work.
 - **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
 - **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
 - **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send.
-- **Navbar.** One opaque pill, floating at the top right, riding the content column so it never covers the chat dock. It holds home, Work, About, the section menu on case studies, then chat and settings. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
+- **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. It holds the section menu on case studies, then home, Work, About, chat and settings. Home has no chat button, because home is the chat. The section menu comes first so that its changing title never moves the links. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
 - **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). The option in effect has a check.
 - **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
 
@@ -159,7 +163,7 @@ Three things in order: who Alex is, ask something, see the work.
 - **It's offered, never imposed.** It doesn't open by itself, interrupt, or take the visitor somewhere they didn't ask to go ([D-008](./redesign/DECISIONS.md#d-008)).
 - **Nothing is reachable only through it.** Every page reads completely without the chat or JavaScript.
 - **It belongs to the site.** It uses the same type, greys and shapes as everything else, with no sparkles, gradients or mascot.
-- **It opens from the navbar:** a dock beside the page on wide screens, a panel below the pill on phones. It has its own tone, so it and the page read as separate places.
+- **Away from home, it opens from the navbar:** a floating panel with the pill's fill, edge and shadow. It sits under the pill. On wide screens the page moves left to make room and still runs behind it; on phones it covers the page.
 
 ## Accessibility
 

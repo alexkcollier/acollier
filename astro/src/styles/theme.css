@@ -27,10 +27,14 @@
     /* ── Surface roles ──────────────────────────────────────────────
      *
      * Vocabulary over the scale; components consume these, never the
-     * numbered steps. Panels sit level with the page and separate by
-     * border and shadow — in light there is nowhere lighter to go without
-     * adding white to the ramp. Lifting them in dark is one line here. */
+     * numbered steps. Panels sit level with the page. */
     --color-surface-panel: var(--color-surface);
+
+    /* Only for what floats over the page: the navbar, menus and the chat.
+       Outside the depth scale, because it gets lighter in both themes. A
+       black shadow barely shows in dark, so the fill does the lifting. */
+    --color-surface-raised: light-dark(var(--grey-0), var(--grey-850));
+    --color-surface-raised-hover: light-dark(var(--grey-100), var(--grey-750));
     --color-surface-sunken: var(--color-surface-1);
     --color-surface-hover: var(--color-surface-2);
     --color-surface-inset: var(--color-surface-2);
@@ -53,10 +57,13 @@
     --color-border: light-dark(var(--grey-300), var(--grey-700));
     --color-border-strong: light-dark(var(--grey-400), var(--grey-600));
 
-    /* Below hairline contrast on purpose: the edge of an elevated surface
-       whose shadow already does the separating (the navbar pill). Never
+    /* Below hairline contrast on purpose, for quiet rules inside a region. Never
        the only thing separating a surface from the page. */
     --color-border-subtle: light-dark(var(--grey-200), var(--grey-800));
+
+    /* The edge of a raised surface. The shadow carries it in light; in dark
+       it needs full hairline strength. */
+    --color-border-raised: light-dark(var(--grey-200), var(--grey-700));
 
     /* Inputs sit on `-1`, so they take the standard border; focus steps
        one further, 2.35:1 light, 2.58:1 dark. */
