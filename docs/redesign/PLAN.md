@@ -76,7 +76,7 @@ The living plan for redesigning acollier.ca and moving it off Nuxt. Check progre
 
 - [ ] Navbar: a floating pill ([D-017](./DECISIONS.md#d-017)), persisted across navigation. Sticky in the content column, opaque, with name, Work, About, language and theme. On case studies it carries the reading companion.
 - [ ] Reading progress ([D-016](./DECISIONS.md#d-016)): a ring in the navbar pill with a section counter and the current section, opening a menu of sections (replaces the sidebar table of contents). Supersedes the hairline first pass.
-- [ ] Assistant surface: centre stage on home, docked and collapsible elsewhere, a bottom input bar and sheet on phones ([D-016](./DECISIONS.md#d-016)).
+- [ ] Assistant surface: centre stage on home, docked and collapsible elsewhere, a bottom input bar and sheet on phones ([D-016](./DECISIONS.md#d-016)). First pass (2026-12-15): on wide screens it rests as a small bar in the corner and opens into the dock when a message is sent, with a tone of its own.
 - [ ] Theme switcher.
 - [ ] Locale switcher.
 

@@ -14,6 +14,7 @@ interface Props {
 }
 
 const STORAGE_KEY = 'chat-messages';
+const OPEN_KEY = 'chat-open';
 
 function loadMessages(): ChatMessage[] {
   try {
@@ -28,6 +29,22 @@ function saveMessages(messages: ChatMessage[]) {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
   } catch {
     // Storage unavailable (private mode, blocked); the chat still works.
+  }
+}
+
+function loadIsOpen(): boolean {
+  try {
+    return sessionStorage.getItem(OPEN_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveIsOpen(isOpen: boolean) {
+  try {
+    sessionStorage.setItem(OPEN_KEY, String(isOpen));
+  } catch {
+    // As above: without storage it just starts closed after a reload.
   }
 }
 
@@ -54,15 +71,30 @@ function runAction(action: AgentAction) {
  * Spike: the persistent chat. It is rendered once in the base layout with
  * `transition:persist`, so it — and any reply it is streaming — survives
  * client-side navigation.
+ *
+ * On wide screens it rests as a small bar in the corner and opens into a
+ * docked panel once there is a conversation to show. Focusing the input
+ * doesn't open it: tabbing through a page shouldn't rearrange it.
  */
 export default function ChatPanel({ catalog }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const logRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setMessages(loadMessages()), []);
+  useEffect(() => {
+    setMessages(loadMessages());
+    setIsOpen(loadIsOpen());
+  }, []);
+
+  /** Both toggles unmount when used, so focus moves to the input. */
+  function toggle(open: boolean) {
+    setIsOpen(open);
+    saveIsOpen(open);
+    inputRef.current?.focus();
+  }
 
   // Pages hand a question over ("Ask about this project") with a
   // `chat:prefill` event; the visitor still decides whether to send it.
@@ -78,8 +110,12 @@ export default function ChatPanel({ catalog }: Props) {
   }, []);
   useEffect(() => {
     saveMessages(messages);
-    logRef.current?.lastElementChild?.scrollIntoView({ block: 'end' });
-  }, [messages]);
+
+    // Scrolls the log itself; `scrollIntoView` could move the page too.
+    if (logRef.current) {
+      logRef.current.scrollTop = logRef.current.scrollHeight;
+    }
+  }, [messages, isOpen]);
 
   async function ask(text: string) {
     const question = text.trim();
@@ -94,6 +130,8 @@ export default function ChatPanel({ catalog }: Props) {
     ];
 
     setInput('');
+    setIsOpen(true);
+    saveIsOpen(true);
     setIsStreaming(true);
     setMessages([...history, { role: 'assistant', content: '' }]);
 
@@ -143,7 +181,28 @@ export default function ChatPanel({ catalog }: Props) {
     <aside
       className="chat-panel"
       aria-label="Assistant"
+      data-open={isOpen}
     >
+      {isOpen && (
+        <button
+          type="button"
+          className="chat-panel__button chat-panel__toggle"
+          onClick={() => toggle(false)}
+        >
+          Close
+        </button>
+      )}
+
+      {!isOpen && messages.length > 0 && (
+        <button
+          type="button"
+          className="chat-panel__button chat-panel__toggle"
+          onClick={() => toggle(true)}
+        >
+          Show conversation
+        </button>
+      )}
+
       <ol
         ref={logRef}
         className="chat-panel__log list-bare"
@@ -182,6 +241,7 @@ export default function ChatPanel({ catalog }: Props) {
         />
         <button
           type="submit"
+          className="chat-panel__button"
           disabled={isStreaming}
           data-streaming={isStreaming}
         >

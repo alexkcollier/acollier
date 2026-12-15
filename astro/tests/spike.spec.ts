@@ -106,6 +106,30 @@ test('the conversation survives a reload', async ({ page }) => {
   await expect(log(page).locator('li')).toHaveCount(2);
 });
 
+test('the chat rests closed, opens on send, and can be put away', async ({
+  page,
+}) => {
+  await page.goto('/about/');
+  const input = page.getByRole('textbox', { name: 'Ask about my work' });
+  await expect(log(page)).toBeHidden();
+
+  // Focus alone doesn't open it, and the input stays put when it does.
+  await input.fill('where am I?');
+  await expect(log(page)).toBeHidden();
+  const before = await input.boundingBox();
+  await input.press('Enter');
+  await expect(lastReply(page)).toBeVisible();
+  expect(await input.boundingBox()).toEqual(before);
+
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(log(page)).toBeHidden();
+  await expect(input).toBeFocused();
+
+  await page.getByRole('button', { name: 'Show conversation' }).click();
+  await expect(log(page).locator('li')).toHaveCount(2);
+  await expect(log(page)).toBeVisible();
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
