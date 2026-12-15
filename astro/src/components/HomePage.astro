@@ -4,6 +4,7 @@ import { t, type Locale } from '../lib/i18n';
 import { getWorkPages } from '../lib/work';
 import HomeAsk from './HomeAsk';
 import WorkEntry from './WorkEntry.astro';
+import WorkPiece, { pieces } from './WorkPiece.astro';
 import './HomePage.css';
 
 interface Props {
@@ -54,15 +55,15 @@ const tagline = t(locale, 'home.tag').replace(
     >
       <h2
         id="home-featured"
-        class="home__featured-title"
+        class="visually-hidden"
       >
         {t(locale, 'chat.featuredWork')}
       </h2>
 
-      <ul class="work-entry-rows list-bare">
+      <ul class="home__projects list-bare">
         {
           featured.map(({ entry }) => (
-            <li>
+            <li data-work={entry.data.translationKey ?? entry.id}>
               <WorkEntry
                 entry={entry}
                 locale={locale}
@@ -73,6 +74,10 @@ const tagline = t(locale, 'home.tag').replace(
           ))
         }
       </ul>
+
+      <div class="home__pieces">
+        {pieces.map((work) => <WorkPiece work={work} />)}
+      </div>
     </section>
   </main>
 </Base>

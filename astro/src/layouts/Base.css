@@ -1,5 +1,10 @@
 /* Ported from the Nuxt app's `layouts/default.vue`, minus the chat sidebar. */
 @layer block {
+  /* The window scrolls on narrow screens, `.content` on wide ones. */
+  html {
+    scroll-padding-block-start: var(--space-24);
+  }
+
   .default-layout {
     .content {
       container-type: inline-size;
@@ -7,10 +12,10 @@
       flex: 1;
       flex-direction: column;
       min-inline-size: 0;
-      padding: var(--page-top-padding) var(--page-side-padding) var(--space-4);
+      padding: var(--page-top-padding) var(--page-side-padding) var(--space-20);
 
-      /* Keeps whatever has focus clear of the navbar. */
-      scroll-padding-block-end: var(--space-20);
+      /* Keeps whatever has focus, or was jumped to, clear of the navbar. */
+      scroll-padding-block-start: var(--space-24);
 
       /* Pages arrange themselves inside this frame. A page sets
          `--page-size` only to be narrower as a whole. */

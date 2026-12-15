@@ -145,8 +145,13 @@
     --z-modal: 60;
     --z-nav: 70;
 
+    /* The navbar pill floats over the top padding, and here it can reach
+       across the title. */
+    @media screen and (width <= 960px) {
+      --page-top-padding: var(--space-24);
+    }
+
     @media screen and (width <= 480px) {
-      --page-top-padding: var(--space-12);
       --page-side-padding: var(--space-4);
     }
   }

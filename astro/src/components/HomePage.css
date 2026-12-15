@@ -1,32 +1,30 @@
 @layer block {
   /* Three things in order: who I am, ask me something, see the work. The
-     composer is the one to notice, so it takes the full width; the rest is a
-     left-aligned column on the measure, centred on it. Case study text and
-     media relate the same way. */
+     composer leads by size, filling the width, and the intro starts at its
+     edge. The work sits apart, centred at the foot of the page. */
   .home {
     --page-size: 48rem;
-    --work-entry-rows-border: var(--color-border-subtle);
-    --work-entry-rows-space: var(--space-2);
 
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
 
-    /* The same space above and below the composer and its questions. */
-    gap: var(--space-16);
-
-    /* Settles the page between the top of the window and the navbar. 50rem is
-       a little more than the height of both, so shorter windows get nothing
-       extra. */
+    /* Fills the window, so the intro and composer settle midway between the
+       top and the work. Capped, so a very tall window doesn't pull them
+       apart. */
     @media screen and (width > 960px) {
-      padding-block-start: max(0rem, (100dvh - 50rem) / 2);
+      min-block-size: min(100dvh - 2 * var(--space-20), 56rem);
+    }
+
+    /* Keeps it all in view on a short laptop screen. */
+    @media screen and (width > 960px) and (height <= 800px) {
+      gap: var(--space-8);
     }
   }
 
   .home__intro,
-  .home-ask__prompts,
   .home__featured {
-    inline-size: 100%;
-    margin-inline: auto;
-    max-inline-size: var(--page-measure);
+    margin-block-start: auto;
   }
 
   .home__tagline {
@@ -73,12 +71,66 @@
 
   /* The quick links are tested and key for conversion: always visible
      without scrolling far. */
+  .home__featured {
+    display: grid;
 
-  .home__featured-title {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: 0;
-    margin-block: 0 var(--space-3);
+    @container (width >= 704px) {
+      gap: var(--space-8);
+
+      /* The piece at its drawn size, and the longest title beside it. */
+      grid-template-columns: 16rem 23rem;
+      justify-content: center;
+    }
+  }
+
+  /* Beside the piece, three equal rows share its height, so the rules at the
+     top and bottom of the list line up with its edges. */
+  .home__projects {
+    border-block-start: 1px solid var(--color-border-subtle);
+    display: grid;
+    grid-auto-rows: 1fr;
+    margin: 0;
+
+    li {
+      border-block-end: 1px solid var(--color-border-subtle);
+      display: grid;
+    }
+  }
+
+  /* All three share one cell, so swapping them moves nothing. Only shown
+     where there is room beside the projects. */
+  .home__pieces {
+    display: none;
+
+    .work-piece {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transition: opacity var(--duration-base) ease-out;
+    }
+
+    @container (width >= 704px) {
+      display: grid;
+    }
+  }
+}
+
+@layer exception {
+  /* The project being pointed at or focused shows its piece. Otherwise it's
+     the Focus Recommendations chart, the easiest to read at a glance. */
+  .home__featured:not(:has(li:is(:hover, :focus-within)))
+    .work-piece[data-work='focus-recommendations'],
+  .home__featured:has(
+      [data-work='agentic-analysis-report']:is(:hover, :focus-within)
+    )
+    .work-piece[data-work='agentic-analysis-report'],
+  .home__featured:has(
+      [data-work='focus-recommendations']:is(:hover, :focus-within)
+    )
+    .work-piece[data-work='focus-recommendations'],
+  .home__featured:has(
+      [data-work='customizable-dashboard']:is(:hover, :focus-within)
+    )
+    .work-piece[data-work='customizable-dashboard'] {
+    opacity: 1;
   }
 }

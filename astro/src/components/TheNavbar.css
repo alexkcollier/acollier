@@ -1,21 +1,27 @@
 @layer block {
-  /* At the bottom of the window, and first in the markup so keyboards reach
-     it first. Sticky inside `.content`, so on wide screens it rides the
-     content column and never overlaps the chat dock. */
+  /* Top right, over the page's top padding: it takes no height, so the page
+     starts where it would without it. Sticky inside `.content`, so on wide
+     screens it rides the content column and never overlaps the chat dock. */
   .navbar {
+    --navbar-offset: var(--space-4);
+
+    align-items: flex-start;
+    block-size: 0;
     display: flex;
-    inset-block-end: var(--space-4);
-    justify-content: center;
-    margin-block-start: auto;
-    order: 1;
-    padding-block-start: var(--space-16);
+    flex-shrink: 0;
+    inset-block-start: var(--navbar-offset);
+    justify-content: flex-end;
+    margin-block: calc(var(--navbar-offset) - var(--page-top-padding))
+      calc(var(--page-top-padding) - var(--navbar-offset));
     pointer-events: none;
     position: sticky;
     z-index: var(--z-nav);
 
-    /* `.content` adds its own padding to this. */
+    /* `.content` scrolls here, and adds its own padding to the inset. */
     @media screen and (width > 960px) {
-      inset-block-end: var(--space-6);
+      --navbar-offset: var(--space-6);
+
+      inset-block-start: calc(var(--navbar-offset) - var(--page-top-padding));
     }
   }
 

@@ -44,7 +44,6 @@
     h4,
     h5,
     h6 {
-      scroll-margin-top: var(--space-12);
       text-wrap: balance;
 
       a {

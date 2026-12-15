@@ -25,14 +25,14 @@ const links = [
 ].map((link) => ({ ...link, isCurrent: path.startsWith(link.href) }));
 ---
 
-<header
-  class="navbar"
-  transition:name="navbar"
-  transition:animate="none"
->
+<header class="navbar">
+  {/* Named here, not on the header: that has no height, so its snapshot
+      would be empty and the pill would vanish while pages cross-fade. */}
   <nav
     class="navbar__pill"
     aria-label={t(locale, 'navigation.main')}
+    transition:name="navbar"
+    transition:animate="none"
   >
     <a
       class="navbar__button"

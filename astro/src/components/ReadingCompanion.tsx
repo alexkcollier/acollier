@@ -136,8 +136,8 @@ export default function ReadingCompanion({
       <Popover.Portal>
         <Popover.Positioner
           className="reading-companion__positioner"
-          side="top"
-          sideOffset={8}
+          side="bottom"
+          sideOffset={16}
         >
           <Popover.Popup className="reading-companion__popup">
             <Popover.Title className="visually-hidden">

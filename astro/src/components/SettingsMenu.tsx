@@ -64,7 +64,7 @@ export default function SettingsMenu({ locale, hrefs, labels }: Props) {
       <Menu.Portal>
         <Menu.Positioner
           className="settings-menu__positioner"
-          side="top"
+          side="bottom"
           align="end"
           sideOffset={16}
         >

@@ -97,9 +97,26 @@
     margin: 0;
   }
 
+  /* Fills its row, so the whole row is the target. */
+  .work-entry[data-variant='quick'] {
+    align-content: center;
+    padding-block: var(--space-3);
+  }
+
   .work-entry[data-variant='quick'] .work-entry__title {
-    font-size: var(--text-sm);
+    font-size: var(--text-base);
     font-weight: var(--font-weight-medium);
     margin: 0;
+  }
+
+  /* Two lines where home shows a piece of the work beside the list. */
+  @container (width >= 704px) {
+    .work-entry[data-variant='quick'] {
+      padding-block: 0;
+    }
+
+    .work-entry[data-variant='quick'] .work-entry__text {
+      display: block;
+    }
   }
 }

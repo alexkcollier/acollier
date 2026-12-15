@@ -175,3 +175,19 @@ The grid of tool logos became a plain line of names, and then went. A bare list 
 The plan's design principles move there and are rewritten to match where the design has landed. The old ones called for warm paper-and-ink neutrals with one natural accent, which D-021 had already replaced. Values stay in the token files, and reasons stay in this log.
 
 Two rules are new. **Shape** follows what a thing is: buttons and the navbar are fully round, surfaces that hold controls take 16px, and media and fields take 6px. **Shadows** are only for things that float over the page, so images in the page are flat. The prototype's departures from these are listed in the document under "Known gaps".
+
+## D-025
+
+**2026-12-15: Home shows redrawn pieces of the featured products.**
+
+Home had nothing to look at: a headline, an empty composer and small grey text. It now shows one piece of a featured product beside the project rows, redrawn as SVG in the product's own colours: the Focus Recommendations chart at rest, and the Agentic Analysis Report's chat or the dashboard's editor when that project is pointed at or focused. The site around it stays neutral (D-021). The intro now starts at the left edge of the 48rem composer, and the work is narrower and centred at the foot of the page, instead of a 40rem column under a wider composer.
+
+Tried and rejected: cropped screenshots in three equal cards, which were crowded and unreadable, and grey abstract drawings, which could have been anyone's product. The dark theme's colours are our interpretation, since the product screenshots are light only. The labels stay in English on the French page, as they do in the screenshots.
+
+Also mocked up, and left for the real chat: opening a starter question's answer on home itself, with the project's piece inside it (D-016).
+
+## D-026
+
+**2026-12-15: The navbar pill floats at the top right (amends D-022).**
+
+It moves from the bottom of the window to the top right of the content column, on every page and screen size. What it holds is unchanged. Its menus open downwards, and on phones the chat panel opens below it. This frees the foot of home for the work.

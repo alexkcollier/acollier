@@ -14,7 +14,7 @@ Precise, calm and direct, in the neighbourhood of Linear but with more room. A v
 
 ## Principles
 
-1. **Structure before colour.** Hierarchy comes from size, weight, grey and space. If a page needs colour to make sense, fix the structure.
+1. **Structure before colour.** Hierarchy comes from size, weight, grey and space. If a page needs colour to make sense, fix the structure. Colour comes from the work shown on a page, not from the site around it.
 2. **One thing to notice.** Each page has one element that leads: the composer on home, the first project on Work, the text on a case study. Everything else is quieter.
 3. **Subtract before rearranging.** When a page feels busy or unclear, take something out before moving things around.
 4. **Moderate steps.** Emphasis comes from being one step stronger than the surroundings, not three. A 60rem composer with a near-black border and 24px text was too much; 48rem with body-size text on a grey fill was enough.
@@ -30,15 +30,15 @@ Precise, calm and direct, in the neighbourhood of Linear but with more room. A v
 
 ## What's settled
 
-| Area                                       | Status                                                                                                |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Type, colour, spacing                      | Settled for now ([D-020](./redesign/DECISIONS.md#d-020), [D-021](./redesign/DECISIONS.md#d-021))      |
-| Shape and elevation                        | Settled                                                                                               |
-| Page frame, case study column, Work, About | Settled                                                                                               |
-| Home                                       | Settled for now                                                                                       |
-| Navbar                                     | Settled: a pill at the bottom, holding the chat and settings ([D-022](./redesign/DECISIONS.md#d-022)) |
-| Section navigation on long reads           | Open: progress ring or tick marks (Q-011)                                                             |
-| Chat panel                                 | How it opens is settled (D-022); its styling is a placeholder                                         |
+| Area                                       | Status                                                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Type, colour, spacing                      | Settled for now ([D-020](./redesign/DECISIONS.md#d-020), [D-021](./redesign/DECISIONS.md#d-021))                                                 |
+| Shape and elevation                        | Settled                                                                                                                                          |
+| Page frame, case study column, Work, About | Settled                                                                                                                                          |
+| Home                                       | Settled for now                                                                                                                                  |
+| Navbar                                     | Settled: a pill at the top right, holding the chat and settings ([D-022](./redesign/DECISIONS.md#d-022), [D-026](./redesign/DECISIONS.md#d-026)) |
+| Section navigation on long reads           | Open: progress ring or tick marks (Q-011)                                                                                                        |
+| Chat panel                                 | How it opens is settled (D-022); its styling is a placeholder                                                                                    |
 
 Treat settled areas as rules. In the others, follow the principles and expect change; don't copy their details elsewhere.
 
@@ -112,7 +112,7 @@ Lucide, outline only, in the colour of the text beside them. Use an icon alone o
 
 - **Every page sits in one centred frame,** `--page-wide` (60rem). It fits beside the open chat at 1440px.
 - **Running text keeps to `--page-measure`** (40rem, about 75 characters). Never let a paragraph fill the frame.
-- **Wider things are centred on the text column.** Media on a case study and the composer on home both extend evenly past the text on either side. Left-aligned text in a wide, empty column looked lopsided.
+- **Wider things are centred on the text column.** Media on a case study extends evenly past the text on either side. Left-aligned text in a wide, empty column looked lopsided. Home is the exception: the intro starts at the composer's left edge, and the work is centred under it.
 - **A label beside its text uses `.split`:** heading on the left, text on the measure at right, stacked when there isn't room. About and Work's archive use it.
 - **Page content responds to its container, not the window,** because opening the chat narrows the page. Use viewport queries only for the shell: the navbar, the chat and the page padding.
 
@@ -122,9 +122,11 @@ Lucide, outline only, in the colour of the text beside them. Use an icon alone o
 
 Three things in order: who Alex is, ask something, see the work.
 
-- The composer is the element to notice. It's wider than the rest of the page (48rem against 40rem) and has a sunken fill.
+- The composer is the element to notice. It's the only thing that fills the full 48rem, and it has a sunken fill. The product piece draws the eye through colour, so keep it small and show one at a time.
 - Starter questions are plain muted text, not chips or cards.
-- Featured projects are quiet one-line rows, and must be visible without using the chat or scrolling far, on every screen size ([D-019](./redesign/DECISIONS.md#d-019)). They mustn't compete with the composer.
+- Featured projects are quiet rows, and must be visible without using the chat or scrolling far, on every screen size ([D-019](./redesign/DECISIONS.md#d-019)).
+- Beside them is a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). Pointing at or focusing a project shows its piece. The list and the piece sit close together, centred at the foot of the page, and share their top and bottom edges. On phones there are only the rows.
+- A piece keeps the product's real content and layout, with the surrounding app left out. Don't shrink a screenshot, and don't abstract it into a generic chart. Its colours stay in `WorkPiece.css`.
 
 ### Work
 
@@ -148,7 +150,7 @@ Three things in order: who Alex is, ask something, see the work.
 - **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
 - **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
 - **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send.
-- **Navbar.** One opaque pill, at the bottom of the window, riding the content column so it never covers the chat dock. It holds home, Work, About, the section menu on case studies, then chat and settings. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
+- **Navbar.** One opaque pill, floating at the top right, riding the content column so it never covers the chat dock. It holds home, Work, About, the section menu on case studies, then chat and settings. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
 - **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). The option in effect has a check.
 - **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
 
@@ -157,7 +159,7 @@ Three things in order: who Alex is, ask something, see the work.
 - **It's offered, never imposed.** It doesn't open by itself, interrupt, or take the visitor somewhere they didn't ask to go ([D-008](./redesign/DECISIONS.md#d-008)).
 - **Nothing is reachable only through it.** Every page reads completely without the chat or JavaScript.
 - **It belongs to the site.** It uses the same type, greys and shapes as everything else, with no sparkles, gradients or mascot.
-- **It opens from the navbar:** a dock beside the page on wide screens, a panel above the pill on phones. It has its own tone, so it and the page read as separate places.
+- **It opens from the navbar:** a dock beside the page on wide screens, a panel below the pill on phones. It has its own tone, so it and the page read as separate places.
 
 ## Accessibility
 
