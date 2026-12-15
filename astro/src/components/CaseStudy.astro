@@ -17,7 +17,7 @@ interface Props extends WorkPageProps {
 }
 
 const { entry, isFallback, locale } = Astro.props;
-const { title, summary, role, company, period, outcomes, tools, links } =
+const { title, summary, role, company, period, outcomes, links } =
   entry.data;
 const { Content, headings } = await render(entry);
 const alternateHref = await getAlternateHref(entry, locale);
@@ -116,20 +116,6 @@ const facts = [
                 </li>
               ))}
             </ul>
-          </section>
-        )
-      }
-
-      {
-        tools.length > 0 && (
-          <section>
-            <h2 class="case-study__section-title">
-              {t(locale, 'work.builtWith')}
-            </h2>
-
-            <p class="case-study__tools">
-              {tools.map(({ name }) => name).join(', ')}
-            </p>
           </section>
         )
       }

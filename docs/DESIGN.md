@@ -35,11 +35,10 @@ Precise, calm and direct, in the neighbourhood of Linear but with more room. A v
 | Type, colour, spacing                      | Settled for now ([D-020](./redesign/DECISIONS.md#d-020), [D-021](./redesign/DECISIONS.md#d-021))      |
 | Shape and elevation                        | Settled                                                                                               |
 | Page frame, case study column, Work, About | Settled                                                                                               |
-| Home                                       | Layout in place, awaiting Alex's sign-off                                                             |
+| Home                                       | Settled for now                                                                                       |
 | Navbar                                     | Settled: a pill at the bottom, holding the chat and settings ([D-022](./redesign/DECISIONS.md#d-022)) |
 | Section navigation on long reads           | Open: progress ring or tick marks (Q-011)                                                             |
 | Chat panel                                 | How it opens is settled (D-022); its styling is a placeholder                                         |
-| Tools list on case studies                 | A plain line of names for now; may be dropped (Q-009)                                                 |
 
 Treat settled areas as rules. In the others, follow the principles and expect change; don't copy their details elsewhere.
 
@@ -137,7 +136,7 @@ Three things in order: who Alex is, ask something, see the work.
 
 - One reading column, with media out to the frame. No sidebar.
 - The header is the title, the summary, then the facts as label and value rows. The facts aren't cards or tags.
-- It ends with "Ask about this project", the page's one primary action, followed by links, tools and the neighbouring projects.
+- It ends with "Ask about this project", the page's one primary action, followed by links and the neighbouring projects.
 
 ### About
 

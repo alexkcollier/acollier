@@ -161,3 +161,9 @@ The warm stone ramp and the green and amber ramps are replaced by one truly neut
 The pill floats at the bottom of the window on every page. From left to right: a home icon (replacing the name), Work, About, the reading companion on case studies, a divider, then a chat button and a settings button. The current page's link has a filled background, and so does the button of whatever is open. Settings is a menu holding language and theme, with a `<noscript>` link to the other language, since the menu needs JavaScript.
 
 The chat button is the only chat control outside the page itself. It opens the dock on wide screens and a panel above the pill on phones, replacing the resting composer in the corner and the phone input bar from D-016. On phones, going to another page closes the panel, because it covers the page.
+
+## D-023
+
+**2026-12-15: Case studies drop the "Built with" section (resolves Q-009).**
+
+The grid of tool logos became a plain line of names, and then went. A bare list doesn't say why a tool was chosen or what was done with it; that belongs in the text. Some case studies don't name their stack there yet: Focus Recommendations names none of its tools, the DNA test UI doesn't mention Adobe XD, and the Customizable Dashboard leaves out React and TypeScript. The `tools` frontmatter stays while the Nuxt site is in production, since it still requires and shows it; it can be removed from the content at cutover.

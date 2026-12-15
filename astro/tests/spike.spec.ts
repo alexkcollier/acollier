@@ -183,7 +183,6 @@ test.describe('without JavaScript', () => {
 
     await expect(page.locator('h1')).toHaveText(/Schedio/);
     await expect(page.locator('h2#outcome')).toBeVisible();
-    await expect(page.locator('.case-study__tools')).not.toBeEmpty();
     await expect(page.getByRole('link', { name: 'Français' })).toBeVisible();
   });
 });

@@ -111,5 +111,5 @@ links: [...] # unchanged
 
 1. **Body duplication:** the prose under "Context" stays in the body, even where the header also renders `role` and `period`.
 2. **Internal links in bodies** become typed references resolved through `translationKey` ([D-015](./DECISIONS.md#d-015)).
-3. **Tools:** the section is being rethought rather than refactored ([Q-009](./PLAN.md#open-questions)). The schema keeps today's shape until then.
+3. **Tools:** resolved. The section is gone ([D-023](./DECISIONS.md#d-023)); the field stays only until the Nuxt site is retired.
 4. **`client`:** not added. Clients are often confidential, so `company` is always the employer.
