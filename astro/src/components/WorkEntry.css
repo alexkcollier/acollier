@@ -1,4 +1,21 @@
 @layer block {
+  /* A list of one-line entries, separated by hairlines like an index at the
+     back of a book. */
+  .work-entry-rows {
+    margin: 0;
+
+    li {
+      border-block-end: 1px solid
+        var(--work-entry-rows-border, var(--color-border));
+      margin: 0;
+      padding-block: var(--work-entry-rows-space, var(--space-4));
+
+      &:first-child {
+        padding-block-start: 0;
+      }
+    }
+  }
+
   /* The whole entry is clickable through the title link's pseudo-element,
      so there is one link per entry for assistive tech. */
   .work-entry {
@@ -60,19 +77,14 @@
 }
 
 @layer exception {
-  .work-entry[data-variant='quick'] .work-entry__title {
-    font-size: var(--text-xl);
-  }
-
-  .work-entry[data-variant='quick'] .work-entry__summary {
-    -webkit-box-orient: vertical;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+  /* Role, then company and dates, each on its own line. */
+  .work-entry[data-variant='feature'] .work-entry__meta span {
+    display: block;
   }
 
   /* One line: title left, company and years right. */
-  .work-entry[data-variant='compact'] .work-entry__text {
+  .work-entry:is([data-variant='compact'], [data-variant='quick'])
+    .work-entry__text {
     align-items: baseline;
     display: flex;
     flex-wrap: wrap;
@@ -82,6 +94,12 @@
 
   .work-entry[data-variant='compact'] .work-entry__title {
     font-size: var(--text-lg);
+    margin: 0;
+  }
+
+  .work-entry[data-variant='quick'] .work-entry__title {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
     margin: 0;
   }
 }

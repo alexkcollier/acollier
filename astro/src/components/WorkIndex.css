@@ -1,9 +1,4 @@
 @layer block {
-  .work-index {
-    margin-inline: auto;
-    max-inline-size: var(--page-column);
-  }
-
   .work-index__header {
     margin-block-end: var(--space-16);
   }
@@ -19,16 +14,47 @@
     font-size: var(--text-xl);
     line-height: var(--leading-snug);
     margin: 0;
-    max-inline-size: 36rem;
+    text-wrap: pretty;
   }
 
+  /* The first project leads: its image spans the frame, with its facts
+     across from its title. The rest pair up under it. */
   .work-index__list {
     display: grid;
-    gap: var(--space-20);
+    gap: var(--space-16) var(--space-8);
     margin: 0;
 
     li {
       margin: 0;
+    }
+
+    @container (width > 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      & > :first-child {
+        grid-column: 1 / -1;
+
+        .work-entry__image {
+          aspect-ratio: 2 / 1;
+        }
+
+        .work-entry__text {
+          column-gap: var(--space-8);
+          display: grid;
+          grid-template-columns: 1fr auto;
+        }
+
+        .work-entry__summary {
+          grid-column: 1;
+          margin: 0;
+        }
+
+        .work-entry__meta {
+          align-self: end;
+          grid-area: 1 / 2 / span 2;
+          text-align: end;
+        }
+      }
     }
   }
 
@@ -37,18 +63,6 @@
   }
 
   .work-index__archive-title {
-    font-size: var(--text-base);
-    margin-block: 0 var(--space-2);
-  }
-
-  /* Rows separated by hairlines, like an index at the back of a book. */
-  .work-index__archive-list {
-    margin: 0;
-
-    li {
-      border-block-end: 1px solid var(--color-border);
-      margin: 0;
-      padding-block: var(--space-4);
-    }
+    font-size: var(--text-2xl);
   }
 }

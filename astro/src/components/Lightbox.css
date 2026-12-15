@@ -80,12 +80,12 @@
   }
 
   .lightbox-wrapper {
-    margin: var(--space-12) auto;
-    text-align: center;
+    margin-block: var(--space-12);
 
     button {
       display: block;
-      margin: 0 auto;
+      margin-inline: auto;
+      padding: 0;
     }
   }
 }

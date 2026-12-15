@@ -27,6 +27,8 @@ export default defineConfig({
   // Pages build to `slug/index.html` either way; 'ignore' just stops dev
   // from 404ing on a URL typed without the slash.
   trailingSlash: 'ignore',
+  // The site's own navbar sits at the bottom centre.
+  devToolbar: { enabled: true, placement: 'bottom-left' },
   integrations: [react(), separateViteCache],
   markdown: {
     processor: unified({

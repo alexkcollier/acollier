@@ -41,6 +41,23 @@
     justify-content: var(--cluster-justify, flex-start);
   }
 
+  /* A label on the left, reading text on the right. The text keeps to the
+     measure and the pair fills the frame. Stacks where the page (the
+     `.content` container) is too narrow for both. */
+  .split {
+    display: grid;
+    gap: var(--split-space, var(--space-6)) var(--space-8);
+
+    & > * {
+      margin-block: 0;
+      min-inline-size: 0;
+    }
+
+    @container (width > 768px) {
+      grid-template-columns: minmax(12rem, 1fr) minmax(0, var(--page-measure));
+    }
+  }
+
   /* First child is the main column, last child the sidebar; both go full
      width once the main column can no longer hold its minimum. The reflow
      is intrinsic — it reads the space this element is given, so it needs no

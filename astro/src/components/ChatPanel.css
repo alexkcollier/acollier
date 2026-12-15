@@ -2,7 +2,6 @@
 @layer block {
   /* Open: a dock beside the page, on its own tone. */
   .chat-panel {
-    /* Narrow enough that the closed bar clears the page column at 1440px. */
     --dock-width: 22rem;
 
     background-color: var(--color-surface-sunken);
@@ -44,21 +43,6 @@
     overflow-y: auto;
   }
 
-  .chat-panel__form {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  .chat-panel__input {
-    background-color: var(--color-surface-panel);
-    border: 1px solid var(--color-border-input);
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    flex: 1;
-    min-inline-size: 0;
-    padding: var(--space-2) var(--space-3);
-  }
-
   .chat-panel__button {
     background: none;
     border-radius: var(--radius-md);
@@ -69,11 +53,6 @@
 
     &:hover {
       background-color: var(--color-surface-hover);
-    }
-
-    &:disabled {
-      cursor: progress;
-      opacity: 0.6;
     }
   }
 
@@ -91,28 +70,54 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  /* Closed: a floating bar. Its inset, border and padding add up to the
-     dock's padding, so the input stays put when the panel opens. */
+  /* Closed: only the composer, floating exactly where it sits in the dock,
+     so it stays put when the panel opens. */
   .chat-panel[data-open='false'] {
     @media screen and (width > 960px) {
-      --bar-inset: var(--space-3);
-
-      background-color: var(--color-surface-panel);
-      border: 1px solid var(--color-border-subtle);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-float);
+      background: none;
       gap: var(--space-2);
       height: auto;
-      inset-block-end: var(--bar-inset);
-      inset-inline-end: var(--bar-inset);
-      padding: calc(var(--space-6) - var(--bar-inset) - 1px);
+      inset-block-end: var(--space-6);
+      inset-inline-end: var(--space-6);
+      padding: 0;
       position: fixed;
-      width: calc(var(--dock-width) - 2 * var(--bar-inset));
+      width: calc(var(--dock-width) - 2 * var(--space-6));
       z-index: var(--z-sticky);
 
       .chat-panel__log {
         display: none;
       }
+
+      .chat-panel__toggle {
+        background-color: var(--color-surface-panel);
+        border: 1px solid var(--color-border);
+      }
+
+      .composer {
+        box-shadow: var(--shadow-float);
+      }
     }
+  }
+
+  /* Closed and idle: narrow enough to clear the page's frame at 1440px.
+     Focusing it or leaving a draft in it brings back the full width and the
+     send button. */
+  .chat-panel[data-open='false']:not(:focus-within):has(
+      .composer__input:placeholder-shown
+    ) {
+    @media screen and (width > 960px) {
+      width: 12.5rem;
+
+      .composer__send {
+        display: none;
+      }
+    }
+  }
+
+  /* Home has the composer in the page, so this one waits until there is a
+     conversation to come back to. */
+  .default-layout__body:has(.home-ask)
+    .chat-panel[data-open='false']:not(:has(.chat-panel__toggle)) {
+    display: none;
   }
 }

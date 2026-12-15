@@ -26,6 +26,7 @@ export default <LangSchema>{
     contact: 'Contact',
   },
   home: {
+    intro: 'Je travaille à la jonction du design et du développement front-end.',
     askHeading: 'Pose une question sur mon travail',
     prompt1: 'Quel genre de travail fait Alex ?',
     prompt2: 'Montre-moi les projets en IA',

@@ -47,10 +47,10 @@ const other: Locale = locale === 'en' ? 'fr' : 'en';
 
     {
       archive.length > 0 && (
-        <section class="work-index__archive">
+        <section class="work-index__archive split">
           <h2 class="work-index__archive-title">{t(locale, 'work.archive')}</h2>
 
-          <ol class="work-index__archive-list list-bare">
+          <ol class="work-entry-rows list-bare">
             {archive.map(({ entry }) => (
               <li>
                 <WorkEntry

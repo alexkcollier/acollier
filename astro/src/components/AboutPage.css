@@ -1,9 +1,4 @@
 @layer block {
-  .about {
-    margin-inline: auto;
-    max-inline-size: var(--page-column);
-  }
-
   .about__intro {
     margin-block-end: var(--space-20);
   }
@@ -11,14 +6,13 @@
   .about__title {
     font-size: var(--text-5xl);
     letter-spacing: var(--tracking-display);
-    margin-block: 0 var(--space-6);
+    line-height: var(--leading-display);
   }
 
   .about__blurb {
     font-size: var(--text-xl);
     line-height: var(--leading-snug);
     margin-block: 0 var(--space-6);
-    max-inline-size: 38rem;
     text-wrap: pretty;
   }
 
@@ -34,8 +28,16 @@
   }
 
   .about__section-title {
-    font-size: var(--text-base);
-    margin-block: 0 var(--space-8);
+    font-size: var(--text-2xl);
+    text-wrap: balance;
+
+    /* Beside its section rather than above it, the heading follows along. The
+       offset counts from the page's own top padding. */
+    @container (width > 768px) {
+      align-self: start;
+      inset-block-start: 0;
+      position: sticky;
+    }
   }
 
   .about__experience {
@@ -48,15 +50,9 @@
     }
   }
 
-  /* Company, roles and dates in a narrow left column; the prose beside it. */
   .about__role {
     display: grid;
-    gap: var(--space-4) var(--space-8);
-    grid-template-columns: 12rem 1fr;
-
-    @media screen and (width <= 768px) {
-      grid-template-columns: 1fr;
-    }
+    gap: var(--space-4);
   }
 
   .about__role-meta {
@@ -75,6 +71,7 @@
   }
 
   .about__role-body p {
+    font-size: var(--text-lg);
     margin-block: 0 var(--space-4);
     text-wrap: pretty;
   }
@@ -89,13 +86,5 @@
       fill 0 / /0 100vw 100vh 100vw;
     margin-block-end: 0;
     padding-block-start: var(--space-16);
-  }
-
-  .about__contact-title {
-    font-size: var(--text-3xl);
-    letter-spacing: var(--tracking-display);
-    margin-block: 0 var(--space-8);
-    max-inline-size: 28rem;
-    text-wrap: balance;
   }
 }

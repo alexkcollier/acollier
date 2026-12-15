@@ -3,8 +3,23 @@
   .default-layout {
     .content {
       container-type: inline-size;
+      display: flex;
       flex: 1;
-      padding: var(--space-4) var(--page-side-padding) var(--page-top-padding);
+      flex-direction: column;
+      min-inline-size: 0;
+      padding: var(--page-top-padding) var(--page-side-padding) var(--space-4);
+
+      /* Keeps whatever has focus clear of the navbar. */
+      scroll-padding-block-end: var(--space-20);
+
+      /* Pages arrange themselves inside this frame. A page sets
+         `--page-size` only to be narrower as a whole. */
+      & > main {
+        flex: none;
+        inline-size: 100%;
+        margin-inline: auto;
+        max-inline-size: var(--page-size, var(--page-wide));
+      }
     }
 
     @media screen and (width > 960px) {
@@ -19,20 +34,34 @@
   }
 
   .default-layout__body {
+    /* Height of the chat's input bar where it is fixed to the bottom. */
+    --chat-bar-size: 0rem;
+
     align-items: flex-start;
     display: flex;
     min-height: 100%;
 
     @media screen and (width <= 960px) {
-      display: block;
+      --chat-bar-size: 5rem;
 
-      /* Room for the chat's input bar, which is fixed to the bottom. */
-      padding-block-end: var(--space-24);
+      display: block;
+      padding-block-end: var(--chat-bar-size);
+
+      .content {
+        min-block-size: calc(100dvh - var(--chat-bar-size));
+      }
     }
 
     @media screen and (width > 960px) {
       height: 100%;
       min-height: unset;
     }
+  }
+}
+
+@layer exception {
+  /* Home without a conversation has no bar; see `ChatPanel.css`. */
+  .default-layout__body:has(.home-ask):not(:has(.chat-panel__toggle)) {
+    --chat-bar-size: 0rem;
   }
 }

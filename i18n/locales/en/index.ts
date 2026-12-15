@@ -18,6 +18,7 @@ export default {
     contact: 'Contact',
   },
   home: {
+    intro: 'I work at the seam between design and frontend engineering.',
     askHeading: 'Ask about my work',
     prompt1: 'What kind of work does Alex do?',
     prompt2: 'Show me the AI work',

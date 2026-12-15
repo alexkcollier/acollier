@@ -7,8 +7,11 @@ interface Props {
   entry: WorkEntry;
   locale: Locale;
   /**
-   * `feature`: image, summary and facts (work index, featured tier).
-   * `quick`: title, summary and facts, no image (home's quick links).
+   * Cards show the one-line description, never the full summary: that opens
+   * the case study itself.
+   *
+   * `feature`: image, description and facts (work index).
+   * `quick`: `compact`, smaller and lighter (home's quick links).
    * `compact`: one line (work index, archive tier).
    */
   variant: 'feature' | 'quick' | 'compact';
@@ -16,12 +19,12 @@ interface Props {
 }
 
 const { entry, locale, variant, headingLevel: Heading = 'h2' } = Astro.props;
-const { title, summary, description, role, company, period, featureImage, featureImageAlt } =
+const { title, description, role, company, period, featureImage, featureImageAlt } =
   entry.data;
 const href = `${workPath[locale]}${entry.id}/`;
-const facts = [role, company?.name, period && formatPeriod(period, locale)].filter(
-  Boolean,
-);
+const companyAndPeriod = [company?.name, period && formatPeriod(period, locale)]
+  .filter(Boolean)
+  .join(' · ');
 const years =
   period &&
   [period.start, period.end ?? period.start]
@@ -56,12 +59,19 @@ const years =
       </a>
     </Heading>
 
-    {variant !== 'compact' && <p class="work-entry__summary">{summary ?? description}</p>}
+    {variant === 'feature' && <p class="work-entry__summary">{description}</p>}
 
     {
-      variant === 'feature' ? (
-        facts.length > 0 && <p class="work-entry__meta">{facts.join(' · ')}</p>
-      ) : (
+      variant === 'feature' && (
+        <p class="work-entry__meta">
+          {role && <span>{role}</span>}
+          {companyAndPeriod && <span>{companyAndPeriod}</span>}
+        </p>
+      )
+    }
+
+    {
+      variant !== 'feature' && (
         <p class="work-entry__meta">
           {[company?.name, years].filter(Boolean).join(' · ')}
         </p>

@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { t, workPath, type Locale } from '../lib/i18n';
+import { t, type Locale } from '../lib/i18n';
 import { getWorkPages } from '../lib/work';
-import StarterPrompts from './StarterPrompts';
+import HomeAsk from './HomeAsk';
 import WorkEntry from './WorkEntry.astro';
 import './HomePage.css';
 
@@ -37,24 +37,16 @@ const tagline = t(locale, 'home.tag').replace(
   >
     <header class="home__intro">
       <h1 class="home__tagline">{tagline}</h1>
-      <p class="home__blurb">{t(locale, 'about.blurb')}</p>
+      <p class="home__blurb">{t(locale, 'home.intro')}</p>
     </header>
 
-    <section
-      class="home__ask"
-      aria-labelledby="home-ask"
-    >
-      <h2
-        id="home-ask"
-        class="home__section-title"
-      >
-        {t(locale, 'home.askHeading')}
-      </h2>
-      <StarterPrompts
-        client:load
-        prompts={prompts}
-      />
-    </section>
+    <HomeAsk
+      client:load
+      label={t(locale, 'home.askHeading')}
+      placeholder={t(locale, 'chat.placeholder')}
+      sendLabel={t(locale, 'chat.send')}
+      prompts={prompts}
+    />
 
     <section
       class="home__featured"
@@ -62,12 +54,12 @@ const tagline = t(locale, 'home.tag').replace(
     >
       <h2
         id="home-featured"
-        class="home__section-title"
+        class="home__featured-title"
       >
         {t(locale, 'chat.featuredWork')}
       </h2>
 
-      <ul class="home__featured-list list-bare">
+      <ul class="work-entry-rows list-bare">
         {
           featured.map(({ entry }) => (
             <li>
@@ -81,13 +73,6 @@ const tagline = t(locale, 'home.tag').replace(
           ))
         }
       </ul>
-
-      <a
-        class="home__all-work link"
-        href={workPath[locale]}
-      >
-        {t(locale, 'common.viewAllWork')} →
-      </a>
     </section>
   </main>
 </Base>

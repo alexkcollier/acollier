@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getAgentState, setFocus } from '../lib/agent-store';
 import {
   streamReply,
@@ -7,6 +7,7 @@ import {
   type CatalogEntry,
   type ChatMessage,
 } from '../lib/mock-agent';
+import Composer from './Composer';
 import './ChatPanel.css';
 
 interface Props {
@@ -78,11 +79,10 @@ function runAction(action: AgentAction) {
  */
 export default function ChatPanel({ catalog }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const logRef = useRef<HTMLOListElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setMessages(loadMessages());
@@ -100,8 +100,10 @@ export default function ChatPanel({ catalog }: Props) {
   // `chat:prefill` event; the visitor still decides whether to send it.
   useEffect(() => {
     const prefill = (event: Event) => {
-      setInput((event as CustomEvent<string>).detail);
-      inputRef.current?.focus();
+      if (inputRef.current) {
+        inputRef.current.value = (event as CustomEvent<string>).detail;
+        inputRef.current.focus();
+      }
     };
 
     document.addEventListener('chat:prefill', prefill);
@@ -129,7 +131,6 @@ export default function ChatPanel({ catalog }: Props) {
       { role: 'user', content: question },
     ];
 
-    setInput('');
     setIsOpen(true);
     saveIsOpen(true);
     setIsStreaming(true);
@@ -158,19 +159,28 @@ export default function ChatPanel({ catalog }: Props) {
     }
   }
 
-  function send(event: FormEvent) {
-    event.preventDefault();
-    ask(input);
+  /** Whether the question was taken; not while a reply is streaming. */
+  function send(question: string): boolean {
+    if (isStreaming) {
+      return false;
+    }
+
+    ask(question);
+
+    return true;
   }
 
   // `chat:send` (starter prompts) asks straight away. The listener reads the
-  // latest `ask` through a ref, so it never sends with stale history.
-  const askRef = useRef(ask);
-  askRef.current = ask;
+  // latest `send` through a ref, so it never sends with stale history.
+  const sendRef = useRef(send);
+  sendRef.current = send;
 
   useEffect(() => {
-    const sendFromPage = (event: Event) =>
-      askRef.current((event as CustomEvent<string>).detail);
+    const sendFromPage = (event: Event) => {
+      if (!sendRef.current((event as CustomEvent<string>).detail)) {
+        event.preventDefault();
+      }
+    };
 
     document.addEventListener('chat:send', sendFromPage);
 
@@ -220,34 +230,14 @@ export default function ChatPanel({ catalog }: Props) {
         ))}
       </ol>
 
-      <form
-        className="chat-panel__form"
-        onSubmit={send}
-      >
-        <label
-          className="visually-hidden"
-          htmlFor="chat-input"
-        >
-          Ask about my work
-        </label>
-        <input
-          ref={inputRef}
-          id="chat-input"
-          className="chat-panel__input"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          placeholder="Ask about my work"
-          autoComplete="off"
-        />
-        <button
-          type="submit"
-          className="chat-panel__button"
-          disabled={isStreaming}
-          data-streaming={isStreaming}
-        >
-          Send
-        </button>
-      </form>
+      <Composer
+        inputRef={inputRef}
+        label="Ask about my work"
+        placeholder="Ask about my work"
+        sendLabel="Send"
+        busy={isStreaming}
+        onSend={send}
+      />
     </aside>
   );
 }

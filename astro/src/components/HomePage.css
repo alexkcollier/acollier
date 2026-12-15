@@ -1,28 +1,39 @@
 @layer block {
-  /* On phones the chat input is always on screen at the bottom, so the
-     featured quick links move up, ahead of the starter prompts. */
+  /* Three things in order: who I am, ask me something, see the work. The
+     composer is the one to notice, so it takes the full width; the rest is a
+     left-aligned column on the measure, centred on it. Case study text and
+     media relate the same way. */
   .home {
-    margin-inline: auto;
-    max-inline-size: var(--page-column);
+    --page-size: 48rem;
+    --work-entry-rows-border: var(--color-border-subtle);
+    --work-entry-rows-space: var(--space-2);
 
-    @media screen and (width <= 768px) {
-      display: flex;
-      flex-direction: column;
+    display: grid;
+
+    /* The same space above and below the composer and its questions. */
+    gap: var(--space-16);
+
+    /* Settles the page between the top of the window and the navbar. 50rem is
+       a little more than the height of both, so shorter windows get nothing
+       extra. */
+    @media screen and (width > 960px) {
+      padding-block-start: max(0rem, (100dvh - 50rem) / 2);
     }
   }
 
-  .home__intro {
-    margin-block: var(--space-8) var(--space-12);
-
-    @media screen and (width <= 768px) {
-      margin-block: 0 var(--space-8);
-    }
+  .home__intro,
+  .home-ask__prompts,
+  .home__featured {
+    inline-size: 100%;
+    margin-inline: auto;
+    max-inline-size: var(--page-measure);
   }
 
   .home__tagline {
-    font-size: var(--text-5xl);
+    font-size: var(--text-4xl);
     letter-spacing: var(--tracking-display);
-    margin-block: 0 var(--space-6);
+    line-height: var(--leading-display);
+    margin-block: 0 var(--space-4);
     text-wrap: balance;
   }
 
@@ -31,46 +42,43 @@
     font-size: var(--text-xl);
     line-height: var(--leading-snug);
     margin: 0;
-    max-inline-size: 38rem;
     text-wrap: pretty;
   }
 
-  .home__section-title {
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    letter-spacing: 0;
-    margin-block: 0 var(--space-4);
-  }
-
-  .home__ask {
-    margin-block-end: var(--space-16);
-
-    @media screen and (width <= 768px) {
-      order: 1;
-    }
-  }
-
-  /* The quick links are tested and key for conversion: three across on
-     wide screens, stacked on phones, always visible without scrolling far. */
-  .home__featured {
-    @media screen and (width <= 768px) {
-      margin-block-end: var(--space-12);
-    }
-  }
-
-  .home__featured-list {
-    display: grid;
-    gap: var(--space-8);
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    margin: 0 0 var(--space-8);
+  .home-ask__prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-block: var(--space-4) 0;
 
     li {
       margin: 0;
     }
   }
 
-  .home__all-work {
-    font-weight: var(--font-weight-medium);
+  .home-ask__prompt {
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    padding: var(--space-1) 0;
+    text-align: start;
+
+    &:hover {
+      color: var(--color-text);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  /* The quick links are tested and key for conversion: always visible
+     without scrolling far. */
+
+  .home__featured-title {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: 0;
+    margin-block: 0 var(--space-3);
   }
 }

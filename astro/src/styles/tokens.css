@@ -86,6 +86,7 @@
     /* ── Radius ─────────────────────────────────────────────────────── */
     --radius-sm: 4px;
     --radius-md: 6px;
+    --radius-lg: 16px;
     --radius-full: 9999px;
 
     /* ── Elevation ──────────────────────────────────────────────────── */
@@ -121,15 +122,15 @@
     --bp-xxl: 1440px;
 
     /* ── Component tokens ── here because more than one sheet reads them ── */
-    --page-top-padding: var(--space-24);
+    --page-top-padding: var(--space-20);
     --page-side-padding: var(--space-8);
 
-    /* Every page's content column, so pages line up as you move between
-       them. Wide enough for the work index, narrow enough to read. */
-    --page-column: 46rem;
+    /* The frame every page sits in, centred. It fits beside the open chat
+       dock at 1440px. */
+    --page-wide: 60rem;
 
-    /* Long-form text, about 70 characters a line. Media takes the rest of
-       the column. */
+    /* Running text, about 75 characters a line. Case studies narrow the
+       whole page to it, and only their media takes the full frame. */
     --page-measure: 40rem;
 
     /* ── Stacking ───────────────────────────────────────────────────
@@ -145,6 +146,7 @@
     --z-nav: 70;
 
     @media screen and (width <= 480px) {
+      --page-top-padding: var(--space-12);
       --page-side-padding: var(--space-4);
     }
   }

@@ -1,16 +1,33 @@
 @layer block {
-  /* Sticky inside `.content`, so on wide screens it rides the content
-     column and never overlaps the chat dock. */
+  /* At the bottom of the window, and first in the markup so keyboards reach
+     it first. Sticky inside `.content`, so on wide screens it rides the
+     content column and never overlaps the chat dock. */
   .navbar {
     display: flex;
-    inset-block-start: var(--space-4);
+    inset-block-end: calc(var(--chat-bar-size) + var(--space-4));
     justify-content: center;
-    margin-block-end: var(--space-16);
+    margin-block-start: auto;
+    order: 1;
+    padding-block-start: var(--space-16);
+    pointer-events: none;
     position: sticky;
     z-index: var(--z-nav);
+
+    /* To the left where the closed chat composer, in the other corner, would
+       reach a centred pill. */
+    @media screen and (960px < width < 1280px) {
+      justify-content: flex-start;
+    }
+
+    /* `.content` adds its own padding to this. */
+    @media screen and (width > 960px) {
+      inset-block-end: var(--space-6);
+    }
   }
 
   .navbar__pill {
+    --navbar-text-size: var(--text-sm);
+
     align-items: center;
     background-color: var(--color-surface-panel);
     border: 1px solid var(--color-border-subtle);
@@ -22,11 +39,19 @@
     overflow: hidden;
     padding: var(--space-1);
     padding-inline-start: var(--space-4);
+    pointer-events: auto;
     position: relative;
 
     @media screen and (width <= 480px) {
       gap: 0;
       padding-inline-start: var(--space-3);
+    }
+
+    @media screen and (width > 960px) {
+      --navbar-text-size: var(--text-base);
+
+      padding: var(--space-2);
+      padding-inline-start: var(--space-6);
     }
   }
 
@@ -58,7 +83,7 @@
     border-radius: var(--radius-full);
     color: var(--color-text-muted);
     display: block;
-    font-size: var(--text-sm);
+    font-size: var(--navbar-text-size);
     padding: var(--space-1) var(--space-3);
     transition:
       color var(--duration-fast) ease-out,

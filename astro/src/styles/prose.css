@@ -2,10 +2,13 @@
   .nuxt-content {
     font-size: var(--text-lg);
 
-    /* Text keeps to the measure; a paragraph that only wraps a video is
-       media, so it takes the full column. */
-    & > :not(.lightbox-wrapper, :has(> video)) {
-      max-inline-size: var(--page-measure);
+    /* Media breaks out of the column evenly on both sides, up to the width
+       of `.content` (the container `cqi` reads). */
+    & > :is(.lightbox-wrapper, :has(> video)) {
+      --media-size: min(var(--page-wide), 100cqi);
+
+      inline-size: var(--media-size);
+      margin-inline: calc(50% - var(--media-size) / 2);
     }
 
     p,
@@ -41,7 +44,7 @@
     h4,
     h5,
     h6 {
-      scroll-margin-top: var(--space-24);
+      scroll-margin-top: var(--space-12);
       text-wrap: balance;
 
       a {

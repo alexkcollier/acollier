@@ -9,6 +9,12 @@ import type { VFile } from 'vfile';
 import { t, type Locale } from './i18n';
 
 /**
+ * The tallest an inline image is shown, in CSS pixels, so a portrait
+ * screenshot fits on a laptop screen. The lightbox has the full size.
+ */
+const MAX_IMAGE_HEIGHT = 704;
+
+/**
  * Reproduces what `@nuxt/content` did to case study markup:
  *
  * - The body's `h1` is dropped: the page header renders the title from
@@ -20,7 +26,7 @@ import { t, type Locale } from './i18n';
  * Images written as raw HTML in the markdown get the lightbox too, as they
  * did under MDC, so raw `<img>` fragments are parsed into elements first.
  *
- * Images and videos also get their real dimensions, so the browser reserves
+ * Images and videos also get the dimensions they show at, so the browser reserves
  * their space. Without it they push the page down as they load, and a link
  * to a section scrolls to where the section used to be.
  *
@@ -58,7 +64,7 @@ export function rehypeCaseStudy() {
             node,
             `lightbox-${imageCount}`,
             locale,
-            await getSize(String(node.properties.src)),
+            await getImageSize(String(node.properties.src)),
           ),
         ];
       }
@@ -108,6 +114,21 @@ async function getSize(src: string): Promise<Size | undefined> {
   return { width, height };
 }
 
+function fitHeight({ width, height }: Size, maxHeight: number): Size {
+  const scale = Math.min(1, maxHeight / height);
+
+  return {
+    width: Math.round(width * scale),
+    height: Math.round(height * scale),
+  };
+}
+
+async function getImageSize(src: string): Promise<Size | undefined> {
+  const size = await getSize(src);
+
+  return size && fitHeight(size, MAX_IMAGE_HEIGHT);
+}
+
 /**
  * Sizes a video from its poster. An inline `max-height` is applied here,
  * because a `width` attribute would otherwise hold the box at full width.
@@ -121,9 +142,7 @@ async function sizeVideo(html: string): Promise<string> {
   }
 
   const maxHeight = Number(/max-height:\s*(\d+)px/.exec(html)?.[1] ?? Infinity);
-  const scale = Math.min(1, maxHeight / size.height);
-  const width = Math.round(size.width * scale);
-  const height = Math.round(size.height * scale);
+  const { width, height } = fitHeight(size, maxHeight);
 
   return html.replace(
     /<video\b/i,

@@ -30,38 +30,40 @@ const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact
     class="about"
     data-agent-context="about"
   >
-    <header class="about__intro">
+    <header class="about__intro split">
       <h1 class="about__title">{t(locale, 'about.mainHeading')}</h1>
-      <p class="about__blurb">{t(locale, 'about.blurb')}</p>
-      <p class="about__links">
-        <a
-          class="link"
-          href={resumeHref}
-          target="_blank"
-          rel="noopener"
-        >
-          {t(locale, 'about.resumeDownload')} ↗
-        </a>
-        <a
-          class="link"
-          href="https://www.linkedin.com/in/alexkcollier/"
-          target="_blank"
-          rel="noopener nofollow"
-        >
-          LinkedIn ↗
-        </a>
-        <a
-          class="link"
-          href="https://github.com/alexkcollier"
-          target="_blank"
-          rel="noopener nofollow"
-        >
-          GitHub ↗
-        </a>
-      </p>
+      <div>
+        <p class="about__blurb">{t(locale, 'about.blurb')}</p>
+        <p class="about__links">
+          <a
+            class="link"
+            href={resumeHref}
+            target="_blank"
+            rel="noopener"
+          >
+            {t(locale, 'about.resumeDownload')} ↗
+          </a>
+          <a
+            class="link"
+            href="https://www.linkedin.com/in/alexkcollier/"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            LinkedIn ↗
+          </a>
+          <a
+            class="link"
+            href="https://github.com/alexkcollier"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            GitHub ↗
+          </a>
+        </p>
+      </div>
     </header>
 
-    <section class="about__section">
+    <section class="about__section split">
       <h2 class="about__section-title">{t(locale, 'about.experienceHeading')}</h2>
 
       <ol class="about__experience list-bare">
@@ -84,7 +86,7 @@ const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact
       </ol>
     </section>
 
-    <section class="about__section">
+    <section class="about__section split">
       <h2 class="about__section-title">{t(locale, 'about.educationHeading')}</h2>
       <div class="about__role">
         <div class="about__role-meta">
@@ -98,9 +100,9 @@ const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact
 
     <section
       id="contact"
-      class="about__section about__contact"
+      class="about__section about__contact split"
     >
-      <h2 class="about__contact-title">{contactHeading}</h2>
+      <h2 class="about__section-title">{contactHeading}</h2>
       <ContactForm
         client:visible
         labels={{

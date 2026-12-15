@@ -2,7 +2,6 @@
   .contact-form {
     display: grid;
     gap: var(--space-6);
-    max-inline-size: 32rem;
   }
 
   .contact-form__field {
@@ -70,12 +69,8 @@
     margin: 0;
   }
 
-  .contact-form__thanks {
-    max-inline-size: 32rem;
-
-    p {
-      margin: 0;
-    }
+  .contact-form__thanks p {
+    margin: 0;
   }
 
   .contact-form__thanks-heading {
