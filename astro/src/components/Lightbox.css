@@ -63,6 +63,8 @@
   }
 
   .lightbox__hint {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
     text-align: right;
   }
 

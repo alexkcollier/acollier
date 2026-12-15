@@ -31,7 +31,7 @@ export default function ToolsList({ tools }: Props) {
               className="tool-list__image"
             />
 
-            <span className="tool-list__link-text font-mono">{name}</span>
+            <span className="tool-list__link-text">{name}</span>
           </a>
         </li>
       ))}

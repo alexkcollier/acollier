@@ -141,3 +141,9 @@ Base UI components are React, so in Astro they run inside islands, and any part 
 
 - **Home keeps prominent quick links to the featured case studies,** visible without interacting with the chat and without scrolling far, on every screen size. They are tested and key for conversion, so they stay even after home becomes the conversation view (D-016).
 - **The contact form stays exactly as it is: name, email and message, all required.** No new fields.
+
+## D-020
+
+**2026-12-15: One typeface, Public Sans, for now (resolves Q-010).**
+
+Body and headings share Public Sans, and monospace is kept for code. The aim was a sans that isn't humanist and reads as direct. Hanken Grotesk was too humanist. Schibsted Grotesk, Figtree and Archivo were each tried on the Agentic Analysis Report page before settling here. Inter was ruled out for being everywhere. Public Sans is plain by design, so personality has to come from the headings, colour and the work itself. `--font-heading` stays as its own token, so headings can still diverge.

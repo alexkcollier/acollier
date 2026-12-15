@@ -1,8 +1,30 @@
 @layer block {
   .nuxt-content {
+    font-size: var(--text-lg);
+
+    /* Text keeps to the measure; a paragraph that only wraps a video is
+       media, so it takes the full column. */
+    & > :not(.lightbox-wrapper, :has(> video)) {
+      max-inline-size: var(--page-measure);
+    }
+
+    p,
+    ul,
+    ol {
+      margin-block: 0 var(--space-6);
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    ul,
+    ol {
+      padding-inline-start: var(--space-6);
+    }
+
     a {
       color: var(--color-link);
-      display: inline-block;
 
       &:hover {
         text-decoration: underline;
@@ -18,10 +40,10 @@
     h5,
     h6 {
       scroll-margin-top: var(--space-24);
+      text-wrap: balance;
 
       a {
         display: inline-block;
-        font-family: var(--font-body);
         position: relative;
         text-decoration: none;
 
@@ -33,7 +55,6 @@
         &::after {
           color: var(--color-text-muted);
           content: '#';
-          font-family: var(--font-mono);
           margin-inline-start: 0.35em;
           opacity: 0;
           transition: opacity var(--duration-base);
@@ -45,14 +66,45 @@
       }
     }
 
+    /* Space above a heading is several times the space below it, so each
+       one reads as the start of its section. The top margins are guarded
+       because `block` beats `base.css`'s `h*:first-child` reset. */
+    h2 {
+      font-size: var(--text-3xl);
+      letter-spacing: var(--tracking-display);
+      margin-block-end: var(--space-4);
+
+      &:not(:first-child) {
+        margin-block-start: var(--space-20);
+      }
+    }
+
+    h3 {
+      font-size: var(--text-xl);
+      margin-block-end: var(--space-2);
+
+      &:not(:first-child) {
+        margin-block-start: var(--space-12);
+      }
+    }
+
+    h2 + h3:not(:first-child) {
+      margin-block-start: var(--space-6);
+    }
+
     img,
     video {
       border-radius: var(--radius-md);
       display: block;
       filter: drop-shadow(var(--shadow-sm));
       height: auto;
-      margin: var(--space-8) auto;
+      margin-inline: auto;
       max-width: 100%;
+    }
+
+    /* Images take their spacing from `.lightbox-wrapper`. */
+    video {
+      margin-block: var(--space-12);
     }
   }
 }
