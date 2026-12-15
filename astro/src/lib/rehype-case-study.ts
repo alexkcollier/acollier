@@ -1,3 +1,6 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { imageMetadata } from 'astro/assets/utils';
 import type { Element, ElementContent, Root, RootContent } from 'hast';
 import { fromHtml } from 'hast-util-from-html';
 // Adds the `raw` node type (unparsed HTML from markdown) to hast's types.
@@ -6,7 +9,7 @@ import type { VFile } from 'vfile';
 import { t, type Locale } from './i18n';
 
 /**
- * Reproduces the two things `@nuxt/content` did to case study markup:
+ * Reproduces what `@nuxt/content` did to case study markup:
  *
  * - The body's `h1` is dropped: the page header renders the title from
  *   frontmatter.
@@ -17,20 +20,26 @@ import { t, type Locale } from './i18n';
  * Images written as raw HTML in the markdown get the lightbox too, as they
  * did under MDC, so raw `<img>` fragments are parsed into elements first.
  *
+ * Images and videos also get their real dimensions, so the browser reserves
+ * their space. Without it they push the page down as they load, and a link
+ * to a section scrolls to where the section used to be.
+ *
  * The locale comes from the file's path (`content/en/…` or `content/fr/…`),
  * so a French page falling back to English gets English hints with its
  * English text.
  */
 export function rehypeCaseStudy() {
-  return (tree: Root, file: VFile) => {
+  return async (tree: Root, file: VFile) => {
     const locale: Locale = /[/\\]fr[/\\]/.test(file.path ?? '') ? 'fr' : 'en';
     let imageCount = 0;
 
-    function transform(node: RootContent): RootContent[] {
+    async function transform(node: RootContent): Promise<RootContent[]> {
       if (node.type === 'raw' && /<img\b/i.test(node.value)) {
-        return fromHtml(node.value, { fragment: true }).children.flatMap(
-          transform,
-        );
+        return transformAll(fromHtml(node.value, { fragment: true }).children);
+      }
+
+      if (node.type === 'raw' && /<video\b/i.test(node.value)) {
+        return [{ ...node, value: await sizeVideo(node.value) }];
       }
 
       if (node.type !== 'element') {
@@ -44,10 +53,17 @@ export function rehypeCaseStudy() {
       if (node.tagName === 'img') {
         imageCount += 1;
 
-        return [lightbox(node, `lightbox-${imageCount}`, locale)];
+        return [
+          lightbox(
+            node,
+            `lightbox-${imageCount}`,
+            locale,
+            await getSize(String(node.properties.src)),
+          ),
+        ];
       }
 
-      const children = node.children.flatMap(transform) as ElementContent[];
+      const children = (await transformAll(node.children)) as ElementContent[];
 
       return /^h[2-6]$/.test(node.tagName) && node.properties.id
         ? [
@@ -59,15 +75,72 @@ export function rehypeCaseStudy() {
         : [{ ...node, children }];
     }
 
-    tree.children = tree.children.flatMap(transform);
+    // One at a time, so images are numbered in document order.
+    async function transformAll(nodes: RootContent[]): Promise<RootContent[]> {
+      const result: RootContent[] = [];
+
+      for (const node of nodes) {
+        result.push(...(await transform(node)));
+      }
+
+      return result;
+    }
+
+    tree.children = await transformAll(tree.children);
   };
+}
+
+interface Size {
+  width: number;
+  height: number;
+}
+
+/** Fails the build on a missing file, so a bad path never ships. */
+async function getSize(src: string): Promise<Size | undefined> {
+  if (!src.startsWith('/')) {
+    return undefined;
+  }
+
+  // `publicDir` in `astro.config.ts`; Astro runs from the project root.
+  const path = resolve('../public', `.${src}`);
+  const { width, height } = await imageMetadata(await readFile(path), path);
+
+  return { width, height };
+}
+
+/**
+ * Sizes a video from its poster. An inline `max-height` is applied here,
+ * because a `width` attribute would otherwise hold the box at full width.
+ */
+async function sizeVideo(html: string): Promise<string> {
+  const poster = /\bposter="([^"]+)"/.exec(html)?.[1];
+  const size = poster && (await getSize(poster));
+
+  if (!size) {
+    return html;
+  }
+
+  const maxHeight = Number(/max-height:\s*(\d+)px/.exec(html)?.[1] ?? Infinity);
+  const scale = Math.min(1, maxHeight / size.height);
+  const width = Math.round(size.width * scale);
+  const height = Math.round(size.height * scale);
+
+  return html.replace(
+    /<video\b/i,
+    `<video width="${width}" height="${height}"`,
+  );
 }
 
 function anchor(id: string, children: ElementContent[]): Element {
   return element('a', { href: `#${id}` }, children);
 }
 
-function lightbox(img: Element, id: string, locale: Locale): Element {
+function lightbox(
+  img: Element,
+  id: string,
+  locale: Locale,
+  size?: Size,
+): Element {
   const hintId = `${id}-hint`;
 
   return element('div', { className: ['lightbox-wrapper'] }, [
@@ -83,7 +156,7 @@ function lightbox(img: Element, id: string, locale: Locale): Element {
         element('img', {
           ...img.properties,
           className: ['lightbox__preview'],
-          height: 400,
+          ...size,
         }),
         element('small', { id: hintId, className: ['lightbox__hint'] }, [
           text(t(locale, 'work.clickToZoom')),
