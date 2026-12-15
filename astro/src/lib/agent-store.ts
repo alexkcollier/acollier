@@ -112,4 +112,10 @@ function onPageLoad() {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('astro:page-load', onPageLoad);
+
+  // This module arrives with the chat island, which can be after the first
+  // page's event has already fired.
+  if (document.readyState === 'complete') {
+    onPageLoad();
+  }
 }
