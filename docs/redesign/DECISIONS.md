@@ -167,3 +167,11 @@ The chat button is the only chat control outside the page itself. It opens the d
 **2026-12-15: Case studies drop the "Built with" section (resolves Q-009).**
 
 The grid of tool logos became a plain line of names, and then went. A bare list doesn't say why a tool was chosen or what was done with it; that belongs in the text. Some case studies don't name their stack there yet: Focus Recommendations names none of its tools, the DNA test UI doesn't mention Adobe XD, and the Customizable Dashboard leaves out React and TypeScript. The `tools` frontmatter stays while the Nuxt site is in production, since it still requires and shows it; it can be removed from the content at cutover.
+
+## D-024
+
+**2026-12-15: Design rules live in `docs/DESIGN.md`, including shape and elevation.**
+
+The plan's design principles move there and are rewritten to match where the design has landed. The old ones called for warm paper-and-ink neutrals with one natural accent, which D-021 had already replaced. Values stay in the token files, and reasons stay in this log.
+
+Two rules are new. **Shape** follows what a thing is: buttons and the navbar are fully round, surfaces that hold controls take 16px, and media and fields take 6px. **Shadows** are only for things that float over the page, so images in the page are flat. The prototype's departures from these are listed in the document under "Known gaps".
