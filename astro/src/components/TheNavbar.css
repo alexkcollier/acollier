@@ -4,7 +4,7 @@
      content column and never overlaps the chat dock. */
   .navbar {
     display: flex;
-    inset-block-end: calc(var(--chat-bar-size) + var(--space-4));
+    inset-block-end: var(--space-4);
     justify-content: center;
     margin-block-start: auto;
     order: 1;
@@ -13,12 +13,6 @@
     position: sticky;
     z-index: var(--z-nav);
 
-    /* To the left where the closed chat composer, in the other corner, would
-       reach a centred pill. */
-    @media screen and (960px < width < 1280px) {
-      justify-content: flex-start;
-    }
-
     /* `.content` adds its own padding to this. */
     @media screen and (width > 960px) {
       inset-block-end: var(--space-6);
@@ -26,6 +20,7 @@
   }
 
   .navbar__pill {
+    --navbar-item-size: 2.5rem;
     --navbar-text-size: var(--text-sm);
 
     align-items: center;
@@ -36,35 +31,21 @@
     display: flex;
     gap: var(--space-1);
     max-inline-size: 100%;
-    overflow: hidden;
     padding: var(--space-1);
-    padding-inline-start: var(--space-4);
     pointer-events: auto;
-    position: relative;
 
-    @media screen and (width <= 480px) {
+    /* The smallest phones, where a case study's pill would spill over. */
+    @media screen and (width <= 360px) {
+      --navbar-item-size: 2.25rem;
+
       gap: 0;
-      padding-inline-start: var(--space-3);
     }
 
     @media screen and (width > 960px) {
+      --navbar-item-size: 2.25rem;
       --navbar-text-size: var(--text-base);
 
       padding: var(--space-2);
-      padding-inline-start: var(--space-6);
-    }
-  }
-
-  .navbar__home {
-    color: var(--color-text);
-    font-family: var(--font-heading);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--tracking-heading);
-    margin-inline-end: var(--space-3);
-    white-space: nowrap;
-
-    @media screen and (width <= 480px) {
-      margin-inline-end: var(--space-1);
     }
   }
 
@@ -78,13 +59,17 @@
     }
   }
 
+  /* Links in the pill, and its icon buttons: home, chat and settings. */
   .navbar__link,
-  .navbar__locale {
+  .navbar__button {
+    align-items: center;
+    background: none;
+    block-size: var(--navbar-item-size);
     border-radius: var(--radius-full);
     color: var(--color-text-muted);
-    display: block;
-    font-size: var(--navbar-text-size);
-    padding: var(--space-1) var(--space-3);
+    display: flex;
+    flex-shrink: 0;
+    justify-content: center;
     transition:
       color var(--duration-fast) ease-out,
       background-color var(--duration-fast) ease-out;
@@ -93,22 +78,48 @@
       background-color: var(--color-surface-sunken);
       color: var(--color-text);
     }
+  }
 
-    @media screen and (width <= 480px) {
+  .navbar__link {
+    font-size: var(--navbar-text-size);
+    padding-inline: var(--space-3);
+    white-space: nowrap;
+
+    @media screen and (width <= 360px) {
       padding-inline: var(--space-2);
     }
   }
 
+  .navbar__button {
+    inline-size: var(--navbar-item-size);
+    padding: 0;
+  }
+
+  .navbar__icon {
+    block-size: 1.125rem;
+    fill: none;
+    inline-size: 1.125rem;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
   .navbar__divider {
-    align-self: stretch;
     background-color: var(--color-border);
+    block-size: 1.25rem;
+    flex-shrink: 0;
     inline-size: 1px;
-    margin: var(--space-2) var(--space-1);
+    margin-inline: var(--space-1);
   }
 }
 
 @layer exception {
-  .navbar__link[aria-current='page'] {
-    color: var(--color-text);
+  /* Where you are, and what's open. */
+  .navbar__link[aria-current='page'],
+  .navbar__button[aria-current='page'],
+  .navbar__button[aria-expanded='true'] {
+    background-color: var(--color-surface-inset);
+    color: var(--color-text-strong);
   }
 }

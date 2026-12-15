@@ -10,8 +10,15 @@ const lastReply = (page: Page) =>
   log(page).locator('[data-role="assistant"]').last();
 
 async function ask(page: Page, question: string) {
-  await page.getByRole('textbox', { name: 'Ask about my work' }).fill(question);
-  await page.getByRole('button', { name: 'Send' }).click();
+  const input = page.getByRole('textbox', { name: 'Ask about my work' });
+
+  await input.fill(question);
+  // Scoped to the composer: the contact form has a Send button too.
+  await page
+    .locator('.composer')
+    .filter({ has: input })
+    .getByRole('button', { name: 'Send' })
+    .click();
 }
 
 /** Tags the chat's DOM node so we can tell whether it survived a navigation. */
@@ -86,6 +93,7 @@ test('the agent can navigate and point at a section', async ({ page }) => {
 
 test('page and agent share context', async ({ page }) => {
   await page.goto('/work/schedio/');
+  await page.getByRole('button', { name: 'Assistant' }).click();
   // Sections count as "in view" in the top 20% of the viewport, like the TOC.
   await page
     .locator('h2#documentation')
@@ -106,28 +114,65 @@ test('the conversation survives a reload', async ({ page }) => {
   await expect(log(page).locator('li')).toHaveCount(2);
 });
 
-test('the chat rests closed, opens on send, and can be put away', async ({
-  page,
-}) => {
+test('the navbar button opens and closes the chat', async ({ page }) => {
   await page.goto('/about/');
   const input = page.getByRole('textbox', { name: 'Ask about my work' });
-  await expect(log(page)).toBeHidden();
+  const toggle = page.getByRole('button', { name: 'Assistant' });
+  await expect(input).toBeHidden();
 
-  // Focus alone doesn't open it, and the input stays put when it does.
-  await input.fill('where am I?');
-  await expect(log(page)).toBeHidden();
-  const before = await input.boundingBox();
-  await input.press('Enter');
-  await expect(lastReply(page)).toBeVisible();
-  expect(await input.boundingBox()).toEqual(before);
-
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(log(page)).toBeHidden();
+  await toggle.click();
   await expect(input).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await ask(page, 'where am I?');
+  await expect(lastReply(page)).toHaveText(/About/i);
 
-  await page.getByRole('button', { name: 'Show conversation' }).click();
+  await toggle.click();
+  await expect(input).toBeHidden();
+  await toggle.click();
   await expect(log(page).locator('li')).toHaveCount(2);
-  await expect(log(page)).toBeVisible();
+});
+
+test('asking about a project opens the chat with the question', async ({
+  page,
+}) => {
+  await page.goto('/work/schedio/');
+  const button = page.getByRole('button', { name: 'Ask about this project' });
+  const input = page.getByRole('textbox', { name: 'Ask about my work' });
+
+  // It hydrates once it scrolls into view; a click before that does nothing.
+  await button.scrollIntoViewIfNeeded();
+  await expect(page.locator('astro-island[ssr]', { has: button })).toHaveCount(
+    0,
+  );
+  await button.click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(/Schedio/);
+});
+
+test('on phones the chat covers the page until you go somewhere', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/about/');
+  await page.getByRole('button', { name: 'Assistant' }).click();
+  await ask(page, 'where am I?');
+  await expect(lastReply(page)).toBeVisible();
+
+  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(log(page)).toBeHidden();
+});
+
+test('settings switch the theme and the language', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/about/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.getByRole('menuitem', { name: 'Français' }).click();
+  await expect(page).toHaveURL(/\/fr\/a-propos\/$/);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
 test.describe('without JavaScript', () => {
@@ -138,6 +183,7 @@ test.describe('without JavaScript', () => {
 
     await expect(page.locator('h1')).toHaveText(/Schedio/);
     await expect(page.locator('h2#outcome')).toBeVisible();
-    await expect(page.locator('.tool-list__item')).not.toHaveCount(0);
+    await expect(page.locator('.case-study__tools')).not.toBeEmpty();
+    await expect(page.getByRole('link', { name: 'Français' })).toBeVisible();
   });
 });

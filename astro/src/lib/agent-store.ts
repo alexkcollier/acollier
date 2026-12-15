@@ -25,9 +25,25 @@ export interface AgentFocus {
 interface AgentState {
   page: PageContext | null;
   focus: AgentFocus | null;
+  /** Whether the chat panel is showing. Kept for the tab, like the messages. */
+  isChatOpen: boolean;
 }
 
-let state: AgentState = { page: null, focus: null };
+const CHAT_OPEN_KEY = 'chat-open';
+
+function loadIsChatOpen(): boolean {
+  try {
+    return sessionStorage.getItem(CHAT_OPEN_KEY) === 'true';
+  } catch {
+    // No storage (or no browser): it starts closed.
+    return false;
+  }
+}
+
+/** What the server renders, and so what islands must hydrate with. */
+const serverState: AgentState = { page: null, focus: null, isChatOpen: false };
+
+let state: AgentState = { ...serverState, isChatOpen: loadIsChatOpen() };
 const listeners = new Set<() => void>();
 
 function setState(patch: Partial<AgentState>) {
@@ -46,7 +62,7 @@ export function useAgentState(): AgentState {
   return useSyncExternalStore(
     subscribe,
     () => state,
-    () => state,
+    () => serverState,
   );
 }
 
@@ -56,6 +72,16 @@ export function getAgentState(): AgentState {
 
 export function setFocus(focus: AgentFocus | null) {
   setState({ focus });
+}
+
+export function setChatOpen(isChatOpen: boolean) {
+  setState({ isChatOpen });
+
+  try {
+    sessionStorage.setItem(CHAT_OPEN_KEY, String(isChatOpen));
+  } catch {
+    // Without storage it just starts closed after a reload.
+  }
 }
 
 /** Marks the focused heading so the page can style it (`[data-agent-focus='true']`). */
@@ -111,6 +137,13 @@ function onPageLoad() {
 }
 
 if (typeof document !== 'undefined') {
+  // On phones the panel covers the page, so going somewhere closes it.
+  document.addEventListener('astro:after-swap', () => {
+    if (matchMedia('(width <= 960px)').matches) {
+      setChatOpen(false);
+    }
+  });
+
   document.addEventListener('astro:page-load', onPageLoad);
 
   // This module arrives with the chat island, which can be after the first

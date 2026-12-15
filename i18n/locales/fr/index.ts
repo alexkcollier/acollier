@@ -21,6 +21,12 @@ export default <LangSchema>{
   },
   navigation: {
     main: 'Principale',
+    home: 'Accueil',
+    settings: 'Paramètres',
+    language: 'Langue',
+    theme: 'Thème',
+    themeLight: 'Clair',
+    themeDark: 'Sombre',
     about: 'À propos',
     work: 'Projets',
     contact: 'Contact',
@@ -39,6 +45,7 @@ export default <LangSchema>{
     mainHeading: 'À propos',
     blurb:
       "Je travaille à la jonction du design et du développement front-end. Une décennie à livrer des interfaces de production, des systèmes de design et des expériences produit en IA, de l'architecture de tokens aux bibliothèques de composants jusqu'aux interfaces LLM conversationnelles et agentiques.",
+    resume: 'CV',
     resumeDownload: 'Télécharger mon CV',
     experienceHeading: 'Expérience professionnelle',
     educationHeading: 'Éducation',

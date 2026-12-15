@@ -153,3 +153,11 @@ Body and headings share Public Sans, and monospace is kept for code. The aim was
 **2026-12-15: Neutral greys, with no accent colour for now.**
 
 The warm stone ramp and the green and amber ramps are replaced by one truly neutral grey ramp; red stays for errors. Body text is deliberately softer than full contrast (10.6:1 in light, 12.8:1 in dark), and headings take the stronger `--color-text-strong`. The primary action is the strongest contrast on the page, near-black in light and near-white in dark, so `--color-text-on-primary` inverts with the theme. Links are text-coloured and always underlined, since colour no longer marks them. An accent can return later as a ramp that the link or primary tokens point at. The lightbox is always dark, so it sets `color-scheme: dark` and uses the normal text colour.
+
+## D-022
+
+**2026-12-15: The navbar pill sits at the bottom and holds the chat and settings (amends D-016 and D-017).**
+
+The pill floats at the bottom of the window on every page. From left to right: a home icon (replacing the name), Work, About, the reading companion on case studies, a divider, then a chat button and a settings button. The current page's link has a filled background, and so does the button of whatever is open. Settings is a menu holding language and theme, with a `<noscript>` link to the other language, since the menu needs JavaScript.
+
+The chat button is the only chat control outside the page itself. It opens the dock on wide screens and a panel above the pill on phones, replacing the resting composer in the corner and the phone input bar from D-016. On phones, going to another page closes the panel, because it covers the page.

@@ -11,7 +11,6 @@ import {
 import AskAboutProject from './AskAboutProject';
 import './CaseStudy.css';
 import './Lightbox.css';
-import ToolsList from './ToolsList';
 
 interface Props extends WorkPageProps {
   locale: Locale;
@@ -128,7 +127,9 @@ const facts = [
               {t(locale, 'work.builtWith')}
             </h2>
 
-            <ToolsList tools={tools} />
+            <p class="case-study__tools">
+              {tools.map(({ name }) => name).join(', ')}
+            </p>
           </section>
         )
       }

@@ -1,6 +1,12 @@
 import { navigate } from 'astro:transitions/client';
 import { useEffect, useRef, useState } from 'react';
-import { getAgentState, setFocus } from '../lib/agent-store';
+import { flushSync } from 'react-dom';
+import {
+  getAgentState,
+  setChatOpen,
+  setFocus,
+  useAgentState,
+} from '../lib/agent-store';
 import {
   streamReply,
   type AgentAction,
@@ -15,7 +21,6 @@ interface Props {
 }
 
 const STORAGE_KEY = 'chat-messages';
-const OPEN_KEY = 'chat-open';
 
 function loadMessages(): ChatMessage[] {
   try {
@@ -30,22 +35,6 @@ function saveMessages(messages: ChatMessage[]) {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
   } catch {
     // Storage unavailable (private mode, blocked); the chat still works.
-  }
-}
-
-function loadIsOpen(): boolean {
-  try {
-    return sessionStorage.getItem(OPEN_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-function saveIsOpen(isOpen: boolean) {
-  try {
-    sessionStorage.setItem(OPEN_KEY, String(isOpen));
-  } catch {
-    // As above: without storage it just starts closed after a reload.
   }
 }
 
@@ -73,43 +62,42 @@ function runAction(action: AgentAction) {
  * `transition:persist`, so it — and any reply it is streaming — survives
  * client-side navigation.
  *
- * On wide screens it rests as a small bar in the corner and opens into a
- * docked panel once there is a conversation to show. Focusing the input
- * doesn't open it: tabbing through a page shouldn't rearrange it.
+ * The navbar's chat button opens and closes it: a dock beside the page on
+ * wide screens, a panel over it on phones.
  */
 export default function ChatPanel({ catalog }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  const { isChatOpen } = useAgentState();
   const logRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    setMessages(loadMessages());
-    setIsOpen(loadIsOpen());
-  }, []);
+  useEffect(() => setMessages(loadMessages()), []);
 
-  /** Both toggles unmount when used, so focus moves to the input. */
-  function toggle(open: boolean) {
-    setIsOpen(open);
-    saveIsOpen(open);
-    inputRef.current?.focus();
-  }
-
-  // Pages hand a question over ("Ask about this project") with a
-  // `chat:prefill` event; the visitor still decides whether to send it.
+  // `chat:open` (the navbar's button) opens the panel with the input focused.
+  // `chat:prefill` ("Ask about this project") also fills in a question; the
+  // visitor still decides whether to send it.
   useEffect(() => {
-    const prefill = (event: Event) => {
-      if (inputRef.current) {
+    const open = (event: Event) => {
+      // The input can't take focus until the panel is showing.
+      flushSync(() => setChatOpen(true));
+
+      if (event.type === 'chat:prefill' && inputRef.current) {
         inputRef.current.value = (event as CustomEvent<string>).detail;
-        inputRef.current.focus();
       }
+
+      inputRef.current?.focus();
     };
 
-    document.addEventListener('chat:prefill', prefill);
+    document.addEventListener('chat:open', open);
+    document.addEventListener('chat:prefill', open);
 
-    return () => document.removeEventListener('chat:prefill', prefill);
+    return () => {
+      document.removeEventListener('chat:open', open);
+      document.removeEventListener('chat:prefill', open);
+    };
   }, []);
+
   useEffect(() => {
     saveMessages(messages);
 
@@ -117,7 +105,7 @@ export default function ChatPanel({ catalog }: Props) {
     if (logRef.current) {
       logRef.current.scrollTop = logRef.current.scrollHeight;
     }
-  }, [messages, isOpen]);
+  }, [messages, isChatOpen]);
 
   async function ask(text: string) {
     const question = text.trim();
@@ -131,8 +119,7 @@ export default function ChatPanel({ catalog }: Props) {
       { role: 'user', content: question },
     ];
 
-    setIsOpen(true);
-    saveIsOpen(true);
+    setChatOpen(true);
     setIsStreaming(true);
     setMessages([...history, { role: 'assistant', content: '' }]);
 
@@ -189,30 +176,11 @@ export default function ChatPanel({ catalog }: Props) {
 
   return (
     <aside
+      id="chat"
       className="chat-panel"
       aria-label="Assistant"
-      data-open={isOpen}
+      data-open={isChatOpen}
     >
-      {isOpen && (
-        <button
-          type="button"
-          className="chat-panel__button chat-panel__toggle"
-          onClick={() => toggle(false)}
-        >
-          Close
-        </button>
-      )}
-
-      {!isOpen && messages.length > 0 && (
-        <button
-          type="button"
-          className="chat-panel__button chat-panel__toggle"
-          onClick={() => toggle(true)}
-        >
-          Show conversation
-        </button>
-      )}
-
       <ol
         ref={logRef}
         className="chat-panel__log list-bare"

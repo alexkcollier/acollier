@@ -1,7 +1,8 @@
 ---
 import { localeName, locales, t, workPath, type Locale } from '../lib/i18n';
+import ChatToggle from './ChatToggle';
 import ReadingCompanion, { type Section } from './ReadingCompanion';
-import ThemeToggle from './ThemeToggle';
+import SettingsMenu from './SettingsMenu';
 import './TheNavbar.css';
 
 interface Props {
@@ -34,10 +35,20 @@ const links = [
     aria-label={t(locale, 'navigation.main')}
   >
     <a
-      class="navbar__home"
+      class="navbar__button"
       href={home}
+      aria-current={path === home ? 'page' : 'false'}
+      aria-label={t(locale, 'navigation.home')}
     >
-      {t(locale, 'common.name')}
+      <svg
+        class="navbar__icon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        {/* Lucide `house` */}
+        <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+        <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+      </svg>
     </a>
 
     <ul class="navbar__links list-bare">
@@ -78,22 +89,34 @@ const links = [
       aria-hidden="true"
     ></span>
 
-    <a
-      class="navbar__locale"
-      href={alternateHref}
-      hreflang={otherLocale}
-      lang={otherLocale}
-      aria-label={localeName[otherLocale]}
-    >
-      {otherLocale}
-    </a>
-
-    <ThemeToggle
+    <ChatToggle
       client:load
-      switchToMode={t(locale, 'colorSwitcher.switchToMode')}
-      light={t(locale, 'colorSwitcher.light')}
-      dark={t(locale, 'colorSwitcher.dark')}
+      label={t(locale, 'chat.assistant')}
     />
 
+    <SettingsMenu
+      client:load
+      locale={locale}
+      hrefs={{ [locale]: path, [otherLocale]: alternateHref } as Record<Locale, string>}
+      labels={{
+        settings: t(locale, 'navigation.settings'),
+        language: t(locale, 'navigation.language'),
+        theme: t(locale, 'navigation.theme'),
+        light: t(locale, 'navigation.themeLight'),
+        dark: t(locale, 'navigation.themeDark'),
+      }}
+    />
+
+    {/* The menu needs JavaScript; the other language shouldn't. */}
+    <noscript>
+      <a
+        class="navbar__link"
+        href={alternateHref}
+        hreflang={otherLocale}
+        lang={otherLocale}
+      >
+        {localeName[otherLocale]}
+      </a>
+    </noscript>
   </nav>
 </header>

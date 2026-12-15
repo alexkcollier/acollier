@@ -13,6 +13,12 @@ export default {
   },
   navigation: {
     main: 'Main',
+    home: 'Home',
+    settings: 'Settings',
+    language: 'Language',
+    theme: 'Theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
     about: 'About',
     work: 'Work',
     contact: 'Contact',
@@ -31,6 +37,7 @@ export default {
     mainHeading: 'About',
     blurb:
       'I work at the seam between design and frontend engineering. A decade shipping production interfaces, design systems, and AI product experiences, from token architecture and component libraries to conversational and agentic LLM interfaces.',
+    resume: 'Resume',
     resumeDownload: 'Download my resume',
     experienceHeading: 'Experience',
     educationHeading: 'Education',

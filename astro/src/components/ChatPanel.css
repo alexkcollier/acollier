@@ -1,36 +1,29 @@
 /* Spike styling: just enough to use the panel, not a design. */
 @layer block {
-  /* Open: a dock beside the page, on its own tone. */
   .chat-panel {
-    --dock-width: 22rem;
-
     background-color: var(--color-surface-sunken);
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
     padding: var(--space-6);
-    width: 100%;
 
-    /* Spike behaviour on phones: only the input bar shows, fixed to the
-       bottom. The expanding sheet (D-016) comes with the real chat. */
+    /* Phones: a panel over the page that stops above the navbar, whose
+       button closes it again. */
     @media screen and (width <= 960px) {
-      border-block-start: 1px solid var(--color-border);
-      inset-block-end: 0;
-      inset-inline: 0;
-      padding: var(--space-3) var(--page-side-padding);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      inset: var(--space-4) var(--space-4) var(--space-20);
+      padding: var(--space-4);
       position: fixed;
-      z-index: var(--z-sticky);
-
-      .chat-panel__log,
-      .chat-panel__toggle {
-        display: none;
-      }
+      z-index: var(--z-sheet);
     }
 
+    /* Wide screens: a dock beside the page. */
     @media screen and (width > 960px) {
       flex-shrink: 0;
       height: 100%;
-      width: var(--dock-width);
+      width: 22rem;
     }
   }
 
@@ -41,83 +34,20 @@
     gap: var(--space-4);
     margin: 0;
     overflow-y: auto;
-  }
-
-  .chat-panel__button {
-    background: none;
-    border-radius: var(--radius-md);
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    padding: var(--space-1) var(--space-3);
-
-    &:hover {
-      background-color: var(--color-surface-hover);
-    }
-  }
-
-  .chat-panel__toggle {
-    align-self: flex-end;
+    overscroll-behavior: contain;
   }
 }
 
 @layer exception {
+  .chat-panel[data-open='false'] {
+    display: none;
+  }
+
   .chat-panel__message[data-role='user'] {
     align-self: flex-end;
     background-color: var(--color-surface-hover);
     border-radius: var(--radius-md);
     max-inline-size: 85%;
     padding: var(--space-2) var(--space-3);
-  }
-
-  /* Closed: only the composer, floating exactly where it sits in the dock,
-     so it stays put when the panel opens. */
-  .chat-panel[data-open='false'] {
-    @media screen and (width > 960px) {
-      background: none;
-      gap: var(--space-2);
-      height: auto;
-      inset-block-end: var(--space-6);
-      inset-inline-end: var(--space-6);
-      padding: 0;
-      position: fixed;
-      width: calc(var(--dock-width) - 2 * var(--space-6));
-      z-index: var(--z-sticky);
-
-      .chat-panel__log {
-        display: none;
-      }
-
-      .chat-panel__toggle {
-        background-color: var(--color-surface-panel);
-        border: 1px solid var(--color-border);
-      }
-
-      .composer {
-        box-shadow: var(--shadow-float);
-      }
-    }
-  }
-
-  /* Closed and idle: narrow enough to clear the page's frame at 1440px.
-     Focusing it or leaving a draft in it brings back the full width and the
-     send button. */
-  .chat-panel[data-open='false']:not(:focus-within):has(
-      .composer__input:placeholder-shown
-    ) {
-    @media screen and (width > 960px) {
-      width: 12.5rem;
-
-      .composer__send {
-        display: none;
-      }
-    }
-  }
-
-  /* Home has the composer in the page, so this one waits until there is a
-     conversation to come back to. */
-  .default-layout__body:has(.home-ask)
-    .chat-panel[data-open='false']:not(:has(.chat-panel__toggle)) {
-    display: none;
   }
 }

@@ -83,6 +83,10 @@
     margin: 0;
   }
 
+  .case-study__tools {
+    margin: 0;
+  }
+
   .case-study__neighbours {
     display: flex;
     flex-wrap: wrap;

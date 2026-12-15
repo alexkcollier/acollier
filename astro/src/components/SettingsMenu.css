@@ -1,0 +1,75 @@
+@layer block {
+  .settings-menu__positioner {
+    z-index: var(--z-nav);
+  }
+
+  .settings-menu {
+    background-color: var(--color-surface-panel);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    min-inline-size: 11rem;
+    padding: var(--space-2);
+    transition:
+      opacity var(--duration-fast) ease-out,
+      translate var(--duration-fast) ease-out;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .settings-menu__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .settings-menu__item {
+    align-items: center;
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    cursor: pointer;
+    display: flex;
+    gap: var(--space-4);
+    justify-content: space-between;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .settings-menu__check {
+    block-size: 1rem;
+    fill: none;
+    inline-size: 1rem;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    visibility: hidden;
+  }
+
+  .settings-menu__separator {
+    background-color: var(--color-border-subtle);
+    block-size: 1px;
+    margin-block: var(--space-2);
+  }
+}
+
+@layer exception {
+  /* Base UI marks these by presence (D-018). Its highlight follows both the
+     pointer and the keyboard, so it stands in for hover and the focus ring. */
+  .settings-menu__item[data-highlighted] {
+    background-color: var(--color-surface-sunken);
+    outline: none;
+  }
+
+  .settings-menu__item[aria-current='true'] .settings-menu__check,
+  .settings-menu__item[aria-checked='true'] .settings-menu__check {
+    visibility: visible;
+  }
+
+  .settings-menu[data-starting-style],
+  .settings-menu[data-ending-style] {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}

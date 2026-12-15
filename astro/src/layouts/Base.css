@@ -34,21 +34,15 @@
   }
 
   .default-layout__body {
-    /* Height of the chat's input bar where it is fixed to the bottom. */
-    --chat-bar-size: 0rem;
-
     align-items: flex-start;
     display: flex;
     min-height: 100%;
 
     @media screen and (width <= 960px) {
-      --chat-bar-size: 5rem;
-
       display: block;
-      padding-block-end: var(--chat-bar-size);
 
       .content {
-        min-block-size: calc(100dvh - var(--chat-bar-size));
+        min-block-size: 100dvh;
       }
     }
 
@@ -56,12 +50,5 @@
       height: 100%;
       min-height: unset;
     }
-  }
-}
-
-@layer exception {
-  /* Home without a conversation has no bar; see `ChatPanel.css`. */
-  .default-layout__body:has(.home-ask):not(:has(.chat-panel__toggle)) {
-    --chat-bar-size: 0rem;
   }
 }
