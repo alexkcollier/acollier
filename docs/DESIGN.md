@@ -1,0 +1,192 @@
+# Design
+
+Read this before any UI work on the prototype in `astro/`. It holds the rules and the reasons behind them.
+
+- **Values** live in `astro/src/styles/tokens.css` and `theme.css`. This file names tokens and doesn't repeat their values, except where the number is the point.
+- **How to write the CSS** (layers, CUBE, naming, ordering) is in `.claude/rules/css.md`.
+- **The history** is in [`redesign/DECISIONS.md`](./redesign/DECISIONS.md). What's left to build is in [`redesign/PLAN.md`](./redesign/PLAN.md).
+
+When a rule here changes, edit it here and log the decision there.
+
+## What it should feel like
+
+Precise, calm and direct, in the neighbourhood of Linear but with more room. A visitor should come away knowing what Alex does and having seen real work, or having asked about it. The site is itself a sample of the work, so care in the details matters more than anything that announces itself.
+
+## Principles
+
+1. **Structure before colour.** Hierarchy comes from size, weight, grey and space. If a page needs colour to make sense, fix the structure.
+2. **One thing to notice.** Each page has one element that leads: the composer on home, the first project on Work, the text on a case study. Everything else is quieter.
+3. **Subtract before rearranging.** When a page feels busy or unclear, take something out before moving things around.
+4. **Moderate steps.** Emphasis comes from being one step stronger than the surroundings, not three. A 60rem composer with a near-black border and 24px text was too much; 48rem with body-size text on a grey fill was enough.
+5. **Left-aligned.** Text starts at a left edge everywhere, including home. Blocks can be centred on the page; the text inside them isn't. A centred home was tried and rejected.
+6. **The work leads.** Client work comes before side projects, and the page stays quiet around it.
+
+### What to avoid
+
+- **The generic AI-product look:** cards with a coloured left border, small labels above headings, excessive all caps, gradients, stacks of identical rounded cards with icons.
+- **Anything that resembles Claude's or Anthropic's own UI.** A tinted, rounded ask panel with hairline-separated prompts and a black Send button was rejected for this.
+- **Documentation-site utilitarianism,** which is what the Vue site drifted into.
+- **Harsh black on white,** and large areas of white with nothing to organise them.
+
+## What's settled
+
+| Area                                       | Status                                                                                                |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Type, colour, spacing                      | Settled for now ([D-020](./redesign/DECISIONS.md#d-020), [D-021](./redesign/DECISIONS.md#d-021))      |
+| Shape and elevation                        | Settled                                                                                               |
+| Page frame, case study column, Work, About | Settled                                                                                               |
+| Home                                       | Layout in place, awaiting Alex's sign-off                                                             |
+| Navbar                                     | Settled: a pill at the bottom, holding the chat and settings ([D-022](./redesign/DECISIONS.md#d-022)) |
+| Section navigation on long reads           | Open: progress ring or tick marks (Q-011)                                                             |
+| Chat panel                                 | How it opens is settled (D-022); its styling is a placeholder                                         |
+| Tools list on case studies                 | A plain line of names for now; may be dropped (Q-009)                                                 |
+
+Treat settled areas as rules. In the others, follow the principles and expect change; don't copy their details elsewhere.
+
+## Foundations
+
+### Type
+
+- **One typeface, Public Sans.** It's plain by design, so character comes from proportion, headings and the work. `--font-heading` stays a separate token so headings can diverge later.
+- **Monospace is for code only.** Never for labels, dates or metadata.
+- **Body text is slightly lighter than regular** (`--font-weight-regular`), because Public Sans draws dark at reading sizes. Headings are semibold; buttons and quiet titles are medium.
+- **Headings tighten as they grow.** Use `--tracking-heading` by default and `--tracking-display` for display sizes. Never add positive tracking.
+- **Display sizes are fluid** (`--text-3xl` and up), so don't add breakpoints to resize headings.
+
+| Role                                     | Size          | Colour                         |
+| ---------------------------------------- | ------------- | ------------------------------ |
+| Short page title (Work, About)           | `--text-5xl`  | `--color-text-strong`          |
+| Sentence-length title (home, case study) | `--text-4xl`  | `--color-text-strong`          |
+| Section heading in a case study          | `--text-3xl`  | `--color-text-strong`          |
+| Section heading elsewhere                | `--text-2xl`  | `--color-text-strong`          |
+| Introduction under a title               | `--text-xl`   | Muted; `--color-text` on About |
+| Long-form text                           | `--text-lg`   | `--color-text`                 |
+| Interface text                           | `--text-base` | `--color-text`                 |
+| Metadata, labels, secondary actions      | `--text-sm`   | `--color-text-muted`           |
+
+Balance headings that can wrap (`text-wrap: balance`) and use `text-wrap: pretty` on paragraphs. Set numbers that change in place, such as a section counter, in tabular figures.
+
+### Colour
+
+- **Neutral greys, no accent.** Red is for errors only. An accent may return later by pointing the link or primary tokens at a new ramp, so never hardcode the assumption that there isn't one.
+- **The primary action is the strongest contrast on the page:** near-black in light, near-white in dark. Use at most one per view.
+- **Body text is softer than full contrast,** which is tiring over long paragraphs. Headings take `--color-text-strong`.
+- **Links in running text are always underlined.** They share the text's colour, so the underline is the only thing marking them. It rests muted and takes the text's colour on hover. Links whose position already marks them (navigation, project titles) have no underline at rest.
+- **Surfaces show depth, not importance.** Use the roles (`--color-surface-sunken`, `--color-surface-hover`), never the numbered steps. There are three steps because a fourth would drop muted text below 4.5:1.
+- **Both themes are equal.** Declare a colour once with `light-dark()` and check it in both. The lightbox is the one surface that's always dark.
+
+### Space
+
+- **Use the spacing scale.** Nothing between its steps.
+- **Space does the grouping.** A heading has several times more space above it than below, so it belongs to what follows. Reach for space first, then a hairline, then a change of surface.
+- **Hairlines separate items in a list or mark the end of a region.** Don't box things that space already groups.
+
+### Shape
+
+Corners depend on what the thing is, not on how big it is:
+
+| Shape        | Token           | Use for                                                                |
+| ------------ | --------------- | ---------------------------------------------------------------------- |
+| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it                  |
+| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, menus, the chat over a page |
+| Medium (6px) | `--radius-md`   | Images, video, form fields, chat messages, menu items                  |
+| Square       | none            | Page regions, such as the contact block and the chat dock              |
+
+An outer shape is always rounder than what sits inside it.
+
+### Elevation
+
+**Only things that float over the page cast a shadow:** the navbar, menus, and the chat when it covers the page. They use `--shadow-float` with `--color-border-subtle` or a stronger border. Everything in the page is flat and is set apart by space, a hairline or its fill. Images count as part of the page; where a pale screenshot would dissolve into the background, give it a hairline border.
+
+### Motion
+
+- **Motion explains a change:** where something came from or went. It never decorates.
+- **It's quick and never blocks input.** Colour changes use `--duration-fast`; small movements use `--duration-fast` or `--duration-base`. Only the lightbox, which changes the whole screen, uses `--duration-slowest`.
+- **Movements are small.** A menu fades in over 4px. Nothing slides across the page, and nothing animates on scroll.
+- **Reduced motion is handled once, in the reset.** Don't add another media query for it.
+
+### Icons
+
+Lucide, outline only, in the colour of the text beside them. Use an icon alone only when its meaning is widely understood, and always give it an accessible name. Don't use icons as decoration beside headings or list items.
+
+## Layout
+
+- **Every page sits in one centred frame,** `--page-wide` (60rem). It fits beside the open chat at 1440px.
+- **Running text keeps to `--page-measure`** (40rem, about 75 characters). Never let a paragraph fill the frame.
+- **Wider things are centred on the text column.** Media on a case study and the composer on home both extend evenly past the text on either side. Left-aligned text in a wide, empty column looked lopsided.
+- **A label beside its text uses `.split`:** heading on the left, text on the measure at right, stacked when there isn't room. About and Work's archive use it.
+- **Page content responds to its container, not the window,** because opening the chat narrows the page. Use viewport queries only for the shell: the navbar, the chat and the page padding.
+
+## Pages
+
+### Home
+
+Three things in order: who Alex is, ask something, see the work.
+
+- The composer is the element to notice. It's wider than the rest of the page (48rem against 40rem) and has a sunken fill.
+- Starter questions are plain muted text, not chips or cards.
+- Featured projects are quiet one-line rows, and must be visible without using the chat or scrolling far, on every screen size ([D-019](./redesign/DECISIONS.md#d-019)). They mustn't compete with the composer.
+
+### Work
+
+- The first project leads with an image across the frame; the rest pair up below. The archive is a list of one-line rows ([D-014](./redesign/DECISIONS.md#d-014)).
+- Cards show the one-line `description`. The full `summary` opens the case study.
+- The whole card is clickable, through a single link on its title.
+
+### Case study
+
+- One reading column, with media out to the frame. No sidebar.
+- The header is the title, the summary, then the facts as label and value rows. The facts aren't cards or tags.
+- It ends with "Ask about this project", the page's one primary action, followed by links, tools and the neighbouring projects.
+
+### About
+
+- Introduction, experience and education, ending in the contact form on a sunken block that runs to the edges and foot of the page.
+- The form is name, email and message, all required. No new fields ([D-019](./redesign/DECISIONS.md#d-019)).
+
+## Components
+
+- **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
+- **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
+- **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send.
+- **Navbar.** One opaque pill, at the bottom of the window, riding the content column so it never covers the chat dock. It holds home, Work, About, the section menu on case studies, then chat and settings. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
+- **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). The option in effect has a check.
+- **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
+
+## The assistant
+
+- **It's offered, never imposed.** It doesn't open by itself, interrupt, or take the visitor somewhere they didn't ask to go ([D-008](./redesign/DECISIONS.md#d-008)).
+- **Nothing is reachable only through it.** Every page reads completely without the chat or JavaScript.
+- **It belongs to the site.** It uses the same type, greys and shapes as everything else, with no sparkles, gradients or mascot.
+- **It opens from the navbar:** a dock beside the page on wide screens, a panel above the pill on phones. It has its own tone, so it and the page read as separate places.
+
+## Accessibility
+
+- Text has at least 4.5:1 contrast on every surface it can sit on. Control edges and focus indicators that carry meaning have at least 3:1.
+- One global focus ring. The exception is a control whose own edge carries focus, such as the composer, and that edge must reach 3:1.
+- State never depends on colour alone. Pair it with a fill, weight, icon or text.
+- Use the native element or attribute first (`aria-current`, `aria-expanded`, `disabled`), and style from it.
+- French runs longer than English. Check both before fixing any width.
+
+## Known gaps
+
+Where the prototype doesn't follow this document yet. Remove each line as it's fixed.
+
+- [ ] Work thumbnails use `--shadow-float` and lift on hover (`WorkEntry.css`), and case study media has a drop shadow (`prose.css`). Both should be flat.
+- [ ] The section menu on case studies uses the medium radius (`ReadingCompanion.css`); menus use the large one.
+- [ ] `base.css` sets `label` in monospace.
+- [ ] Contact fields change their border on focus to a colour below 3:1. The focus ring still shows, so the border change can go.
+- [ ] `typography.css`, most of `forms.css`, and the button and arrow links in `elements.css` are unused leftovers from the Nuxt app, some with shapes that contradict this document.
+
+## Review checklist
+
+Before calling a page done, check that:
+
+- [ ] One element leads, and you can say which
+- [ ] There's at most one primary button in view
+- [ ] Nothing could be removed without losing something
+- [ ] Every value comes from a token
+- [ ] Only floating things have shadows
+- [ ] It holds up in light and dark, on a phone, and with the chat open
+- [ ] It works in French
+- [ ] It works with a keyboard, and reads completely without JavaScript
