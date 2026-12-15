@@ -97,6 +97,7 @@ export default <LangSchema>{
   chat: {
     formLabel: 'Clavardage',
     placeholder: "Qu'est-ce que tu aimerais savoir ?",
+    reply: 'Répondre',
     send: 'Envoyer',
     stop: 'Arrêter',
     startOver: 'Nouvelle conversation',

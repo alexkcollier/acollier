@@ -35,6 +35,9 @@
        black shadow barely shows in dark, so the fill does the lifting. */
     --color-surface-raised: light-dark(var(--grey-0), var(--grey-850));
     --color-surface-raised-hover: light-dark(var(--grey-100), var(--grey-750));
+
+    /* The visitor's messages in the chat, which is itself raised. */
+    --color-surface-message: var(--color-surface-raised-hover);
     --color-surface-sunken: var(--color-surface-1);
     --color-surface-hover: var(--color-surface-2);
     --color-surface-inset: var(--color-surface-2);

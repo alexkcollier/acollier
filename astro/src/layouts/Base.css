@@ -59,7 +59,8 @@
 }
 
 @layer exception {
-  /* Once there's a conversation, home gives way to it (`ChatPanel.css`). */
+  /* A conversation covers home (`ChatPanel.css`), so nothing under it can be
+     seen or reached. */
   .default-layout[data-page='home']:has(.chat-panel[data-conversing='true'])
     .content
     > main {

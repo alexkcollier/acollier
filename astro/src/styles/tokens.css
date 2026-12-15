@@ -136,6 +136,9 @@
        whole page to it, and only their media takes the full frame. */
     --page-measure: 40rem;
 
+    /* Home, and the conversation that slides over it. */
+    --home-width: 48rem;
+
     /* The chat on wide screens, where it floats beside the page. */
     --chat-width: 22rem;
 

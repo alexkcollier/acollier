@@ -213,3 +213,13 @@ The navbar, menus and chat had the page's own fill, so only a shadow and a hairl
 Home has no chat button, because its composer is the chat. The first message replaces the page with the conversation, with the composer moving to the foot. Going to another page moves the conversation into the floating panel, already open, and the chat button appears in the navbar. On phones, where the panel would cover the page the visitor just asked for, it starts closed behind the button. Returning home makes the conversation the page again.
 
 The featured projects stay as links under the composer (D-019). "New conversation" clears the messages and brings home back. Every page but home shows the chat button even before there's a conversation, since it's the only way to start one there.
+
+## D-030
+
+**2026-12-15: Home's conversation is a surface that slides over the page (amends D-019 and D-029).**
+
+The conversation was a flat page of its own, and getting there was too big a movement: the composer travelled down the window while the page faded around it. It's now the same raised surface as the panel, as wide as home and centred over it. It rises a short way as it fades in. Going to another page slides it to the right, where it becomes the panel; coming home slides it back.
+
+Starter questions and featured projects aren't repeated once a conversation is under way. This narrows D-019: the quick links stay prominent on home itself, but not beside a conversation. "New conversation" is a small button under the composer, and now appears in the panel too. On home it slides the surface away; in the panel it clears the messages and leaves the panel open.
+
+The visitor's messages take the raised hover fill and the large radius, like the rest of what floats, and the composer's placeholder becomes "Reply".

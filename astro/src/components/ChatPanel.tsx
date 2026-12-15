@@ -19,8 +19,9 @@ import './ChatPanel.css';
 
 interface Props {
   catalog: CatalogEntry[];
-  /** Names the links to featured work beside home's conversation. */
-  shortcutsLabel: string;
+  placeholder: string;
+  /** The placeholder once there's a conversation. */
+  replyPlaceholder: string;
   startOverLabel: string;
 }
 
@@ -45,10 +46,10 @@ function saveMessages(messages: ChatMessage[]) {
 const isHome = () => getAgentState().page?.kind === 'home';
 
 /**
- * Home turning into the conversation: the page fades, and the composer moves
- * to its new place (`ChatPanel.css`). Resolves once `update` has run.
+ * Slides the conversation over home, or back off it (`ChatPanel.css`).
+ * Resolves once `update` has run.
  */
-async function animateTakeover(update: () => void) {
+async function animateSheet(update: () => void) {
   if (
     !document.startViewTransition ||
     matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -59,7 +60,7 @@ async function animateTakeover(update: () => void) {
   }
 
   const root = document.documentElement;
-  root.dataset.chatTakeover = 'true';
+  root.dataset.chatSliding = 'true';
 
   const transition = document.startViewTransition(update);
   // It rejects when skipped, by a navigation for example; nothing to do then.
@@ -67,7 +68,7 @@ async function animateTakeover(update: () => void) {
   transition.ready.catch(ignore);
   transition.finished
     .catch(ignore)
-    .finally(() => delete root.dataset.chatTakeover);
+    .finally(() => delete root.dataset.chatSliding);
 
   await transition.updateCallbackDone;
 }
@@ -96,14 +97,15 @@ function runAction(action: AgentAction) {
  * `transition:persist`, so it — and any reply it is streaming — survives
  * client-side navigation.
  *
- * On home, a conversation takes over the whole page. Everywhere else it's a
+ * On home, a conversation slides over the page. Everywhere else it's a
  * floating panel that the navbar's chat button opens and closes, beside the
  * page on wide screens and over it on phones. The styles decide which, from
  * the layout's `data-page`, so it changes in step with the page.
  */
 export default function ChatPanel({
   catalog,
-  shortcutsLabel,
+  placeholder,
+  replyPlaceholder,
   startOverLabel,
 }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -180,7 +182,7 @@ export default function ChatPanel({
         // question shouldn't bring up a phone's keyboard, though.
         const wasTyping = document.activeElement?.matches('textarea');
 
-        await animateTakeover(show);
+        await animateSheet(show);
 
         if (wasTyping || matchMedia('(pointer: fine)').matches) {
           inputRef.current?.focus();
@@ -217,10 +219,20 @@ export default function ChatPanel({
     }
   }
 
-  /** Clears the conversation, which brings home back. */
-  function startOver() {
+  /** Clears the conversation. On home, that uncovers the page again. */
+  async function startOver() {
     replyRef.current?.abort();
-    flushSync(() => setMessages([]));
+
+    const clear = () => flushSync(() => setMessages([]));
+
+    if (!isHome()) {
+      clear();
+      inputRef.current?.focus();
+
+      return;
+    }
+
+    await animateSheet(clear);
     document.querySelector<HTMLElement>('.home .composer__input')?.focus();
   }
 
@@ -280,39 +292,21 @@ export default function ChatPanel({
       <Composer
         inputRef={inputRef}
         label="Ask about my work"
-        placeholder="Ask about my work"
+        placeholder={isConversing ? replyPlaceholder : placeholder}
         sendLabel="Send"
         busy={isStreaming}
         onSend={send}
       />
 
-      {/* Only shown on home, where the conversation has replaced the page. */}
-      <div className="chat-panel__shortcuts">
-        <nav aria-label={shortcutsLabel}>
-          <ul className="chat-panel__links list-bare">
-            {catalog
-              .filter(({ isFeatured }) => isFeatured)
-              .map(({ href, title }) => (
-                <li key={href}>
-                  <a
-                    className="chat-panel__shortcut"
-                    href={href}
-                  >
-                    {title}
-                  </a>
-                </li>
-              ))}
-          </ul>
-        </nav>
-
+      {isConversing && (
         <button
           type="button"
-          className="chat-panel__shortcut"
+          className="chat-panel__start-over"
           onClick={startOver}
         >
           {startOverLabel}
         </button>
-      </div>
+      )}
     </aside>
   );
 }

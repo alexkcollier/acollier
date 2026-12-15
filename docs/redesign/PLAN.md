@@ -74,7 +74,7 @@ The principles, visual rules and known gaps are in [`docs/DESIGN.md`](../DESIGN.
 
 - [ ] Navbar: a floating pill at the top right ([D-017](./DECISIONS.md#d-017), [D-022](./DECISIONS.md#d-022), [D-026](./DECISIONS.md#d-026), [D-027](./DECISIONS.md#d-027)): the reading companion on case studies, home icon, Work, About, then chat and a settings menu. Fixed to the window, with the chat opening below it. Larger on desktop.
 - [ ] Reading progress ([D-016](./DECISIONS.md#d-016)): a ring in the navbar pill with a section counter and the current section, opening a menu of sections (replaces the sidebar table of contents). Supersedes the hairline first pass.
-- [ ] Assistant surface: centre stage on home, and a panel opened from the navbar everywhere ([D-016](./DECISIONS.md#d-016), [D-022](./DECISIONS.md#d-022), [D-027](./DECISIONS.md#d-027)): a floating panel, beside the page on wide screens and over it on phones. On home, a conversation takes over the page and moves into the panel when the visitor goes elsewhere ([D-029](./DECISIONS.md#d-029)). First pass done (2026-12-15), with the mock agent.
+- [ ] Assistant surface: centre stage on home, and a panel opened from the navbar everywhere ([D-016](./DECISIONS.md#d-016), [D-022](./DECISIONS.md#d-022), [D-027](./DECISIONS.md#d-027)): a floating panel, beside the page on wide screens and over it on phones. On home, a conversation slides over the page on the same surface, and moves into the panel when the visitor goes elsewhere ([D-029](./DECISIONS.md#d-029), [D-030](./DECISIONS.md#d-030)). First pass done (2026-12-15), with the mock agent.
 - [x] Theme switcher, in the settings menu.
 - [x] Locale switcher, in the settings menu.
 

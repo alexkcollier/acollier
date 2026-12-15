@@ -34,68 +34,49 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-6);
     margin: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
-  .chat-panel__shortcuts {
-    display: none;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-    justify-content: space-between;
-  }
-
-  .chat-panel__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-    margin: 0;
-
-    li {
-      margin: 0;
-    }
-  }
-
-  .chat-panel__shortcut {
+  /* Pulled in towards the composer, and the panel's edge. */
+  .chat-panel__start-over {
+    align-self: flex-start;
     background: none;
+    border-radius: var(--radius-full);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
-    padding: var(--space-1) 0;
-    text-decoration: none;
+    margin-block: calc(-1 * var(--space-2));
+    padding: var(--space-1) var(--space-4);
+    transition:
+      color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
 
     &:hover {
+      background-color: var(--color-surface-raised-hover);
       color: var(--color-text);
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.2em;
     }
   }
 
-  /* Between home and the panel, it's cropped to its moving box rather than
-     scaled, so the text never stretches. */
-  ::view-transition-group(chat-panel),
-  ::view-transition-group(composer) {
-    animation-duration: var(--duration-slowest);
-    animation-timing-function: var(--ease-standard);
+  .chat-panel__message {
+    max-inline-size: var(--page-measure);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
 
-  /* A transition draws whatever is new on top, so the arriving conversation
-     would otherwise cover this while it fades in. */
-  ::view-transition-group(composer) {
-    z-index: var(--z-raised);
+  @keyframes chat-sheet-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-6);
+    }
   }
 
-  ::view-transition-image-pair(chat-panel) {
-    overflow: clip;
-  }
-
-  ::view-transition-old(chat-panel),
-  ::view-transition-new(chat-panel) {
-    block-size: 100%;
-    object-fit: none;
-    object-position: center bottom;
+  @keyframes chat-sheet-out {
+    to {
+      opacity: 0;
+      translate: 0 var(--space-6);
+    }
   }
 }
 
@@ -104,50 +85,16 @@
     display: none;
   }
 
-  /* Only while home turns into the conversation; one of the two is hidden. */
-  :root[data-chat-takeover='true'] .composer {
-    view-transition-name: composer;
-  }
-
-  /* The composer travels; only the rest fades. */
-  :root[data-chat-takeover='true'] {
-    &::view-transition-old(composer) {
-      display: none;
-    }
-
-    &::view-transition-new(composer) {
-      animation: none;
-    }
-  }
-
-  /* On home the conversation is the page, whether or not the panel was left
-     open elsewhere. It's flat, and shares one centred column. */
+  /* On home it's a sheet over the page, whether or not the panel was left
+     open elsewhere. It's as wide as home, so it covers it exactly. */
   .default-layout[data-page='home'] .chat-panel {
-    --chat-gutter: max(
-      var(--page-side-padding),
-      (100% - var(--page-measure)) / 2
-    );
-
-    background-color: var(--color-surface);
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
     display: flex;
-    inline-size: auto;
-    inset: 0;
-    padding: 0 0 var(--space-6);
 
-    .chat-panel__log {
-      padding: var(--page-top-padding) var(--chat-gutter) var(--space-4);
-    }
-
-    .composer,
-    .chat-panel__shortcuts {
-      margin-inline: var(--chat-gutter);
-    }
-
-    .chat-panel__shortcuts {
-      display: flex;
+    @media screen and (width > 960px) {
+      inline-size: var(--home-width);
+      inset-inline: 0;
+      margin-inline: auto;
+      padding: var(--space-6);
     }
   }
 
@@ -157,9 +104,63 @@
 
   .chat-panel__message[data-role='user'] {
     align-self: flex-end;
-    background-color: var(--color-surface-hover);
-    border-radius: var(--radius-md);
+    background-color: var(--color-surface-message);
+    border-radius: var(--radius-lg);
     max-inline-size: 85%;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+
+  /* Only as the sheet comes and goes on home, not between pages. */
+  :root[data-chat-sliding='true'] {
+    &::view-transition-old(chat-panel),
+    &::view-transition-new(chat-panel) {
+      animation-duration: var(--duration-slow);
+      animation-timing-function: var(--ease-emphasized);
+    }
+
+    &::view-transition-old(chat-panel) {
+      animation-name: chat-sheet-out;
+    }
+
+    &::view-transition-new(chat-panel) {
+      animation-name: chat-sheet-in;
+    }
+  }
+
+  /* Going between home and another page, the sheet slides across to become the
+     panel, or back (`agent-store.ts`). The surface is drawn here, so it stays
+     whole while one layout fades out and then the other in, so their text
+     never overlaps. */
+  :root[data-chat-moving='true'] {
+    &::view-transition-group(chat-panel) {
+      animation-duration: var(--duration-slower);
+      animation-timing-function: var(--ease-standard);
+      background-color: var(--color-surface-raised);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      outline: 1px solid var(--color-border-raised);
+      outline-offset: -1px;
+    }
+
+    &::view-transition-image-pair(chat-panel) {
+      border-radius: var(--radius-lg);
+      overflow: clip;
+    }
+
+    &::view-transition-old(chat-panel),
+    &::view-transition-new(chat-panel) {
+      block-size: 100%;
+      object-fit: none;
+      object-position: right top;
+    }
+
+    &::view-transition-old(chat-panel) {
+      animation-duration: var(--duration-fast);
+    }
+
+    &::view-transition-new(chat-panel) {
+      animation-delay: var(--duration-base);
+      animation-duration: var(--duration-fast);
+    }
   }
 }

@@ -3,7 +3,7 @@
      composer leads by size, filling the width, and the intro starts at its
      edge. The work sits apart, centred at the foot of the page. */
   .home {
-    --page-size: 48rem;
+    --page-size: var(--home-width);
 
     display: flex;
     flex-direction: column;

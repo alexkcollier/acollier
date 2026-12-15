@@ -27,7 +27,7 @@ interface AgentState {
   focus: AgentFocus | null;
   /** Whether the chat panel is showing. Kept for the tab, like the messages. */
   isChatOpen: boolean;
-  /** Whether there is a conversation. On home, it takes over the page. */
+  /** Whether there is a conversation. On home, it covers the page. */
   isConversing: boolean;
 }
 
@@ -150,9 +150,21 @@ function onPageLoad() {
 if (typeof document !== 'undefined') {
   // Navigating again cuts a transition short, which rejects this promise. The
   // router leaves that unhandled, and there's nothing to do about it.
+  let transition: ViewTransition | undefined;
+
   document.addEventListener('astro:before-swap', ({ viewTransition }) => {
+    transition = viewTransition;
     viewTransition?.ready?.catch(() => {});
   });
+
+  /** Lets the styles slide the chat between home's sheet and the panel. */
+  const markChatMoving = () => {
+    const { dataset } = document.documentElement;
+    const clear = () => delete dataset.chatMoving;
+
+    dataset.chatMoving = 'true';
+    transition?.finished?.then(clear, clear);
+  };
 
   document.addEventListener('astro:after-swap', () => {
     // `page` is still the page being left; it updates on `astro:page-load`.
@@ -165,8 +177,21 @@ if (typeof document !== 'undefined') {
       return;
     }
 
+    if (!state.isConversing) {
+      return;
+    }
+
+    const isArrivingHome = !!document.querySelector('[data-page="home"]');
+
+    if (
+      isLeavingHome !== isArrivingHome &&
+      (isLeavingHome || state.isChatOpen)
+    ) {
+      markChatMoving();
+    }
+
     // Home's conversation moves into the panel.
-    if (isLeavingHome && state.isConversing) {
+    if (isLeavingHome) {
       setChatOpen(true);
     }
   });

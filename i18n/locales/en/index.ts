@@ -88,6 +88,7 @@ export default {
   chat: {
     formLabel: 'Chat',
     placeholder: 'What would you like to know?',
+    reply: 'Reply',
     send: 'Send',
     stop: 'Stop',
     startOver: 'New conversation',

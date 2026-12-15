@@ -50,11 +50,8 @@ test('a reply keeps streaming through navigation, back and forward', async ({
   // Navigate away as soon as the reply starts, mid-stream.
   await expect(lastReply(page)).not.toHaveText('');
   const partial = await lastReply(page).textContent();
-  await page
-    .getByRole('link', { name: 'Focus Recommendations' })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/work\/focus-recommendations\/$/);
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await expect(page).toHaveURL(/\/about\/$/);
 
   await expect(lastReply(page)).toHaveText(/I will open it\.$/, {
     timeout: 10_000,
@@ -70,7 +67,7 @@ test('a reply keeps streaming through navigation, back and forward', async ({
   expect(await chatIsSameNode(page)).toBe(true);
 
   await page.goForward();
-  await expect(page).toHaveURL(/\/work\/focus-recommendations\/$/);
+  await expect(page).toHaveURL(/\/about\/$/);
   await expect(log(page).locator('li')).toHaveCount(2);
   expect(await chatIsSameNode(page)).toBe(true);
 });
@@ -132,7 +129,7 @@ test('the navbar button opens and closes the chat', async ({ page }) => {
   await expect(log(page).locator('li')).toHaveCount(2);
 });
 
-test('on home the conversation takes over, then moves to the panel', async ({
+test('on home the conversation covers the page, then moves to the panel', async ({
   page,
 }) => {
   await page.goto('/');
@@ -144,10 +141,10 @@ test('on home the conversation takes over, then moves to the panel', async ({
   await ask(page, 'where am I?');
   await expect(heading).toBeHidden();
   await expect(toggle).toHaveCount(0);
-  await expect(
-    page.getByRole('textbox', { name: 'Ask about my work' }),
-  ).toBeFocused();
-  await expect(panel).toHaveCSS('width', '1280px');
+  const reply = page.getByRole('textbox', { name: 'Ask about my work' });
+  await expect(reply).toBeFocused();
+  await expect(reply).toHaveAttribute('placeholder', 'Reply');
+  await expect(panel).toHaveCSS('width', '768px');
 
   await page.getByRole('link', { name: 'About', exact: true }).click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -155,12 +152,29 @@ test('on home the conversation takes over, then moves to the panel', async ({
   await expect(log(page).locator('li')).toHaveCount(2);
 
   await page.getByRole('link', { name: 'Home' }).click();
-  await expect(panel).toHaveCSS('width', '1280px');
+  await expect(panel).toHaveCSS('width', '768px');
   // The button's copy animates out, then leaves nothing behind.
   await expect(page.locator('[data-slot="chat"]')).toBeEmpty();
   await page.getByRole('button', { name: 'New conversation' }).click();
   await expect(heading).toBeVisible();
   await expect(panel).toBeHidden();
+  await expect(page.locator('.home .composer__input')).toBeFocused();
+});
+
+test('a new conversation in the panel keeps it open', async ({ page }) => {
+  await page.goto('/about/');
+  await page.getByRole('button', { name: 'Assistant' }).click();
+  await ask(page, 'where am I?');
+  await expect(lastReply(page)).toHaveText(/About/i);
+
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await expect(log(page).locator('li')).toHaveCount(0);
+  await expect(
+    page.getByRole('textbox', { name: 'Ask about my work' }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole('button', { name: 'New conversation' }),
+  ).toHaveCount(0);
 });
 
 test('asking about a project opens the chat with the question', async ({

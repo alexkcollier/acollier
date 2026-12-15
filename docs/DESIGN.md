@@ -85,12 +85,12 @@ Balance headings that can wrap (`text-wrap: balance`) and use `text-wrap: pretty
 
 Corners depend on what the thing is, not on how big it is:
 
-| Shape        | Token           | Use for                                                          |
-| ------------ | --------------- | ---------------------------------------------------------------- |
-| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it            |
-| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, menus, the chat panel |
-| Medium (6px) | `--radius-md`   | Images, video, form fields, chat messages, menu items            |
-| Square       | none            | Page regions, such as the contact block                          |
+| Shape        | Token           | Use for                                                                                      |
+| ------------ | --------------- | -------------------------------------------------------------------------------------------- |
+| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it                                        |
+| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, menus, the chat; and the visitor's messages in it |
+| Medium (6px) | `--radius-md`   | Images, video, form fields, menu items                                                       |
+| Square       | none            | Page regions, such as the contact block                                                      |
 
 An outer shape is always rounder than what sits inside it.
 
@@ -103,7 +103,7 @@ An outer shape is always rounder than what sits inside it.
 - **Motion explains a change:** where something came from or went. It never decorates.
 - **What comes and goes in the navbar makes its own room.** The chat button and section menu grow in and shrink away between pages, and the pill resizes with them.
 - **It's quick and never blocks input.** Colour changes use `--duration-fast`; small movements use `--duration-fast` or `--duration-base`. Only the lightbox, which changes the whole screen, uses `--duration-slowest`.
-- **Movements are small.** A menu fades in over 4px. Nothing animates on scroll, and nothing slides across the page except the chat, when home's conversation moves into its panel.
+- **Movements are small.** A menu fades in over 4px. The chat rises 24px as it covers home, and drops the same way when it leaves. Nothing animates on scroll, and nothing slides across the page except the chat, between home and its panel on the right.
 - **Reduced motion is handled once, in the reset.** Don't add another media query for it.
 
 ### Icons
@@ -130,7 +130,7 @@ Three things in order: who Alex is, ask something, see the work.
 - Beside them is a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). Pointing at or focusing a project shows its piece. The list and the piece sit close together, centred at the foot of the page, and share their top and bottom edges. On phones there are only the rows.
 - A piece keeps the product's real content and layout, with the surrounding app left out. Don't shrink a screenshot, and don't abstract it into a generic chart. Its colours stay in `WorkPiece.css`.
 
-**Once there's a conversation, it becomes the whole page** ([D-029](./redesign/DECISIONS.md#d-029)): one column on the measure, flat, with the composer at the foot. Below it are plain links to the featured projects and "New conversation", which brings home back. Going to another page moves the conversation into the panel.
+**A conversation slides over home on its own surface** ([D-030](./redesign/DECISIONS.md#d-030)): the chat panel, as wide as home and centred, holding only the messages and the composer. Starter questions and featured projects stay behind on home. "New conversation", a small button under the composer, clears it and slides it away. Going to another page slides the conversation right, into the panel.
 
 ### Work
 
@@ -153,7 +153,8 @@ Three things in order: who Alex is, ask something, see the work.
 
 - **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
 - **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
-- **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send.
+- **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send. Its placeholder becomes "Reply" once there's a conversation.
+- **Messages.** The visitor's sit on the right, filled, with the large radius. The assistant's are plain text on the surface, with no bubble. "New conversation" is under the composer, on home and in the panel alike.
 - **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. It holds the section menu on case studies, then home, Work, About, chat and settings. Home has no chat button, because home is the chat. The section menu comes first so that its changing title never moves the links. The current page, and the button of whatever is open, are marked by a fill and stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
 - **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). The option in effect has a check.
 - **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
