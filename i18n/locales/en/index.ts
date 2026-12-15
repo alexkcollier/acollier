@@ -24,7 +24,9 @@ export default {
     contact: 'Contact',
   },
   home: {
-    intro: 'I work at the seam between design and frontend engineering.',
+    headline: "I'm Alex. I design and build AI products and design systems.",
+    intro:
+      'Over 10 years across medical devices, B2B products, and AI experiences.',
     askHeading: 'Ask about my work',
     prompt1: 'What kind of work does Alex do?',
     prompt2: 'Show me the AI work',

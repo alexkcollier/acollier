@@ -118,5 +118,13 @@
     .work-entry[data-variant='quick'] .work-entry__text {
       display: block;
     }
+
+    .work-entry[data-variant='quick'] .work-entry__title {
+      font-size: var(--text-sm);
+    }
+
+    .work-entry[data-variant='quick'] .work-entry__meta {
+      font-size: var(--text-xs);
+    }
   }
 }

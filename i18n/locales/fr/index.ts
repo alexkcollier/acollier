@@ -32,8 +32,10 @@ export default <LangSchema>{
     contact: 'Contact',
   },
   home: {
+    headline:
+      "Moi, c'est Alex. Je crée des produits d'IA et des systèmes de design.",
     intro:
-      'Je travaille à la jonction du design et du développement front-end.',
+      "Plus de 10 ans en appareils médicaux, produits B2B et expériences d'IA.",
     askHeading: 'Pose une question sur mon travail',
     prompt1: 'Quel genre de travail fait Alex ?',
     prompt2: 'Montre-moi les projets en IA',

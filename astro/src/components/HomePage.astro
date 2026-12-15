@@ -20,10 +20,6 @@ const prompts = [
   t(locale, 'home.prompt2'),
   t(locale, 'home.prompt3'),
 ];
-const tagline = t(locale, 'home.tag').replace(
-  '{0}',
-  t(locale, 'home.experienceType'),
-);
 ---
 
 <Base
@@ -37,7 +33,7 @@ const tagline = t(locale, 'home.tag').replace(
     data-agent-context="home"
   >
     <header class="home__intro">
-      <h1 class="home__tagline">{tagline}</h1>
+      <h1 class="home__tagline">{t(locale, 'home.headline')}</h1>
       <p class="home__blurb">{t(locale, 'home.intro')}</p>
     </header>
 

@@ -108,7 +108,7 @@ An outer shape is always rounder than what sits inside it.
 
 ### Icons
 
-Lucide, outline only, in the colour of the text beside them. Use an icon alone only when its meaning is widely understood, and always give it an accessible name. Don't use icons as decoration beside headings or list items.
+Lucide, outline only, in the colour of the text beside them. Use an icon alone only when its meaning is widely understood, and always give it an accessible name. Don't use icons as decoration beside headings or list items. The arrows on home's starter questions are the exception: they mark plain text as something to press.
 
 ## Layout
 
@@ -125,7 +125,7 @@ Lucide, outline only, in the colour of the text beside them. Use an icon alone o
 Three things in order: who Alex is, ask something, see the work.
 
 - The composer is the element to notice. It's the only thing that fills the full 48rem, and it has a sunken fill. The product piece draws the eye through colour, so keep it small and show one at a time.
-- Starter questions are plain muted text, not chips or cards.
+- Starter questions are plain muted text, each led by a small right arrow, not chips or cards.
 - Featured projects are quiet rows, and must be visible without using the chat or scrolling far, on every screen size ([D-019](./redesign/DECISIONS.md#d-019)).
 - Beside them is a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). Pointing at or focusing a project shows its piece. The list and the piece sit close together, centred at the foot of the page, and share their top and bottom edges. On phones there are only the rows.
 - A piece keeps the product's real content and layout, with the surrounding app left out. Don't shrink a screenshot, and don't abstract it into a generic chart. Its colours stay in `WorkPiece.css`.

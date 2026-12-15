@@ -50,7 +50,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-6);
-    margin-block: var(--space-4) 0;
+    margin-block: var(--space-2) 0;
 
     li {
       margin: 0;
@@ -60,7 +60,9 @@
   .home-ask__prompt {
     background: none;
     color: var(--color-text-muted);
+    display: flex;
     font-size: var(--text-sm);
+    gap: var(--space-2);
     padding: var(--space-1) 0;
     text-align: start;
 
@@ -72,16 +74,30 @@
     }
   }
 
+  /* As tall as a line of the text, so it stays level with the first one when
+     a question wraps. */
+  .home-ask__arrow {
+    block-size: 1lh;
+    fill: none;
+    flex-shrink: 0;
+    inline-size: 0.875rem;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+
   /* The quick links are tested and key for conversion: always visible
      without scrolling far. */
   .home__featured {
     display: grid;
 
     @container (width >= 704px) {
-      gap: var(--space-8);
+      gap: var(--space-6);
 
-      /* The piece at its drawn size, and the longest title beside it. */
-      grid-template-columns: 16rem 23rem;
+      /* The piece a little under its drawn size, with its labels still
+         readable, and the longest title beside it. */
+      grid-template-columns: 14rem 20rem;
       justify-content: center;
     }
   }
