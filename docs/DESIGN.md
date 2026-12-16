@@ -141,6 +141,7 @@ Three things in order: who Alex is, ask something, see the work.
 ### Case study
 
 - One reading column, with media out to the frame. No sidebar. The header is wider than the text (`--page-header`, 48rem), and both are centred.
+- Images have a caption under them, at the text's left edge. A round icon button in the corner marks them as something to enlarge; pressing anywhere on the image does it. The lightbox fits the image to the window, with only a close button above it. Pressing the image zooms in on that point, and dragging or scrolling moves around ([D-042](./redesign/DECISIONS.md#d-042)).
 - The header is the title, the summary, then the facts as label and value rows, with hairlines between them and none above or below. The facts aren't cards or tags.
 - It ends with links and the neighbouring projects. There's no button for the chat: the navbar has one, and a second at the foot wasn't useful.
 

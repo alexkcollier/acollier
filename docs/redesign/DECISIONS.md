@@ -329,3 +329,13 @@ Floating clear of every edge, the sheet was a big blob: the navbar pill's fill, 
 A flat version was mocked up beside it, with no surface at all and the conversation straight on the page in a 40rem column. Docked was the clear choice.
 
 Phones keep the floating sheet, and so does the panel on other pages.
+
+## D-042
+
+**2026-12-15: Lightboxes fill the window, then zoom, without a library.**
+
+The lightbox never enlarged an image past its own size, so "Click to zoom" often did little: several images didn't grow at all. An image now opens as large as the window allows. Pressing it zooms in on that point, to its full size or twice the fitted size, whichever is larger, and pressing again zooms out. Panning is the browser's own scrolling, plus dragging with a mouse. A close button replaces the line of instructions, and pressing beside the image still closes it.
+
+Captions are visible on the page. The lightbox had them too at first, but they only repeated the page, so there they just name the dialog for screen readers. They come from the alt text in the content, which was already written that way; the title, which says what the image is, becomes the alt text.
+
+PhotoSwipe and yet-another-react-lightbox were considered. Both are built for galleries and bring their own CSS and 12 to 17 KB of script, and the native dialog needed little more to do the same job. There are no previous and next buttons, because the images make sense beside their text.

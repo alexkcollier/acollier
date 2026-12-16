@@ -20,8 +20,9 @@ const MAX_IMAGE_HEIGHT = 704;
  * - The body's `h1` is dropped: the page header renders the title from
  *   frontmatter.
  * - `h2`–`h6` get their text wrapped in a link to their own id.
- * - Every `img` becomes the `ProseImg` lightbox: a button that opens a
- *   native `<dialog>` through invoker commands, so opening needs no script.
+ * - Every `img` becomes a figure with a caption and a lightbox: a button that
+ *   opens a native `<dialog>` through invoker commands, so opening needs no
+ *   script.
  *
  * Images written as raw HTML in the markdown get the lightbox too, as they
  * did under MDC, so raw `<img>` fragments are parsed into elements first.
@@ -31,7 +32,7 @@ const MAX_IMAGE_HEIGHT = 704;
  * to a section scrolls to where the section used to be.
  *
  * The locale comes from the file's path (`content/en/…` or `content/fr/…`),
- * so a French page falling back to English gets English hints with its
+ * so a French page falling back to English gets English labels with its
  * English text.
  */
 export function rehypeCaseStudy() {
@@ -64,7 +65,7 @@ export function rehypeCaseStudy() {
             node,
             `lightbox-${imageCount}`,
             locale,
-            await getImageSize(String(node.properties.src)),
+            await getSize(String(node.properties.src)),
           ),
         ];
       }
@@ -123,12 +124,6 @@ function fitHeight({ width, height }: Size, maxHeight: number): Size {
   };
 }
 
-async function getImageSize(src: string): Promise<Size | undefined> {
-  const size = await getSize(src);
-
-  return size && fitHeight(size, MAX_IMAGE_HEIGHT);
-}
-
 /**
  * Sizes a video from its poster. An inline `max-height` is applied here,
  * because a `width` attribute would otherwise hold the box at full width.
@@ -154,43 +149,115 @@ function anchor(id: string, children: ElementContent[]): Element {
   return element('a', { href: `#${id}` }, children);
 }
 
+/**
+ * An image with its caption, and the dialog that shows it as large as the
+ * window allows. `lib/lightbox.ts` adds zooming.
+ *
+ * In the content the alt text is written as a caption, and the title says
+ * what the image is, so they're used that way round here.
+ */
 function lightbox(
   img: Element,
   id: string,
   locale: Locale,
   size?: Size,
 ): Element {
-  const hintId = `${id}-hint`;
+  const captionId = `${id}-caption`;
+  const { alt, title, ...properties } = img.properties;
+  const caption = String(alt ?? '');
 
-  return element('div', { className: ['lightbox-wrapper'] }, [
+  return element('figure', { className: ['lightbox-wrapper'] }, [
     element(
       'button',
       {
         type: 'button',
         command: 'show-modal',
         commandfor: id,
-        ariaDescribedBy: [hintId],
+        className: ['lightbox-open'],
       },
       [
         element('img', {
-          ...img.properties,
-          className: ['lightbox__preview'],
-          ...size,
+          ...properties,
+          alt: title ?? caption,
+          ...(size && fitHeight(size, MAX_IMAGE_HEIGHT)),
         }),
-        element('small', { id: hintId, className: ['lightbox__hint'] }, [
-          text(t(locale, 'work.clickToZoom')),
+        element('span', { className: ['visually-hidden'] }, [
+          text(` ${t(locale, 'work.enlargeImage')}`),
+        ]),
+        element('span', { className: ['lightbox-open__icon'] }, [
+          // Lucide `maximize-2`
+          icon(['M15 3h6v6', 'm21 3-7 7', 'm3 21 7-7', 'M9 21H3v-6']),
         ]),
       ],
     ),
-    element('dialog', { id, className: ['lightbox'] }, [
-      element('img', {
-        ...img.properties,
-        className: ['lightbox__image'],
-        loading: 'lazy',
-      }),
-      text(` ${t(locale, 'work.clickAnywhereToClose')}`),
-    ]),
+    element('figcaption', { className: ['lightbox-caption'] }, [text(caption)]),
+    element(
+      'dialog',
+      { id, className: ['lightbox'], ariaLabelledBy: [captionId] },
+      [
+        element('div', { className: ['lightbox__bar'] }, [
+          element('div', { id: captionId, className: ['lightbox__caption'] }, [
+            text(caption),
+          ]),
+          element(
+            'button',
+            {
+              type: 'button',
+              command: 'close',
+              commandfor: id,
+              className: ['lightbox__close'],
+              ariaLabel: t(locale, 'work.closeImage'),
+            },
+            // Lucide `x`
+            [icon(['M18 6 6 18', 'm6 6 12 12'])],
+          ),
+        ]),
+        element('div', { className: ['lightbox__view'] }, [
+          element(
+            'button',
+            {
+              type: 'button',
+              className: ['lightbox__zoom'],
+              ariaLabel: t(locale, 'work.zoomImage'),
+              ariaPressed: 'false',
+            },
+            [
+              element('img', {
+                ...properties,
+                // The dialog is already named by the caption.
+                alt: '',
+                className: ['lightbox__image'],
+                draggable: 'false',
+                loading: 'lazy',
+                style:
+                  size &&
+                  `--image-ratio: ${size.width / size.height}; --image-width: ${size.width}px`,
+              }),
+            ],
+          ),
+        ]),
+      ],
+    ),
   ]);
+}
+
+/** An outline icon from Lucide, drawn like the ones in the components. */
+function icon(paths: string[]): Element {
+  return element(
+    'svg',
+    {
+      ariaHidden: 'true',
+      width: 18,
+      height: 18,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: '1.75',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+    },
+    paths.map((d) => element('path', { d })),
+  );
 }
 
 function element(

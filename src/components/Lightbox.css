@@ -1,8 +1,51 @@
-/* Ported from the Nuxt app's `components/content/ProseImg.vue`. The markup
-   comes from `lib/rehype-case-study.ts`. */
+/* Images in case studies, and the dialog each one opens. The markup comes from
+   `lib/rehype-case-study.ts`, and the zooming from `lib/lightbox.ts`. */
 @layer block {
   html:has(.lightbox[open]) {
     overflow-y: hidden;
+  }
+
+  .lightbox-wrapper {
+    margin-block: var(--space-12);
+  }
+
+  .lightbox-open {
+    background: none;
+    border-radius: var(--radius-md);
+    display: block;
+    margin-inline: auto;
+    padding: 0;
+    position: relative;
+  }
+
+  .lightbox-open__icon {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    display: flex;
+    inset-block-end: var(--space-3);
+    inset-inline-end: var(--space-3);
+    padding: var(--space-2);
+    position: absolute;
+    transition:
+      color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
+  }
+
+  .lightbox-open:hover .lightbox-open__icon {
+    background-color: var(--color-surface-raised-hover);
+    color: var(--color-text);
+  }
+
+  /* On the text column, whatever the width of the image. */
+  .lightbox-caption {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    margin-block-start: var(--space-3);
+    margin-inline: auto;
+    max-inline-size: var(--page-measure);
+    text-wrap: pretty;
   }
 
   .lightbox {
@@ -11,7 +54,6 @@
       overlay var(--duration-slowest) allow-discrete,
       opacity var(--duration-slowest), background-color var(--duration-slowest);
 
-    align-items: center;
     background: none;
     border: none;
     box-sizing: border-box;
@@ -21,18 +63,16 @@
     color-scheme: dark;
     display: flex;
     flex-direction: column;
-    font-weight: var(--font-weight-medium);
-    gap: var(--space-4);
     height: 100dvh;
     inset: 0;
-    justify-content: center;
-    margin: auto;
-    max-width: 100dvw;
+    margin: 0;
+    max-height: none;
+    max-width: none;
     overflow: hidden;
-    padding: var(--space-8);
+    padding: 0;
     position: fixed;
     transition: var(--base-transition);
-    width: 100dvw;
+    width: 100%;
 
     &::backdrop {
       backdrop-filter: blur(4px) brightness(60%);
@@ -60,32 +100,94 @@
     }
   }
 
-  .lightbox__preview {
-    margin-bottom: var(--space-1);
-    margin-top: 0;
+  .lightbox__bar {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    padding: var(--space-3) var(--space-4);
   }
 
-  .lightbox__hint {
-    font-family: var(--font-body);
-    font-size: var(--text-sm);
-    text-align: right;
+  /* Only names the dialog for screen readers, which works while it's hidden.
+     The page already shows the caption. */
+  .lightbox__caption {
+    display: none;
   }
 
-  .lightbox__image {
-    flex: 1 1 0;
-    max-width: 100%;
-    min-height: 0;
-    object-fit: scale-down;
-    width: 100%;
-  }
+  .lightbox__close {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    display: flex;
+    flex-shrink: 0;
+    padding: var(--space-2);
+    transition: background-color var(--duration-fast) ease-out;
 
-  .lightbox-wrapper {
-    margin-block: var(--space-12);
-
-    button {
-      display: block;
-      margin-inline: auto;
-      padding: 0;
+    &:hover {
+      background-color: var(--color-surface-raised-hover);
     }
+  }
+
+  /* What the image fits in, and scrolls in once it's zoomed. No scrollbars:
+     they would take room from the image as it zooms. */
+  .lightbox__view {
+    container-type: size;
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    /* No double tap to zoom, which would delay a single one. */
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+
+  /* Auto margins centre it without putting its start out of reach when it's
+     larger than the view, as centring with flexbox would. */
+  .lightbox__zoom {
+    background: none;
+    cursor: zoom-in;
+    display: block;
+    flex-shrink: 0;
+    margin: auto;
+    padding: 0;
+    user-select: none;
+  }
+
+  /* Two classes, to outweigh what `prose.css` sets on every image. */
+  .lightbox .lightbox__image {
+    --gutter: var(--space-8);
+    --fitted-width: min(
+      100cqi - var(--gutter),
+      (100cqb - var(--gutter)) * var(--image-ratio, 1)
+    );
+
+    /* Read by `lib/lightbox.ts`. */
+    --zoom-duration: var(--duration-slow);
+    --zoom-easing: var(--ease-standard);
+
+    filter: none;
+    inline-size: var(--fitted-width);
+    max-inline-size: none;
+  }
+}
+
+@layer exception {
+  .lightbox__view:has([aria-pressed='true']) {
+    overflow: auto;
+  }
+
+  .lightbox__zoom[aria-pressed='true'] {
+    cursor: grab;
+  }
+
+  .lightbox__view[data-dragging='true'] .lightbox__zoom {
+    cursor: grabbing;
+  }
+
+  /* Full size, or twice the fitted size where that's larger. */
+  .lightbox__zoom[aria-pressed='true'] .lightbox__image {
+    inline-size: max(var(--image-width, 0px), 2 * var(--fitted-width));
   }
 }

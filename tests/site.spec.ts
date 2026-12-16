@@ -327,6 +327,46 @@ test('pressing either side of a setting switches it', async ({ page }) => {
   await expect(page).toHaveURL(/\/fr\/a-propos\/$/);
 });
 
+test('images open to fill the window, zoom and close', async ({ page }) => {
+  await page.goto('/work/focus-recommendations/');
+
+  // Smaller than the window, so it has to grow.
+  const caption = 'Impact icons expressed magnitude and polarity';
+  const opener = page.getByRole('button', { name: 'Target icon variants' });
+  const inline = await opener.getByRole('img').boundingBox();
+  await opener.click();
+
+  const dialog = page.getByRole('dialog', { name: caption });
+  const image = dialog.locator('img');
+  const zoom = dialog.getByRole('button', { name: 'Zoom' });
+  const width = async () => (await image.boundingBox())?.width ?? 0;
+  await expect(dialog).toBeVisible();
+  const fitted = await width();
+  expect(fitted).toBeGreaterThan(inline?.width ?? Infinity);
+
+  await zoom.click();
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(width).toBeCloseTo(fitted * 2, 0);
+
+  // Dragging moves the image and doesn't zoom out.
+  const view = dialog.locator('.lightbox__view');
+  const scrollTop = () => view.evaluate((element) => element.scrollTop);
+  const start = await scrollTop();
+  await page.mouse.move(400, 400);
+  await page.mouse.down();
+  await page.mouse.move(400, 300, { steps: 4 });
+  await page.mouse.up();
+  expect(await scrollTop()).toBeCloseTo(start + 100, 0);
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+
+  await zoom.click();
+  await expect(zoom).toHaveAttribute('aria-pressed', 'false');
+
+  await dialog.getByRole('button', { name: 'Close image' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
