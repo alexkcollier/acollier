@@ -160,11 +160,9 @@
     visibility: hidden;
   }
 
-  /* On home it's a sheet over the page, whether or not the panel was left
-     open elsewhere. It's as wide as home, so it covers it exactly. */
+  /* On home it's a sheet over the page, as wide as home, so it covers it
+     exactly. */
   :root .default-layout[data-page='home'] .chat-panel[data-conversing='true'] {
-    display: flex;
-
     @media screen and (width > 960px) {
       inline-size: var(--home-width);
       inset-inline: 0;

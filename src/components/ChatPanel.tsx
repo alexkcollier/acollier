@@ -2,7 +2,9 @@ import { navigate } from 'astro:transitions/client';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import {
+  animateSheet,
   getAgentState,
+  isHome,
   isPhone,
   setChatOpen,
   setConversing,
@@ -41,36 +43,6 @@ interface Props {
 /** How close to the end still counts as being there. */
 const END_TOLERANCE = 24;
 
-const isHome = () => getAgentState().page?.kind === 'home';
-
-/**
- * Slides the conversation over home, or back off it (`ChatPanel.css`).
- * Resolves once `update` has run.
- */
-async function animateSheet(update: () => void) {
-  if (
-    !document.startViewTransition ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    update();
-
-    return;
-  }
-
-  const root = document.documentElement;
-  root.dataset.chatSliding = 'true';
-
-  const transition = document.startViewTransition(update);
-  // It rejects when skipped, by a navigation for example; nothing to do then.
-  const ignore = () => {};
-  transition.ready.catch(ignore);
-  transition.finished
-    .catch(ignore)
-    .finally(() => delete root.dataset.chatSliding);
-
-  await transition.updateCallbackDone;
-}
-
 /** Going to a section of the page already showing doesn't load anything. */
 function uncoverSamePage(href: string) {
   if (
@@ -86,10 +58,11 @@ function uncoverSamePage(href: string) {
  * `transition:persist`, so it, and any reply it is streaming, survives
  * client-side navigation.
  *
- * On home, a conversation slides over the page. Everywhere else it's a
- * floating panel that the navbar's chat button opens and closes: beside the
- * page on wide screens, where it starts open, and over it on phones. The styles decide which, from
- * the layout's `data-page`, so it changes in step with the page.
+ * The navbar's chat button opens and closes it. On home, it's a sheet that
+ * slides over the page once there's a conversation. Everywhere else it's a
+ * floating panel: beside the page on wide screens, where it starts open, and
+ * over it on phones. The styles decide which, from the layout's `data-page`,
+ * so it changes in step with the page.
  */
 export default function ChatPanel({ site, language, intro, labels }: Props) {
   const { isChatOpen } = useAgentState();
@@ -137,11 +110,11 @@ export default function ChatPanel({ site, language, intro, labels }: Props) {
   });
   const isConversing = messages.length > 0;
 
-  // `chat:open` (the navbar's button) opens the panel with the input focused.
+  // `chat:open` (the navbar's button) opens the chat with the input focused.
   useEffect(() => {
-    const open = () => {
-      // The input can't take focus until the panel is showing.
-      flushSync(() => toggleChat(true));
+    const open = async () => {
+      // The input can't take focus until the chat is showing.
+      await toggleChat(true);
       inputRef.current?.focus();
     };
 

@@ -28,6 +28,9 @@ export default {
     intro:
       'Over 10 years across medical devices, B2B products, and AI experiences.',
     askHeading: 'Ask about my work',
+    // {0} is the link to the Work page.
+    workLead: "Don't want to chat? Have a look at some of {0} instead.",
+    workLeadLink: 'my work',
     tag: "I'm Alex. I build {0} digital experiences.",
     experienceType: 'thoughtful',
   },
@@ -102,7 +105,7 @@ export default {
     retry: 'Try again',
     you: 'You',
     assistant: 'Assistant',
-    featuredWork: 'Or, jump straight to some of my work:',
+    featuredWork: 'Featured work',
     sidebarToggle: 'Toggle assistant',
   },
 };

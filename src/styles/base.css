@@ -43,7 +43,9 @@
     }
   }
 
+  /* Visited or not: without a colour here, browsers use their blue and purple. */
   a {
+    color: var(--color-link);
     text-decoration: none;
   }
 

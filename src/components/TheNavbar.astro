@@ -90,16 +90,16 @@ const links = [
         aria-hidden="true"
       ></span>
 
-      {/* Home is the chat, so it needs no button for it. */}
+      {/* On home it only shows once there's a conversation (`TheNavbar.css`). */}
       <div
         class="navbar__slot"
         data-slot="chat"
-      >{path !== home && (
-          <ChatToggle
-            client:load
-            label={t(locale, 'chat.assistant')}
-          />
-        )}</div>
+      >
+        <ChatToggle
+          client:load
+          label={t(locale, 'chat.assistant')}
+        />
+      </div>
 
       <SettingsMenu
         client:load

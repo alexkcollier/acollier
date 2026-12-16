@@ -37,6 +37,8 @@ export default <LangSchema>{
     intro:
       "Plus de 10 ans en appareils médicaux, produits B2B et expériences d'IA.",
     askHeading: 'Pose une question sur mon travail',
+    workLead: 'Pas envie de clavarder ? Jette plutôt un œil à {0}.',
+    workLeadLink: 'mes projets',
     tag: "Moi, c'est Alex. Je donne forme aux expériences {0}.",
     experienceType: 'réfléchies',
   },
@@ -111,7 +113,7 @@ export default <LangSchema>{
     retry: 'Réessayer',
     you: 'Tu',
     assistant: 'Assistant',
-    featuredWork: 'Ou, vas directement à mes projets :',
+    featuredWork: 'Projets en vedette',
     sidebarToggle: "Afficher ou masquer l'assistant",
   },
 };

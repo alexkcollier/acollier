@@ -1,20 +1,32 @@
+import { getAgentState, isHome, subscribe } from './agent-store';
+
 /**
- * Grows and shrinks the navbar pill as its contents change between pages: the
- * chat button, which home doesn't have, and the section menu, which only case
- * studies have. `TheNavbar.astro` gives each a slot that's empty elsewhere.
+ * Grows and shrinks the navbar pill as its contents change: the section menu,
+ * which only case studies have, and the chat button, which home only shows
+ * once there's a conversation. `TheNavbar.astro` gives each a slot.
  *
- * Each page brings its own navbar, so what's leaving has no element on the new
- * page to animate. A copy of it goes into the new page's empty slot, and is
- * removed once it has shrunk away.
+ * Each page brings its own navbar, so a section menu that's leaving has no
+ * element on the new page to animate. A copy of it goes into the new page's
+ * empty slot, and is removed once it has shrunk away. The chat button is on
+ * every page, and the styles hide it.
  */
 
 const SLOT = '.navbar__slot';
+
+const CHAT_SLOT = `${SLOT}[data-slot="chat"]`;
+
+/** Matches the rule in `TheNavbar.css`. */
+const hidesChat = (doc: Document) =>
+  !getAgentState().isConversing && !!doc.querySelector('[data-page="home"]');
 
 const slotsIn = (doc: Document) =>
   [...doc.querySelectorAll<HTMLElement>(SLOT)].map((el) => ({
     el,
     // A copy still on its way out doesn't count.
-    isFilled: el.childElementCount > 0 && el.dataset.motion !== 'leave',
+    isFilled:
+      el.childElementCount > 0 &&
+      el.dataset.motion !== 'leave' &&
+      !(el.matches(CHAT_SLOT) && hidesChat(doc)),
   }));
 
 /** A slot's contents as plain markup: a copied island would hydrate again. */
@@ -41,7 +53,11 @@ function markSlots(from: Document, to: Document) {
     }
 
     if (isFilled) {
-      target.el.replaceChildren(...copyContents(el));
+      if (!target.el.childElementCount) {
+        target.el.replaceChildren(...copyContents(el));
+        target.el.dataset.copied = 'true';
+      }
+
       target.el.inert = true;
     }
 
@@ -81,7 +97,11 @@ async function animateSlot(slot: HTMLElement) {
   }
 
   if (isLeaving) {
-    slot.replaceChildren();
+    if (slot.dataset.copied) {
+      slot.replaceChildren();
+      delete slot.dataset.copied;
+    }
+
     slot.inert = false;
     slot.getAnimations().forEach((animation) => animation.cancel());
   }
@@ -100,4 +120,25 @@ document.addEventListener('astro:after-swap', () => {
   document
     .querySelectorAll<HTMLElement>(`${SLOT}[data-motion]`)
     .forEach(animateSlot);
+});
+
+// On home the chat button comes and goes with the conversation. Only along with
+// the sheet: a saved conversation coming back on load isn't animated.
+let { isConversing } = getAgentState();
+
+subscribe(() => {
+  const wasConversing = isConversing;
+  ({ isConversing } = getAgentState());
+
+  const slot = document.querySelector<HTMLElement>(CHAT_SLOT);
+
+  if (
+    slot &&
+    isConversing !== wasConversing &&
+    isHome() &&
+    document.documentElement.dataset.chatSliding
+  ) {
+    slot.dataset.motion = isConversing ? 'enter' : 'leave';
+    animateSlot(slot);
+  }
 });

@@ -142,11 +142,11 @@ test('on home the conversation covers the page, then moves to the panel', async 
   const toggle = page.getByRole('button', { name: 'Assistant' });
   const heading = page.getByRole('heading', { level: 1 });
   const panel = page.locator('.chat-panel');
-  await expect(toggle).toHaveCount(0);
+  await expect(toggle).toBeHidden();
 
   await ask(page, 'where am I?');
   await expect(heading).toBeHidden();
-  await expect(toggle).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const reply = page.getByRole('textbox', { name: 'Ask about my work' });
   await expect(reply).toBeFocused();
   await expect(reply).toHaveAttribute('placeholder', 'Reply');
@@ -159,12 +159,61 @@ test('on home the conversation covers the page, then moves to the panel', async 
 
   await page.getByRole('link', { name: 'Home' }).click();
   await expect(panel).toHaveCSS('width', '768px');
-  // The button's copy animates out, then leaves nothing behind.
-  await expect(page.locator('[data-slot="chat"]')).toBeEmpty();
   await page.getByRole('button', { name: 'New conversation' }).click();
   await expect(heading).toBeVisible();
   await expect(panel).toBeHidden();
   await expect(page.locator('.home .composer__input')).toBeFocused();
+  await expect(toggle).toBeHidden();
+});
+
+test('closing the conversation on home shows the work', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Assistant' });
+  const heading = page.getByRole('heading', { level: 1 });
+  const panel = page.locator('.chat-panel');
+  const composer = page.locator('.home .composer__input');
+  const projects = page.locator('.home__card a');
+
+  await ask(page, 'where am I?');
+  await expect(lastReply(page)).toHaveText(/page:home/);
+
+  await toggle.click();
+  await expect(panel).toBeHidden();
+  await expect(heading).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(composer).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-work-arriving',
+    'true',
+  );
+  await expect(page.locator('.home__lead')).toBeInViewport();
+  await expect(projects).toHaveCount(3);
+  for (const link of await projects.all()) {
+    await expect(link).toBeInViewport();
+  }
+
+  await toggle.click();
+  await expect(heading).toBeHidden();
+  await expect(
+    page.getByRole('textbox', { name: 'Ask about my work' }),
+  ).toBeFocused();
+  await expect(messages(page)).toHaveCount(2);
+
+  // Closed, it stays closed from page to page. The work only animates in once.
+  await toggle.click();
+  await expect(heading).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-work-arriving');
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect(panel).toBeHidden();
+  await page.getByRole('link', { name: 'Home' }).click();
+  await expect(heading).toBeVisible();
+  await expect(composer).toBeHidden();
+
+  // Starting over brings back the composer.
+  await toggle.click();
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await expect(composer).toBeFocused();
 });
 
 test('a new conversation in the panel keeps it open', async ({ page }) => {

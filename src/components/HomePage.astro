@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { t, type Locale } from '../lib/i18n';
+import { t, workPath, type Locale } from '../lib/i18n';
 import { questionsForPage } from '../lib/questions';
 import { getWorkPages } from '../lib/work';
 import HomeAsk from './HomeAsk';
@@ -16,6 +16,7 @@ const { locale } = Astro.props;
 const featured = (await getWorkPages(locale)).filter(
   ({ entry }) => entry.data.tier === 'featured',
 );
+const [beforeLink, afterLink] = t(locale, 'home.workLead').split('{0}');
 ---
 
 <Base
@@ -52,6 +53,9 @@ const featured = (await getWorkPages(locale)).filter(
       >
         {t(locale, 'chat.featuredWork')}
       </h2>
+
+      {/* Not in the heading: the fan hides this, link and all. */}
+      <p class="home__lead">{beforeLink}<a class="link" href={workPath[locale]}>{t(locale, 'home.workLeadLink')}</a>{afterLink}</p>
 
       <div class="home__stage">
         <ul class="home__projects list-bare">

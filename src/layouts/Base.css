@@ -64,9 +64,10 @@
 }
 
 @layer exception {
-  /* A conversation covers home (`ChatPanel.css`), so nothing under it can be
-     seen or reached. */
-  .default-layout[data-page='home']:has(.chat-panel[data-conversing='true'])
+  /* An open conversation covers home (`ChatPanel.css`), so nothing under it can
+     be seen or reached. */
+  :root[data-chat='open']
+    .default-layout[data-page='home']:has(.chat-panel[data-conversing='true'])
     .content
     > main {
     display: none;
