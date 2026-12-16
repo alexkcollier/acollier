@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import '../styles/prose.css';
 import Base from '../layouts/Base.astro';
-import { formatPeriod, t, type Locale, type MessageKey } from '../lib/i18n';
+import { contactPath, formatPeriod, t, type Locale, type MessageKey } from '../lib/i18n';
 import {
   getAlternateHref,
   getNeighbours,
@@ -89,6 +89,15 @@ const facts = [
     <div class="nuxt-content case-study__body">
       <Content />
     </div>
+
+    <p class="case-study__contact">
+      <a
+        class="link"
+        href={contactPath[locale]}
+      >
+        {t(locale, 'common.contact')}
+      </a>
+    </p>
 
     <footer class="case-study__footer">
       {

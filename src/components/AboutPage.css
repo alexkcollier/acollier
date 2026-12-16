@@ -16,10 +16,14 @@
     text-wrap: pretty;
   }
 
+  /* Two equal columns, filled downwards: contact and résumé, then profiles. */
   .about__links {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: var(--space-2) var(--space-6);
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, auto);
+    justify-items: start;
     margin: 0;
   }
 

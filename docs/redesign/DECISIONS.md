@@ -355,3 +355,11 @@ An A on the fanned cards from home was built first, but the cards aren't a motif
 In light, the sunken grey fill under a dark focus border looked muddy. The fill is now white there; dark keeps its fill, which was already lighter than the page. The focus border drops to the middle grey in both themes, the quietest step that still clears 3:1. Contact fields share it, which fixes theirs being too faint, and take the composer's corners, lighter fill and border-only focus.
 
 The send button always has a grey fill, one step stronger once there's something to send. Its icon is the starter questions' right arrow instead of a bent one. A black button stays ruled out.
+
+## D-045
+
+**2026-12-16: Contact stays on About, and other pages link to it.**
+
+Only the assistant's replies linked to the contact form, so a visitor had to open About and scroll to its foot to find it. "Get in touch" now leads there from the end of each case study, above the footer's hairline, and from the top of About. A link in home's intro was tried and dropped.
+
+A separate contact page was considered again (D-016 merged it into About). It would mainly earn a place in the navbar, which is already full on phones, and would hold only three fields.

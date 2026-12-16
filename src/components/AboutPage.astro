@@ -2,7 +2,7 @@
 // The About page's prose copy of the résumé (D-012).
 import workExperience from '../data/work-experience';
 import Base from '../layouts/Base.astro';
-import { t, type Locale } from '../lib/i18n';
+import { contactPath, t, type Locale } from '../lib/i18n';
 import ContactForm from './ContactForm';
 import './AboutPage.css';
 
@@ -36,6 +36,12 @@ const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact
       <div>
         <p class="about__blurb">{t(locale, 'about.blurb')}</p>
         <p class="about__links">
+          <a
+            class="link"
+            href={contactPath[locale]}
+          >
+            {t(locale, 'common.contact')}
+          </a>
           <a
             class="link"
             href={resumeHref}

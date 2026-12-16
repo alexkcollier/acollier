@@ -327,6 +327,15 @@ test('pressing either side of a setting switches it', async ({ page }) => {
   await expect(page).toHaveURL(/\/fr\/a-propos\/$/);
 });
 
+test('pages lead to the contact form', async ({ page }) => {
+  for (const path of ['/work/schedio/', '/about/']) {
+    await page.goto(path);
+    await page.getByRole('link', { name: 'Get in touch' }).click();
+    await expect(page).toHaveURL(/\/about\/#contact$/);
+    await expect(page.getByLabel('Email address')).toBeInViewport();
+  }
+});
+
 test('images open to fill the window, zoom and close', async ({ page }) => {
   await page.goto('/work/focus-recommendations/');
 

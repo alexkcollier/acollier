@@ -1,6 +1,12 @@
 import type { MarkdownHeading } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { aboutPath, homePath, workPath, type Locale } from './i18n';
+import {
+  aboutPath,
+  contactPath,
+  homePath,
+  workPath,
+  type Locale,
+} from './i18n';
 import type { CatalogEntry, SiteMap } from './references';
 
 export type WorkEntry = CollectionEntry<'work_en'> | CollectionEntry<'work_fr'>;
@@ -135,7 +141,7 @@ export async function getSiteMap(locale: Locale): Promise<SiteMap> {
       home: homePath[locale],
       work: workPath[locale],
       about: aboutPath[locale],
-      contact: `${aboutPath[locale]}#contact`,
+      contact: contactPath[locale],
     },
   };
 }
