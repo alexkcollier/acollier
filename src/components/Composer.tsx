@@ -114,8 +114,9 @@ export default function Composer({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="m15 17 5-5-5-5" />
-            <path d="M4 18v-2a4 4 0 0 1 4-4h12" />
+            {/* Lucide `arrow-right`, as on the starter questions */}
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
           </svg>
         </button>
       )}

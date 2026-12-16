@@ -124,7 +124,7 @@ Lucide, outline only, in the colour of the text beside them. Use an icon alone o
 
 Three things in order: who Alex is, ask something, see the work.
 
-- The composer is the element to notice. It's the only thing that fills the full 48rem, and it has a sunken fill. The product pieces only take their own colours when pointed at.
+- The composer is the element to notice. It's the only thing that fills the full 48rem, and it has a fill of its own: white in light, a step up from the page in dark. The product pieces only take their own colours when pointed at.
 - Starter questions are plain muted text, each led by a small right arrow, not chips or cards. Each has a specific answer in the content: a decision, a change of mind, a trade-off. They live in `src/lib/questions.ts`.
 - Featured projects are a small fan of three cards, tucked into the foot of the window on wide screens. Pointing near the fan lifts it, and pointing at a card raises and straightens that one. Phones have no fan before a conversation: the navbar's Work link leads to the same projects.
 - Each card holds a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). It's drawn in the site's greys until its card is pointed at, so that it doesn't compete with the composer.
@@ -154,7 +154,7 @@ Three things in order: who Alex is, ask something, see the work.
 
 - **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
 - **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
-- **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send. While a reply arrives, send becomes stop. Its placeholder becomes "Reply" once there's a conversation.
+- **Composer.** The same component on home and in the chat. It has a visible border at rest, which darkens a little on focus (lightens in dark), to just over the 3:1 it needs. The send button is a right arrow, like the starter questions', on a grey fill that steps up once there's something to send. While a reply arrives, send becomes stop. Its placeholder becomes "Reply" once there's a conversation.
 - **Messages.** The visitor's sit on the right, filled, with the large radius. The assistant's are plain text on the surface, with no bubble; headings in them become bold text. While one is on its way it says "Thinking…". One that stops early says why, in muted text, with "Try again" beside it. "New conversation" is an icon button under the composer, on home and in the panel alike, beside a line saying that conversations are logged. On home that line comes last, under the starter questions, never inside the composer.
 - **Open by default.** Beside the page on wide screens, until the visitor closes it; that choice is remembered across visits ([D-038](./redesign/DECISIONS.md#d-038)). On phones it covers the page, so it starts closed. It doesn't take focus unless the visitor opens it.
 - **Empty chat.** A heading and three questions, just above the composer, and nothing else ([D-034](./redesign/DECISIONS.md#d-034)). On a case study they're about that project; elsewhere, about the work.
@@ -184,7 +184,6 @@ Where the site doesn't follow this document yet. Remove each line as it's fixed.
 - [ ] Work thumbnails use `--shadow-float` and lift on hover (`WorkEntry.css`), and case study media has a drop shadow (`prose.css`). Both should be flat.
 - [ ] The section menu on case studies uses the medium radius (`ReadingCompanion.css`); menus use the large one.
 - [ ] `base.css` sets `label` in monospace.
-- [ ] Contact fields change their border on focus to a colour below 3:1. The focus ring still shows, so the border change can go.
 - [ ] `typography.css`, most of `forms.css`, and the button and arrow links in `elements.css` are unused leftovers from the old site, some with shapes that contradict this document.
 
 ## Review checklist

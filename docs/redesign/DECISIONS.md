@@ -347,3 +347,11 @@ PhotoSwipe and yet-another-react-lightbox were considered. Both are built for ga
 The old one was a headshot, which couldn't be made out at 16px. The new one is a lowercase a and a full stop, in Public Sans Bold and the site's greys. The letter is outlined, because a favicon can't load a font, and the full stop is round. It's an SVG that inverts with the system's dark mode, with an `.ico` for browsers that don't take one and a PNG for phones' home screens.
 
 An A on the fanned cards from home was built first, but the cards aren't a motif anywhere else. Also tried: a capital A, alone and over the navbar's dot; initials; the navbar pill; and a drawn face. An A beside a caret read as "AI", and an A made of two leaning cards looked like Anthropic's logo.
+
+## D-044
+
+**2026-12-16: The composer is lighter than the page, with a softer focus border (amends D-028).**
+
+In light, the sunken grey fill under a dark focus border looked muddy. The fill is now white there; dark keeps its fill, which was already lighter than the page. The focus border drops to the middle grey in both themes, the quietest step that still clears 3:1. Contact fields share it, which fixes theirs being too faint.
+
+The send button always has a grey fill, one step stronger once there's something to send. Its icon is the starter questions' right arrow instead of a bent one. A black button stays ruled out.
