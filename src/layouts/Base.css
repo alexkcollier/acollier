@@ -78,6 +78,14 @@
     display: none;
   }
 
+  /* Phones and tablets: pages other than home start further below the navbar.
+     Home keeps the shorter padding, because it's sized to fit the window. */
+  @media screen and (width <= 960px) {
+    .default-layout[data-page='inner'] .content {
+      padding-block-start: var(--space-36);
+    }
+  }
+
   /* Makes room for the open chat. The page still runs behind it, so full-width
      blocks and the scrollbar reach the window's edge. */
   @media screen and (width > 960px) {
