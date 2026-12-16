@@ -319,3 +319,13 @@ Open or closed is now one state on every page, home included, and on wide screen
 A round icon button floats beside the sheet, level with its top. A header across the sheet was tried first, but it held nothing else. The button does what the navbar's chat button does: closes the sheet and keeps the conversation. Focus goes to the navbar's button, which is still the only way back.
 
 Only the sheet on wide screens has it. On phones the sheet fills the page right under the navbar's button, and elsewhere the panel does the same, so that button is enough.
+
+## D-041
+
+**2026-12-15: The sheet on home is docked to the foot of the window (amends D-030).**
+
+Floating clear of every edge, the sheet was a big blob: the navbar pill's fill, border, shadow and round corners on a box nearly as tall as the window, and mostly empty in a short conversation. On wide screens it now runs off the foot of the window, with no border there and only its top corners rounded. Its width and the way it comes and goes are the same.
+
+A flat version was mocked up beside it, with no surface at all and the conversation straight on the page in a 40rem column. Docked was the clear choice.
+
+Phones keep the floating sheet, and so does the panel on other pages.
