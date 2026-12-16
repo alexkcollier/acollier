@@ -30,7 +30,10 @@ const [beforeLink, afterLink] = t(locale, 'home.workLead').split('{0}');
     data-agent-context="home"
   >
     <header class="home__intro">
-      <h1 class="home__tagline">{t(locale, 'home.headline')}</h1>
+      <h1 class="home__tagline">
+        {t(locale, 'home.headline')}{' '}
+        <span class="home__roles">{t(locale, 'home.headlineLine2')}</span>
+      </h1>
       <p class="home__blurb">{t(locale, 'home.intro')}</p>
     </header>
 

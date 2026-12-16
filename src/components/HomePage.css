@@ -54,6 +54,10 @@
     text-wrap: balance;
   }
 
+  .home__roles {
+    display: block;
+  }
+
   .home__blurb {
     color: var(--color-text-muted);
     font-size: var(--text-xl);

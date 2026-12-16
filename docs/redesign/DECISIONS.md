@@ -363,3 +363,17 @@ The send button always has a grey fill, one step stronger once there's something
 Only the assistant's replies linked to the contact form, so a visitor had to open About and scroll to its foot to find it. "Get in touch" now leads there from the end of each case study, above the footer's hairline, and from the top of About. A link in home's intro was tried and dropped.
 
 A separate contact page was considered again (D-016 merged it into About). It would mainly earn a place in the navbar, which is already full on phones, and would hold only three fields.
+
+## D-046
+
+**2026-12-16: Page titles are lowercase and end with a full stop.**
+
+Home now opens with "alex collier. / designer. builder." over a line on experience, also in lowercase, "ai" and "b2b" included. Work and About's titles follow, and so do their section headings. The line above home's projects is now just "here's some of my work.", with the link kept. The style picks up the favicon (D-043) and gives a plain typeface some character without adding anything to the page.
+
+The navbar's text is lowercase too, without the full stop, because its links are labels, not titles. That includes the current section on case studies, and the settings menu. The chat panel's heading is a title, so it gets the full stop.
+
+The contact form's labels and send button are lowercase, to match its heading, now just "get in touch." So are the links to it and to the résumé. The starter questions and the composer's placeholder are too, names included: under the chat's lowercase heading, the mix looked off. The questions are lowercased in CSS, so the message one sends keeps its capitals.
+
+Everything else keeps its capitals: body text, messages in the chat and the "Try again" beside them, names that only show in tooltips or to screen readers, and browser tab titles. So does "Links" at the foot of a case study, to keep the flow of the page.
+
+Case study titles, company names, LinkedIn and GitHub are proper names, so they keep their capitals. The French home title uses verbs, "je conçois. je construis.", because the nouns for "builder" are gendered.

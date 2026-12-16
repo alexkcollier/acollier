@@ -17,7 +17,6 @@ const dateRange = (start: string, end?: string) =>
   end
     ? `${start} ${t(locale, 'about.toDate')} ${end}`
     : `${start} ${t(locale, 'about.toPresentDate')}`;
-const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact.mainHeadingLine2')}`;
 ---
 
 <Base
@@ -109,7 +108,7 @@ const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact
       id="contact"
       class="about__section about__contact split"
     >
-      <h2 class="about__section-title">{contactHeading}</h2>
+      <h2 class="about__section-title">{t(locale, 'contact.mainHeading')}</h2>
       <ContactForm
         client:visible
         labels={{

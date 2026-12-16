@@ -54,7 +54,7 @@ test('a reply keeps streaming through navigation, back and forward', async ({
 
   // Navigate away as soon as the reply starts, mid-stream.
   await expect(lastReply(page)).toContainText('One more paragraph');
-  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'about', exact: true }).click();
   await expect(page).toHaveURL(/\/about\/$/);
 
   await expect(lastReply(page).locator('p')).toHaveCount(30, {
@@ -110,7 +110,7 @@ test('the chat starts open, and stays closed once it has been closed', async ({
 
   await toggle.click();
   await expect(input).toBeHidden();
-  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await page.getByRole('link', { name: 'work', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/$/);
   await expect(input).toBeHidden();
   await page.reload();
@@ -149,10 +149,10 @@ test('on home the conversation covers the page, then moves to the panel', async 
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const reply = page.getByRole('textbox', { name: 'Ask about my work' });
   await expect(reply).toBeFocused();
-  await expect(reply).toHaveAttribute('placeholder', 'Reply');
+  await expect(reply).toHaveAttribute('placeholder', 'reply');
   await expect(panel).toHaveCSS('width', '768px');
 
-  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'about', exact: true }).click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toHaveCSS('width', '352px');
   await expect(
@@ -209,7 +209,7 @@ test('closing the conversation on home shows the work', async ({ page }) => {
   await expect(toggle).toBeFocused();
   await expect(heading).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-work-arriving');
-  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'about', exact: true }).click();
   await expect(page).toHaveURL(/\/about\/$/);
   await expect(panel).toBeHidden();
   await page.getByRole('link', { name: 'Home' }).click();
@@ -241,11 +241,13 @@ test('an empty chat offers questions about the page', async ({ page }) => {
   const panel = page.locator('.chat-panel');
 
   await page.goto('/work/schedio/');
-  await expect(panel.getByRole('heading')).toHaveText('Ask about this project');
+  await expect(panel.getByRole('heading')).toHaveText(
+    'ask about this project.',
+  );
   await expect(panel.getByRole('button', { name: /Storybook/ })).toBeVisible();
 
   // It follows the visitor to the next page.
-  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'about', exact: true }).click();
   await panel.getByRole('button', { name: /Keatext/ }).click();
   await expect(messages(page)).toHaveCount(2);
   await expect(panel.locator('.chat-intro')).toHaveCount(0);
@@ -288,7 +290,7 @@ test('on phones the chat covers the page until you go somewhere', async ({
   await ask(page, 'where am I?');
   await expect(lastReply(page)).toBeVisible();
 
-  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await page.getByRole('link', { name: 'work', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/$/);
   await expect(log(page)).toBeHidden();
 });
