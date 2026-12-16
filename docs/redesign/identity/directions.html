@@ -1,0 +1,589 @@
+<title>acollier.ca Visual Identity</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..800;1,400&family=Shippori+Mincho:wght@500;600;700&family=Schibsted+Grotesk:wght@500..800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a quiet frame around three self-contained boards; each board pairs a
+     specimen (palette, type) with the same mock of the site, so only identity varies. */
+  :root {
+    /* The frame around the boards: neutral, slightly green-grey, out of the way. */
+    --frame-bg: #eeefec;
+    --frame-fg: #1c1d1b;
+    --frame-muted: #5c5e59;
+    --frame-line: #d6d8d3;
+
+    /* Direction tokens. Defaults are Washi's light values; each board overrides. */
+    --bg: #f4f4f0;
+    --surface: #fbfbf8;
+    --ink: #1d1d1b;
+    --muted: #63625b;
+    --line: #dedcd4;
+    --accent: #3d6b3c;
+    --accent-ink: #ffffff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px -8px rgb(0 0 0 / 12%);
+    --radius: 3px;
+    --radius-pill: 999px;
+    --font-head: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+    --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-meta: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --head-weight: 600;
+    --head-tracking: -0.01em;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --frame-bg: #121312;
+      --frame-fg: #e8e9e6;
+      --frame-muted: #a2a49f;
+      --frame-line: #2c2e2b;
+      --bg: #171716;
+      --surface: #1f1f1d;
+      --ink: #ecebe5;
+      --muted: #a5a49b;
+      --line: #34332f;
+      --accent: #8fb383;
+      --accent-ink: #10180f;
+      --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -10px rgb(0 0 0 / 70%);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --frame-bg: #121312;
+    --frame-fg: #e8e9e6;
+    --frame-muted: #a2a49f;
+    --frame-line: #2c2e2b;
+    --bg: #171716;
+    --surface: #1f1f1d;
+    --ink: #ecebe5;
+    --muted: #a5a49b;
+    --line: #34332f;
+    --accent: #8fb383;
+    --accent-ink: #10180f;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -10px rgb(0 0 0 / 70%);
+    color-scheme: dark;
+  }
+
+  /* ── Birch: Scandinavian. Cool birch-white, pine ink, soft generous shapes. ── */
+  .board[data-dir="birch"] {
+    --bg: #f1f3f1;
+    --surface: #ffffff;
+    --ink: #15201a;
+    --muted: #56625a;
+    --line: #d5dcd6;
+    --accent: #1f5a40;
+    --accent-ink: #ffffff;
+    --shadow: 0 1px 3px rgb(21 32 26 / 6%), 0 14px 32px -12px rgb(21 32 26 / 16%);
+    --radius: 14px;
+    --font-head: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --head-weight: 700;
+    --head-tracking: -0.03em;
+  }
+
+  /* ── Slate: quietly technical. Precise grid, mono metadata, olive-moss. ── */
+  .board[data-dir="slate"] {
+    --bg: #f2f3f2;
+    --surface: #fafbfa;
+    --ink: #1a1d1b;
+    --muted: #5a605c;
+    --line: #d4d8d5;
+    --accent: #4f6b2f;
+    --accent-ink: #ffffff;
+    --shadow: 0 1px 2px rgb(0 0 0 / 7%), 0 6px 18px -8px rgb(0 0 0 / 14%);
+    --radius: 6px;
+    --font-head: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-meta: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --head-weight: 650;
+    --head-tracking: -0.035em;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .board[data-dir="birch"] {
+      --bg: #111814; --surface: #18211c; --ink: #e6ece7; --muted: #9aa79e; --line: #2a352e;
+      --accent: #7fc4a0; --accent-ink: #0b1610;
+      --shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 14px 32px -12px rgb(0 0 0 / 70%);
+    }
+    :root:not([data-theme="light"]) .board[data-dir="slate"] {
+      --bg: #141615; --surface: #1b1e1c; --ink: #e7eae8; --muted: #9ca29e; --line: #2d322f;
+      --accent: #a8c47a; --accent-ink: #141615;
+      --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 22px -8px rgb(0 0 0 / 70%);
+    }
+  }
+
+  :root[data-theme="dark"] .board[data-dir="birch"] {
+    --bg: #111814; --surface: #18211c; --ink: #e6ece7; --muted: #9aa79e; --line: #2a352e;
+    --accent: #7fc4a0; --accent-ink: #0b1610;
+    --shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 14px 32px -12px rgb(0 0 0 / 70%);
+  }
+
+  :root[data-theme="dark"] .board[data-dir="slate"] {
+    --bg: #141615; --surface: #1b1e1c; --ink: #e7eae8; --muted: #9ca29e; --line: #2d322f;
+    --accent: #a8c47a; --accent-ink: #141615;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 22px -8px rgb(0 0 0 / 70%);
+  }
+
+  /* ── Frame ─────────────────────────────────────────────────────────── */
+  body {
+    background: var(--frame-bg);
+    color: var(--frame-fg);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    padding-block: 48px 96px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .frame {
+    display: grid;
+    gap: 40px;
+    margin-inline: auto;
+    max-width: 1240px;
+  }
+
+  .intro {
+    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    justify-content: space-between;
+  }
+
+  .intro h1 {
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+
+  .intro p {
+    color: var(--frame-muted);
+    margin: 0;
+    max-width: 62ch;
+  }
+
+  .theme-switch {
+    background: none;
+    border: 1px solid var(--frame-line);
+    border-radius: 999px;
+    color: var(--frame-fg);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    padding: 6px 16px;
+    transition: border-color 120ms ease-out;
+  }
+
+  .theme-switch:hover { border-color: var(--frame-muted); }
+
+  :focus-visible { outline: 2px solid var(--frame-muted); outline-offset: 2px; }
+
+  /* ── Board ─────────────────────────────────────────────────────────── */
+  .board {
+    background: var(--bg);
+    border-radius: 8px;
+    color: var(--ink);
+    display: grid;
+    gap: 40px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    padding: clamp(20px, 3vw, 40px);
+  }
+
+  @media (width <= 900px) {
+    .board { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .spec { display: grid; gap: 28px; align-content: start; }
+
+  .spec__name {
+    font-family: var(--font-head);
+    font-size: 2.25rem;
+    font-weight: var(--head-weight);
+    letter-spacing: var(--head-tracking);
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  .spec__idea { color: var(--muted); margin: 6px 0 0; max-width: 46ch; }
+
+  .swatches {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .swatch { display: grid; gap: 6px; font-size: 12px; }
+
+  .swatch__chip {
+    aspect-ratio: 3 / 2;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    max-width: 100%;
+  }
+
+  .swatch__label { color: var(--muted); font-family: var(--font-meta); line-height: 1.3; }
+  .swatch__label b { color: var(--ink); display: block; font-weight: 500; }
+
+  .specimen { border-top: 1px solid var(--line); display: grid; gap: 12px; padding-top: 20px; }
+
+  .specimen__head {
+    font-family: var(--font-head);
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem);
+    font-weight: var(--head-weight);
+    letter-spacing: var(--head-tracking);
+    line-height: 1.1;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .specimen__body { margin: 0; max-width: 60ch; }
+
+  .specimen__meta { color: var(--muted); font-family: var(--font-meta); font-size: 13px; margin: 0; }
+
+  .specimen__faces { color: var(--muted); font-size: 13px; margin: 0; }
+
+  /* ── Mock of the site, built from the board's tokens ───────────────── */
+  .mock {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: grid;
+    gap: 28px;
+    min-width: 0;
+    padding: 20px clamp(16px, 3vw, 32px) 28px;
+  }
+
+  .pill {
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 4px 16px;
+    justify-self: center;
+    padding: 6px 18px;
+  }
+
+  .pill__name { font-family: var(--font-head); font-weight: var(--head-weight); letter-spacing: var(--head-tracking); font-size: 15px; }
+  .pill__link { color: var(--muted); }
+  .pill__link[aria-current="page"] { color: var(--ink); }
+
+  .pill__ring {
+    align-items: center;
+    color: var(--muted);
+    display: inline-flex;
+    font-variant-numeric: tabular-nums;
+    gap: 6px;
+  }
+
+  .pill__ring svg { height: 14px; width: 14px; rotate: -90deg; }
+  .pill__ring circle { fill: none; stroke-width: 2.4; }
+
+  .hero h3 {
+    font-family: var(--font-head);
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+    font-weight: var(--head-weight);
+    letter-spacing: var(--head-tracking);
+    line-height: 1.1;
+    margin: 0 0 10px;
+    text-wrap: balance;
+  }
+
+  .hero p { color: var(--muted); font-size: 1.05rem; line-height: 1.5; margin: 0; max-width: 54ch; }
+
+  .facts { display: grid; gap: 6px; font-size: 13px; margin: 0; }
+  .facts div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 12px; }
+  .facts dt { color: var(--muted); font-family: var(--font-meta); }
+  .facts dd { margin: 0; }
+
+  .quick { display: grid; gap: 14px; }
+
+  .quick__label { color: var(--muted); font-size: 13px; margin: 0; }
+
+  .quick__list {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .quick__item { display: grid; gap: 4px; align-content: start; }
+
+  .quick__title {
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: var(--head-weight);
+    letter-spacing: var(--head-tracking);
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .quick__title:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+
+  .quick__summary { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0; }
+  .quick__meta { color: var(--muted); font-family: var(--font-meta); font-size: 12px; margin: 0; }
+
+  .chat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .chat__you {
+    background: var(--bg);
+    border-radius: var(--radius);
+    font-size: 14px;
+    justify-self: end;
+    margin: 0;
+    max-width: 80%;
+    padding: 8px 12px;
+  }
+
+  .chat__agent { font-size: 14px; margin: 0; }
+  .chat__agent a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+
+  .chat__form { display: flex; gap: 8px; }
+
+  .chat__input {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    color: var(--ink);
+    flex: 1;
+    font: inherit;
+    font-size: 14px;
+    min-width: 0;
+    padding: 8px 14px;
+  }
+
+  .button {
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-pill);
+    color: var(--accent-ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 18px;
+    transition: filter 120ms ease-out;
+  }
+
+  .button:hover { filter: brightness(1.12); }
+
+  .notes {
+    color: var(--frame-muted);
+    font-size: 14px;
+    margin: 0;
+    max-width: 70ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="frame">
+  <header class="intro">
+    <div>
+      <h1>Three directions for acollier.ca</h1>
+      <p>Each board shows the same pieces of the site in a different identity: palette, heading face, shape and elevation. All three keep Hanken Grotesk for body text, a moss-family accent, and the redesign's rules: clean but not sterile, no eyebrow labels or accent-bordered cards, quick and quiet motion.</p>
+    </div>
+    <button class="theme-switch" id="theme-switch" type="button">Switch to dark</button>
+  </header>
+
+  <section class="board" data-dir="washi" aria-labelledby="washi-name">
+    <div class="spec">
+      <div>
+        <h2 class="spec__name" id="washi-name">Washi</h2>
+        <p class="spec__idea">Japanese restraint. Paper-grey ground, sumi ink, a mincho serif for headings, near-square corners and lots of empty space. The accent appears once per screen.</p>
+      </div>
+      <ul class="swatches">
+        <li class="swatch"><span class="swatch__chip" style="background: var(--bg)"></span><span class="swatch__label"><b>Paper</b>ground</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--surface)"></span><span class="swatch__label"><b>Sheet</b>raised surface</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--ink)"></span><span class="swatch__label"><b>Sumi</b>text</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--muted)"></span><span class="swatch__label"><b>Ash</b>secondary text</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--accent)"></span><span class="swatch__label"><b>Moss</b>accent</span></li>
+      </ul>
+      <div class="specimen">
+        <p class="specimen__head">I'm Alex. I build thoughtful digital experiences.</p>
+        <p class="specimen__body">I work at the seam between design and frontend engineering, from token architecture and component libraries to conversational and agentic LLM interfaces.</p>
+        <p class="specimen__meta">Designer and primary frontend developer · Keatext · Jul 2025 – May 2026</p>
+        <p class="specimen__faces">Shippori Mincho headings · Hanken Grotesk text</p>
+      </div>
+    </div>
+    <div class="mock" aria-label="Washi applied to the site">
+      <nav class="pill" aria-label="Example navigation">
+        <span class="pill__name">Alex Collier</span>
+        <span class="pill__link" aria-current="page">Work</span>
+        <span class="pill__link">About</span>
+        <span class="pill__ring"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" stroke="var(--line)"/><circle cx="9" cy="9" r="7" stroke="var(--accent)" stroke-dasharray="44" stroke-dashoffset="26" stroke-linecap="round"/></svg>3/7 What I did</span>
+      </nav>
+      <div class="hero">
+        <h3>Agentic Analysis Report</h3>
+        <p>An LLM-generated written analysis of customer feedback, grounded in Keatext's NLP pipeline, with an agentic chat for querying the data.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Designer and primary frontend developer</dd></div>
+        <div><dt>Company</dt><dd>Keatext</dd></div>
+        <div><dt>Period</dt><dd>Jul 2025 – May 2026</dd></div>
+      </dl>
+      <div class="quick">
+        <p class="quick__label">Or, jump straight to some of my work:</p>
+        <ul class="quick__list">
+          <li class="quick__item"><a class="quick__title" href="#washi-name">Agentic Analysis Report</a><p class="quick__summary">An LLM-written CX report with an agentic chat.</p><p class="quick__meta">Keatext · 2025–2026</p></li>
+          <li class="quick__item"><a class="quick__title" href="#washi-name">Focus Recommendations</a><p class="quick__summary">Key driver analysis that tells CX teams where to focus.</p><p class="quick__meta">Keatext · 2022–2023</p></li>
+          <li class="quick__item"><a class="quick__title" href="#washi-name">Customizable Dashboard</a><p class="quick__summary">A drag-and-drop dashboard that became the app's front door.</p><p class="quick__meta">Keatext · 2021–2025</p></li>
+        </ul>
+      </div>
+      <div class="chat">
+        <p class="chat__you">Show me the AI work</p>
+        <p class="chat__agent">The clearest example is the <a href="#washi-name">Agentic Analysis Report</a>: an LLM-generated report with a chat for digging into the results.</p>
+        <form class="chat__form" onsubmit="event.preventDefault()"><input class="chat__input" id="washi-ask" aria-label="Ask about my work" placeholder="Ask about my work"><button class="button" type="submit">Send</button></form>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" data-dir="birch" aria-labelledby="birch-name">
+    <div class="spec">
+      <div>
+        <h2 class="spec__name" id="birch-name">Birch</h2>
+        <p class="spec__idea">Scandinavian warmth through shape, not colour. Cool birch-white, deep pine ink, a sturdy grotesk for headings, soft rounded surfaces with generous elevation.</p>
+      </div>
+      <ul class="swatches">
+        <li class="swatch"><span class="swatch__chip" style="background: var(--bg)"></span><span class="swatch__label"><b>Birch</b>ground</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--surface)"></span><span class="swatch__label"><b>Snow</b>raised surface</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--ink)"></span><span class="swatch__label"><b>Pine ink</b>text</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--muted)"></span><span class="swatch__label"><b>Lichen</b>secondary text</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--accent)"></span><span class="swatch__label"><b>Pine</b>accent</span></li>
+      </ul>
+      <div class="specimen">
+        <p class="specimen__head">I'm Alex. I build thoughtful digital experiences.</p>
+        <p class="specimen__body">I work at the seam between design and frontend engineering, from token architecture and component libraries to conversational and agentic LLM interfaces.</p>
+        <p class="specimen__meta">Designer and primary frontend developer · Keatext · Jul 2025 – May 2026</p>
+        <p class="specimen__faces">Schibsted Grotesk headings · Hanken Grotesk text</p>
+      </div>
+    </div>
+    <div class="mock" aria-label="Birch applied to the site">
+      <nav class="pill" aria-label="Example navigation">
+        <span class="pill__name">Alex Collier</span>
+        <span class="pill__link" aria-current="page">Work</span>
+        <span class="pill__link">About</span>
+        <span class="pill__ring"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" stroke="var(--line)"/><circle cx="9" cy="9" r="7" stroke="var(--accent)" stroke-dasharray="44" stroke-dashoffset="26" stroke-linecap="round"/></svg>3/7 What I did</span>
+      </nav>
+      <div class="hero">
+        <h3>Agentic Analysis Report</h3>
+        <p>An LLM-generated written analysis of customer feedback, grounded in Keatext's NLP pipeline, with an agentic chat for querying the data.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Designer and primary frontend developer</dd></div>
+        <div><dt>Company</dt><dd>Keatext</dd></div>
+        <div><dt>Period</dt><dd>Jul 2025 – May 2026</dd></div>
+      </dl>
+      <div class="quick">
+        <p class="quick__label">Or, jump straight to some of my work:</p>
+        <ul class="quick__list">
+          <li class="quick__item"><a class="quick__title" href="#birch-name">Agentic Analysis Report</a><p class="quick__summary">An LLM-written CX report with an agentic chat.</p><p class="quick__meta">Keatext · 2025–2026</p></li>
+          <li class="quick__item"><a class="quick__title" href="#birch-name">Focus Recommendations</a><p class="quick__summary">Key driver analysis that tells CX teams where to focus.</p><p class="quick__meta">Keatext · 2022–2023</p></li>
+          <li class="quick__item"><a class="quick__title" href="#birch-name">Customizable Dashboard</a><p class="quick__summary">A drag-and-drop dashboard that became the app's front door.</p><p class="quick__meta">Keatext · 2021–2025</p></li>
+        </ul>
+      </div>
+      <div class="chat">
+        <p class="chat__you">Show me the AI work</p>
+        <p class="chat__agent">The clearest example is the <a href="#birch-name">Agentic Analysis Report</a>: an LLM-generated report with a chat for digging into the results.</p>
+        <form class="chat__form" onsubmit="event.preventDefault()"><input class="chat__input" id="birch-ask" aria-label="Ask about my work" placeholder="Ask about my work"><button class="button" type="submit">Send</button></form>
+      </div>
+    </div>
+  </section>
+
+  <section class="board" data-dir="slate" aria-labelledby="slate-name">
+    <div class="spec">
+      <div>
+        <h2 class="spec__name" id="slate-name">Slate</h2>
+        <p class="spec__idea">The design engineer's notebook. Neutral slate, an olive-moss accent, Hanken carrying the headings at a heavier, tighter setting, and monospace for dates, roles and other facts.</p>
+      </div>
+      <ul class="swatches">
+        <li class="swatch"><span class="swatch__chip" style="background: var(--bg)"></span><span class="swatch__label"><b>Slate</b>ground</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--surface)"></span><span class="swatch__label"><b>Chalk</b>raised surface</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--ink)"></span><span class="swatch__label"><b>Graphite</b>text</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--muted)"></span><span class="swatch__label"><b>Pencil</b>secondary text</span></li>
+        <li class="swatch"><span class="swatch__chip" style="background: var(--accent)"></span><span class="swatch__label"><b>Olive</b>accent</span></li>
+      </ul>
+      <div class="specimen">
+        <p class="specimen__head">I'm Alex. I build thoughtful digital experiences.</p>
+        <p class="specimen__body">I work at the seam between design and frontend engineering, from token architecture and component libraries to conversational and agentic LLM interfaces.</p>
+        <p class="specimen__meta">Designer and primary frontend developer · Keatext · Jul 2025 – May 2026</p>
+        <p class="specimen__faces">Hanken Grotesk headings and text · JetBrains Mono facts</p>
+      </div>
+    </div>
+    <div class="mock" aria-label="Slate applied to the site">
+      <nav class="pill" aria-label="Example navigation">
+        <span class="pill__name">Alex Collier</span>
+        <span class="pill__link" aria-current="page">Work</span>
+        <span class="pill__link">About</span>
+        <span class="pill__ring"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" stroke="var(--line)"/><circle cx="9" cy="9" r="7" stroke="var(--accent)" stroke-dasharray="44" stroke-dashoffset="26" stroke-linecap="round"/></svg>3/7 What I did</span>
+      </nav>
+      <div class="hero">
+        <h3>Agentic Analysis Report</h3>
+        <p>An LLM-generated written analysis of customer feedback, grounded in Keatext's NLP pipeline, with an agentic chat for querying the data.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Designer and primary frontend developer</dd></div>
+        <div><dt>Company</dt><dd>Keatext</dd></div>
+        <div><dt>Period</dt><dd>Jul 2025 – May 2026</dd></div>
+      </dl>
+      <div class="quick">
+        <p class="quick__label">Or, jump straight to some of my work:</p>
+        <ul class="quick__list">
+          <li class="quick__item"><a class="quick__title" href="#slate-name">Agentic Analysis Report</a><p class="quick__summary">An LLM-written CX report with an agentic chat.</p><p class="quick__meta">Keatext · 2025–2026</p></li>
+          <li class="quick__item"><a class="quick__title" href="#slate-name">Focus Recommendations</a><p class="quick__summary">Key driver analysis that tells CX teams where to focus.</p><p class="quick__meta">Keatext · 2022–2023</p></li>
+          <li class="quick__item"><a class="quick__title" href="#slate-name">Customizable Dashboard</a><p class="quick__summary">A drag-and-drop dashboard that became the app's front door.</p><p class="quick__meta">Keatext · 2021–2025</p></li>
+        </ul>
+      </div>
+      <div class="chat">
+        <p class="chat__you">Show me the AI work</p>
+        <p class="chat__agent">The clearest example is the <a href="#slate-name">Agentic Analysis Report</a>: an LLM-generated report with a chat for digging into the results.</p>
+        <form class="chat__form" onsubmit="event.preventDefault()"><input class="chat__input" id="slate-ask" aria-label="Ask about my work" placeholder="Ask about my work"><button class="button" type="submit">Send</button></form>
+      </div>
+    </div>
+  </section>
+
+  <p class="notes">Directions can mix. For example, Washi's mincho headings with Birch's softer shapes, or Slate's monospace facts inside Washi's palette. Tell me which pieces you like and I'll combine them into one system.</p>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const button = document.getElementById('theme-switch');
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+
+  function isDark() {
+    return root.dataset.theme ? root.dataset.theme === 'dark' : prefersDark.matches;
+  }
+
+  function label() {
+    button.textContent = isDark() ? 'Switch to light' : 'Switch to dark';
+  }
+
+  button.addEventListener('click', () => {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    label();
+  });
+
+  prefersDark.addEventListener('change', label);
+  label();
+</script>

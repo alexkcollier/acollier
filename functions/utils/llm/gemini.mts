@@ -1,22 +1,36 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, type Interactions } from '@google/genai';
 import { reportError } from './../sentry.mts';
 import type {
   InteractionParams,
   InteractionResult,
+  Message,
 } from '../types/interaction.mts';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-export async function createGeminiInteraction({
-  messages,
-  systemInstruction,
-  previousInteractionId,
-  signal,
-}: InteractionParams): Promise<InteractionResult> {
+/** The conversation as Gemini's own steps, for when it doesn't hold it. */
+function toSteps(messages: Message[]): Interactions.Step[] {
+  return messages.map(({ role, content }) => ({
+    type: role === 'user' ? 'user_input' : 'model_output',
+    content: [{ type: 'text', text: content }],
+  }));
+}
+
+/**
+ * Starts a reply and waits for its first event, which carries its ID: the
+ * response's headers need it before any text arrives.
+ */
+async function start(
+  input: Interactions.InteractionCreateParamsStreaming['input'],
+  systemInstruction: string,
+  previousInteractionId?: string,
+) {
   const stream = await ai.interactions.create({
-    model: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash-lite',
-    input: messages.at(-1)!.content,
+    model: process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
+    input,
     stream: true,
+    // Keeps the conversation in AI Studio's logs, and lets the next message
+    // continue it by ID.
     store: true,
     system_instruction: systemInstruction,
     generation_config: {
@@ -28,51 +42,73 @@ export async function createGeminiInteraction({
     }),
   });
 
-  // The interaction ID is only available on the first SSE event
-  // (`interaction.created`), but response headers must be set before the body
-  // starts streaming. We consume that first event here so the ID is known
-  // before constructing the Response; the reader then continues from the
-  // second event onward inside the ReadableStream.
   const reader = stream.getReader();
-  const { value: createdEvent } = await reader.read();
+  const { value: event } = await reader.read();
 
-  const interactionId =
-    createdEvent?.event_type === 'interaction.created'
-      ? createdEvent.interaction.id
-      : '';
+  if (event?.event_type !== 'interaction.created') {
+    reader.cancel().catch(() => {});
 
-  const textStream = new ReadableStream<string>({
-    async start(controller) {
-      const onAbort = () => {
-        reader.cancel().catch(() => {});
-        controller.close();
-      };
+    throw new Error(
+      event?.event_type === 'error'
+        ? `Gemini: ${event.error?.message ?? 'unknown error'}`
+        : 'Gemini sent no interaction.',
+    );
+  }
 
-      signal?.addEventListener('abort', onAbort, { once: true });
+  return { reader, interactionId: event.interaction.id ?? '' };
+}
 
+export async function createGeminiInteraction({
+  messages,
+  systemInstruction,
+  previousInteractionId,
+  signal,
+}: InteractionParams): Promise<InteractionResult> {
+  const latest = messages.at(-1)!.content;
+  const startOver = () =>
+    start(
+      messages.length === 1 ? latest : toSteps(messages),
+      systemInstruction,
+    );
+
+  // Stored conversations expire. The browser always sends the whole one, so
+  // an ID Gemini no longer knows only means starting a new one from it.
+  const { reader, interactionId } = previousInteractionId
+    ? await start(latest, systemInstruction, previousInteractionId).catch(
+        async (error) => {
+          await reportError(error, 'chat/gemini/continue');
+
+          return startOver();
+        },
+      )
+    : await startOver();
+
+  async function* readText() {
+    const cancel = () => reader.cancel().catch(() => {});
+
+    signal?.addEventListener('abort', cancel, { once: true });
+
+    try {
       let chunk = await reader.read();
 
       while (!chunk.done) {
         const event = chunk.value;
 
         if (event.event_type === 'step.delta' && event.delta.type === 'text') {
-          controller.enqueue(event.delta.text);
+          yield event.delta.text;
         }
 
         if (event.event_type === 'error') {
-          await reportError(event.error, 'chat/gemini');
+          throw new Error(`Gemini: ${event.error?.message ?? 'unknown error'}`);
         }
 
         chunk = await reader.read();
       }
+    } finally {
+      signal?.removeEventListener('abort', cancel);
+      cancel();
+    }
+  }
 
-      signal?.removeEventListener('abort', onAbort);
-      controller.close();
-    },
-    cancel() {
-      reader.cancel().catch(() => {});
-    },
-  });
-
-  return { textStream, interactionId };
+  return { text: readText(), interactionId };
 }

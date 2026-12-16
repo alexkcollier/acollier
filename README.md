@@ -2,16 +2,18 @@
 
 > acollier.ca
 
-My portfolio site, built in Nuxt with Netlify functions. Content used by `@nuxt/content` and prompts for the chat function are stored in a dedicated content repo.
+My portfolio site, built in Astro and React with Netlify functions. Case studies and the assistant's prompts are stored in a dedicated content repo.
 
 ## Deploys
 
-Changes to `main` (protected) trigger production deploys. PRs will open branch deploy previews. There's also a webhook in the content repo to trigger deploys.
+Changes to `main` (protected) trigger production deploys. PRs open deploy previews. There's also a webhook in the content repo to trigger deploys.
+
+The build clones the content repo, so Netlify needs `CONTENT_REPO_URL`, `CONTENT_REPO_USER` and `CONTENT_REPO_TOKEN`.
 
 ## Requirements
 
 - [mise](https://mise.jdx.dev) (or any Node version manager that reads `.nvmrc`)
-- ollama (for local chat, `qwen2.5:1.5b` is a good small model for testing)
+- ollama (for local chat, optional)
 
 The Node version is pinned in `.nvmrc` and the pnpm version in `package.json`'s `packageManager` field. mise only reads them once enabled:
 
@@ -22,7 +24,7 @@ mise settings add idiomatic_version_file_enable_tools pnpm
 
 Packages allowed to run build scripts are listed under `allowBuilds` in `pnpm-workspace.yaml`.
 
-## Build Setup
+## Setup
 
 ```bash
 # install the pinned Node and pnpm versions
@@ -31,26 +33,14 @@ mise install
 # install dependencies
 pnpm install
 
-# dev server at localhost:3000, including Netlify functions (contact form, chat)
+# get the content, unless there's a checkout of it at ../acollier-content
+node --env-file=.env scripts/fetch-content.js
+
+# dev server at localhost:4321, including the functions
 pnpm dev
-
-# generate static project
-pnpm generate
 ```
 
-`@netlify/nuxt` runs the Netlify functions inside the Nuxt dev server and loads `.env` (plus the linked site's env vars, if the project is linked). For other Netlify CLI tasks, use the project's copy: `pnpm exec netlify <command>`.
-
-### Chat / LLM
-
-The chat function (`functions/chat.mts`) uses Google Gemini in production. Locally, you can swap to [Ollama](https://ollama.com) by setting environment variables in `.env`:
-
-```bash
-LOCAL_LLM_PROVIDER=ollama
-OLLAMA_MODEL=llama3.2        # defaults to llama3.2 if unset
-OLLAMA_BASE_URL=http://localhost:11434/v1  # defaults to this if unset
-```
-
-When `LOCAL_LLM_PROVIDER` is unset, the function falls back to Gemini and requires a `GEMINI_API_KEY`.
+See [`docs/site.md`](./docs/site.md) for the site's layout, its tests, and how to set up the chat locally.
 
 ### Encoding `.webm`
 

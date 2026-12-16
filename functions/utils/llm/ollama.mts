@@ -22,20 +22,23 @@ export async function createOllamaInteraction({
     {
       model: model,
       messages: [{ role: 'system', content: systemInstruction }, ...messages],
+      // Close to production's settings: steady, and no long thinking first.
+      reasoning_effort: 'none',
       stream: true,
+      temperature: 0.3,
     },
     { signal },
   );
 
-  const textStream = new ReadableStream<string>({
-    async start(controller) {
-      for await (const chunk of stream) {
-        const content = chunk.choices[0]?.delta?.content;
-        if (content) controller.enqueue(content);
-      }
-      controller.close();
-    },
-  });
+  async function* readText() {
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
 
-  return { textStream, interactionId: '' };
+      if (content) {
+        yield content;
+      }
+    }
+  }
+
+  return { text: readText(), interactionId: '' };
 }

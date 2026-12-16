@@ -1,0 +1,121 @@
+/**
+ * The whole `--color-*` namespace, and the `color-scheme` it resolves
+ * against. Split from `tokens.css` by kind, not subject: these are not
+ * constants but functions of runtime state, inert without the switch
+ * below. Ramps and dimensional scales stay there — including `--shadow-*`
+ * and `--focus-ring-*`, which reach back across for their colour.
+ *
+ * Unset `data-theme` is the pre-hydration state and follows the OS;
+ * `ColorSwitcher` stamps `:root` to pin a choice.
+ */
+@layer theme {
+  :root {
+    /* ── Surface scale ──────────────────────────────────────────────
+     *
+     * Depth, not elevation: each step moves away from the page, which is
+     * darker in light and lighter in dark. Steps are paired across themes
+     * by measured contrast, never by ramp step count — mirroring the count
+     * is what once put a surface and its border on the same grey.
+     *
+     * Three is the maximum, not a starting point: at `--color-surface-2`
+     * the weakest text is 4.97:1 (muted, light) and 4.51:1 (muted,
+     * dark). A fourth step drops text under 4.5:1. */
+    --color-surface: light-dark(var(--grey-50), var(--grey-900));
+    --color-surface-1: light-dark(var(--grey-100), var(--grey-800));
+    --color-surface-2: light-dark(var(--grey-200), var(--grey-700));
+
+    /* ── Surface roles ──────────────────────────────────────────────
+     *
+     * Vocabulary over the scale; components consume these, never the
+     * numbered steps. Panels sit level with the page. */
+    --color-surface-panel: var(--color-surface);
+
+    /* Only for what floats over the page: the navbar, menus and the chat.
+       Outside the depth scale, because it gets lighter in both themes. A
+       black shadow barely shows in dark, so the fill does the lifting. */
+    --color-surface-raised: light-dark(var(--grey-0), var(--grey-850));
+    --color-surface-raised-hover: light-dark(var(--grey-100), var(--grey-750));
+
+    /* The visitor's messages in the chat, which is itself raised. */
+    --color-surface-message: var(--color-surface-raised-hover);
+    --color-surface-sunken: var(--color-surface-1);
+    --color-surface-hover: var(--color-surface-2);
+    --color-surface-inset: var(--color-surface-2);
+    --color-surface-input: var(--color-surface-sunken);
+    --color-surface-input-focus: var(--color-surface);
+
+    /* Filled; its foreground is `--color-text-on-primary`. There is no
+       accent hue: the primary action is simply the strongest contrast on
+       the page, so it inverts with the theme. */
+    --color-surface-primary: light-dark(var(--grey-800), var(--grey-100));
+    --color-surface-primary-hover: light-dark(var(--grey-700), var(--grey-300));
+    --color-surface-error: light-dark(var(--red-100), var(--red-800));
+
+    /* ── Borders ────────────────────────────────────────────────────
+     *
+     * Ratio-matched to their surface at hairline weight (~1.6:1).
+     * `--color-border` covers `--color-surface` and `-1`; anything on
+     * `-2` needs `--color-border-strong` or it collides with its own fill
+     * in dark. That includes a block whose `:hover` lifts it to `-2`. */
+    --color-border: light-dark(var(--grey-300), var(--grey-700));
+    --color-border-strong: light-dark(var(--grey-400), var(--grey-600));
+
+    /* Below hairline contrast on purpose, for quiet rules inside a region. Never
+       the only thing separating a surface from the page. */
+    --color-border-subtle: light-dark(var(--grey-200), var(--grey-800));
+
+    /* The edge of a raised surface. The shadow carries it in light; in dark
+       it needs full hairline strength. */
+    --color-border-raised: light-dark(var(--grey-200), var(--grey-700));
+
+    /* Inputs sit on `-1`, so they take the standard border; focus steps
+       one further, 2.35:1 light, 2.58:1 dark. */
+    --color-border-input: var(--color-border);
+    --color-border-input-focus: light-dark(var(--grey-400), var(--grey-600));
+
+    /* ── Text ───────────────────────────────────────────────────────
+     *
+     * By emphasis, not by surface: every token here clears 4.5:1 on all
+     * three neutral surfaces in both themes, so there is no `on-surface`
+     * family to keep in sync. Only filled surfaces need `on-*`. */
+    --color-text: light-dark(var(--grey-700), var(--grey-200));
+
+    /* Headings. Body text sits a step softer, because full contrast is
+       tiring over long paragraphs. */
+    --color-text-strong: light-dark(var(--grey-900), var(--grey-50));
+    --color-text-muted: light-dark(var(--grey-600), var(--grey-400));
+    --color-text-error: light-dark(var(--red-600), var(--red-300));
+    --color-text-on-primary: light-dark(var(--grey-50), var(--grey-900));
+
+    /* Links are text-coloured, so the underline is what marks them. It
+       rests muted and takes the text's colour on hover. */
+    --color-link: var(--color-text);
+    --color-link-underline: var(--color-text-muted);
+
+    /* heavier in dark, where a soft black barely reads on a near-black
+       surface */
+    --color-shadow: light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 60%));
+
+    /* For wide, diffuse shadows, which read heavy at full strength. */
+    --color-shadow-soft: light-dark(rgb(0 0 0 / 8%), rgb(0 0 0 / 45%));
+
+    /* Same in both themes: a scrim dims what is behind it rather than
+       reading against it. */
+    --color-scrim: rgb(0 0 0 / 50%);
+    --color-scrim-subtle: rgb(0 0 0 / 20%);
+
+    /* Quieter than the text, so the ring doesn't compete with it.
+       6.2:1 light, 6.8:1 dark, over the 3:1 a focus indicator needs. */
+    --color-focus: light-dark(var(--grey-600), var(--grey-400));
+
+    color-scheme: light dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+}

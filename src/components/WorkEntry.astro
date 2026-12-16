@@ -1,0 +1,81 @@
+---
+import { formatPeriod, workPath, type Locale } from '../lib/i18n';
+import type { WorkEntry } from '../lib/work';
+import './WorkEntry.css';
+
+interface Props {
+  entry: WorkEntry;
+  locale: Locale;
+  /**
+   * Cards show the one-line description, never the full summary: that opens
+   * the case study itself.
+   *
+   * `feature`: image, description and facts (work index).
+   * `quick`: title and facts, filling its row (home's quick links).
+   * `compact`: one line (work index, archive tier).
+   */
+  variant: 'feature' | 'quick' | 'compact';
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { entry, locale, variant, headingLevel: Heading = 'h2' } = Astro.props;
+const { title, description, role, company, period, featureImage, featureImageAlt } =
+  entry.data;
+const href = `${workPath[locale]}${entry.id}/`;
+const companyAndPeriod = [company?.name, period && formatPeriod(period, locale)]
+  .filter(Boolean)
+  .join(' · ');
+const years =
+  period &&
+  [period.start, period.end ?? period.start]
+    .map((value) => value.slice(0, 4))
+    .filter((year, index, all) => all.indexOf(year) === index)
+    .join('–');
+---
+
+<article
+  class="work-entry"
+  data-variant={variant}
+>
+  {
+    variant === 'feature' && (
+      <img
+        class="work-entry__image"
+        src={featureImage}
+        alt={featureImageAlt ?? ''}
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  }
+
+  <div class="work-entry__text">
+    <Heading class="work-entry__title">
+      <a
+        class="work-entry__link"
+        href={href}
+      >
+        {title}
+      </a>
+    </Heading>
+
+    {variant === 'feature' && <p class="work-entry__summary">{description}</p>}
+
+    {
+      variant === 'feature' && (
+        <p class="work-entry__meta">
+          {role && <span>{role}</span>}
+          {companyAndPeriod && <span>{companyAndPeriod}</span>}
+        </p>
+      )
+    }
+
+    {
+      variant !== 'feature' && (
+        <p class="work-entry__meta">
+          {[company?.name, years].filter(Boolean).join(' · ')}
+        </p>
+      )
+    }
+  </div>
+</article>

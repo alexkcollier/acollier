@@ -1,0 +1,170 @@
+/**
+ * The constants: ramps and every dimensional scale. Values that vary by
+ * theme are the `--color-*` palette in `theme.css`.
+ *
+ * A ramp step is not a value to style with — reach for the palette. Ramps
+ * keep every step even when nothing consumes it; a designed palette is not
+ * dead code.
+ */
+@layer tokens {
+  :root {
+    /* ── Colour ramps ───────────────────────────────────────────────── */
+
+    --grey-0: #fff;
+    --grey-50: #f7f7f7;
+    --grey-100: #ededed;
+    --grey-200: #dedede;
+    --grey-300: #c6c6c6;
+    --grey-400: #a3a3a3;
+    --grey-500: #7d7d7d;
+    --grey-600: #5c5c5c;
+    --grey-700: #3a3a3a;
+    --grey-750: #303030;
+    --grey-800: #272727;
+    --grey-850: #212121;
+    --grey-900: #1b1b1b;
+    --red-100: #f7d9d6;
+    --red-300: #e59a93;
+    --red-600: #a3241b;
+    --red-800: #5e120c;
+
+    /* ── Focus ring ── dimensions; `--color-focus` is in `theme.css` ── */
+    --focus-ring-offset: 2px;
+    --focus-ring-width: 2px;
+
+    /* ── Typography ─────────────────────────────────────────────────── */
+
+    --font-body:
+      'Public Sans', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto,
+      oxygen, ubuntu, cantarell, 'Helvetica Neue', sans-serif;
+
+    /* Headings and the name in the navbar. The body face until a heading
+       face is chosen. */
+    --font-heading: var(--font-body);
+    --font-mono:
+      'JetBrains Mono', menlo, monaco, consolas, 'Liberation Mono',
+      'Courier New', monospace;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+
+    /* Display sizes scale with the viewport between a phone and a wide
+       screen, so headings keep their proportion to the page. */
+    --text-3xl: clamp(1.625rem, 1.4rem + 1vw, 2rem);
+    --text-4xl: clamp(2rem, 1.6rem + 1.8vw, 2.75rem);
+    --text-5xl: clamp(2.5rem, 1.8rem + 3vw, 3.75rem);
+    --leading-display: 1.08;
+    --leading-tight: 1.2;
+    --leading-snug: 1.4;
+    --leading-normal: 1.65;
+
+    /* Text sets at the face's own spacing; headings tighten as they grow. */
+    --tracking-heading: -0.01em;
+    --tracking-display: -0.025em;
+    --font-weight-light: 300;
+
+    /* Lighter than 400, which Public Sans draws dark at reading sizes. The
+       font is variable, so any value works. */
+    --font-weight-regular: 360;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* ── Spacing ────────────────────────────────────────────────────── */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --space-24: 6rem;
+    --space-36: 9rem;
+
+    /* ── Radius ─────────────────────────────────────────────────────── */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+
+    /* ── Elevation ──────────────────────────────────────────────────── */
+    --shadow-sm: 0 2px 8px var(--color-shadow);
+    --shadow-md: 0 2px 12px var(--color-shadow);
+
+    /* Floating elements: a tight contact shadow under a wide, soft lift. */
+    --shadow-float:
+      0 1px 2px var(--color-shadow-soft),
+      0 8px 24px -6px var(--color-shadow-soft);
+
+    /* ── Motion ─────────────────────────────────────────────────────
+     *
+     * Only the two curves actually in use are tokenised. Bare `ease` /
+     * `ease-out` stay keywords — do not finish the set. */
+    --duration-fast: 100ms;
+    --duration-base: 150ms;
+    --duration-slow: 200ms;
+    --duration-slower: 250ms;
+    --duration-slowest: 300ms;
+    --ease-emphasized: cubic-bezier(0.2, 0.6, 0.2, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* ── Breakpoints ────────────────────────────────────────────────
+     *
+     * Usable in declarations only: a query condition cannot read `var()`,
+     * having no element to resolve against, so queries hardcode these
+     * literals. Keep the two in sync by hand. */
+    --bp-sm: 480px;
+    --bp-md: 768px;
+    --bp-lg: 960px;
+    --bp-xl: 1200px;
+    --bp-xxl: 1440px;
+
+    /* ── Component tokens ── here because more than one sheet reads them ── */
+    --page-top-padding: var(--space-36);
+    --page-side-padding: var(--space-8);
+
+    /* The frame every page sits in, centred. It fits beside the open chat
+       at 1440px. */
+    --page-wide: 60rem;
+
+    /* Running text, about 75 characters a line. Case studies narrow the
+       whole page to it, and only their media takes the full frame. */
+    --page-measure: 40rem;
+
+    /* A case study's title, summary and facts, wider than its text. */
+    --page-header: 48rem;
+
+    /* Home, and the conversation that slides over it. */
+    --home-width: 48rem;
+
+    /* The chat on wide screens, where it floats beside the page. */
+    --chat-width: 22rem;
+
+    /* ── Stacking ───────────────────────────────────────────────────
+     *
+     * The navbar is deliberately top — it stays visible above any sheet,
+     * modal or scrim under it. */
+    --z-raised: 10;
+    --z-mask: 20;
+    --z-sticky: 30;
+    --z-scrim: 40;
+    --z-sheet: 50;
+    --z-modal: 60;
+    --z-nav: 70;
+
+    /* The navbar pill floats over the top padding. Less of it here, where
+       height is scarcer. */
+    @media screen and ((width <= 960px) or (height <= 800px)) {
+      --page-top-padding: var(--space-24);
+    }
+
+    @media screen and (width <= 480px) {
+      --page-side-padding: var(--space-4);
+    }
+  }
+}

@@ -3,11 +3,12 @@
 command = "pnpm dev"
 
 [build]
-command = "node scripts/fetch-prompts.js && pnpm generate"
+command = "node scripts/fetch-content.js && pnpm build"
 publish = "dist"
 
 [functions]
 directory = "functions"
 
 [functions."chat"]
+included_files = ["prompts/*.md"]
 timeout = 30

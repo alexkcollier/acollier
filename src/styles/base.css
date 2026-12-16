@@ -1,0 +1,74 @@
+@layer global {
+  html {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-body);
+
+    /* macOS thickens text by default; this draws the weight as designed. */
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-font-smoothing: antialiased;
+    font-weight: var(--font-weight-regular);
+    line-height: var(--leading-normal);
+    overflow-y: scroll;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  ::selection {
+    background: rgb(from var(--color-text-muted) r g b / 20%);
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-text-strong);
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-tight);
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  b,
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  li {
+    margin-bottom: var(--space-2);
+  }
+
+  input,
+  select,
+  textarea {
+    border-color: var(--color-border);
+    font-family: var(--font-body);
+  }
+
+  button {
+    border: none;
+    cursor: pointer;
+  }
+
+  label {
+    font-family: var(--font-mono);
+  }
+}

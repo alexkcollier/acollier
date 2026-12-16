@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, workPath, type Locale } from '../lib/i18n';
+import { getWorkPages } from '../lib/work';
+import WorkEntry from './WorkEntry.astro';
+import './WorkIndex.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const pages = await getWorkPages(locale);
+const archive = pages.filter(({ entry }) => entry.data.tier === 'archive');
+const main = pages.filter(({ entry }) => entry.data.tier !== 'archive');
+const other: Locale = locale === 'en' ? 'fr' : 'en';
+---
+
+<Base
+  locale={locale}
+  title={t(locale, 'work.metaTitle')}
+  description={t(locale, 'work.intro')}
+  alternateHref={workPath[other]}
+  questions="work"
+>
+  <main
+    class="work-index"
+    data-agent-context="work index"
+  >
+    <header class="work-index__header">
+      <h1 class="work-index__title">{t(locale, 'work.mainHeading')}</h1>
+      <p class="work-index__intro">{t(locale, 'work.intro')}</p>
+    </header>
+
+    <ol class="work-index__list list-bare">
+      {
+        main.map(({ entry }) => (
+          <li>
+            <WorkEntry
+              entry={entry}
+              locale={locale}
+              variant="feature"
+            />
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      archive.length > 0 && (
+        <section class="work-index__archive split">
+          <h2 class="work-index__archive-title">{t(locale, 'work.archive')}</h2>
+
+          <ol class="work-entry-rows list-bare">
+            {archive.map(({ entry }) => (
+              <li>
+                <WorkEntry
+                  entry={entry}
+                  locale={locale}
+                  variant="compact"
+                  headingLevel="h3"
+                />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+  </main>
+</Base>

@@ -1,0 +1,192 @@
+---
+// The global stylesheets. Import order is documentation only: the cascade order
+// comes from the layer statement inlined below.
+import '../styles/reset.css';
+import '../styles/tokens.css';
+import '../styles/theme.css';
+import '../styles/base.css';
+import '../styles/compositions.css';
+import '../styles/utilities.css';
+import '../styles/typography.css';
+import '../styles/elements.css';
+import '../styles/forms.css';
+import './Base.css';
+
+import { ClientRouter, fade } from 'astro:transitions';
+import layers from '../styles/layers.css?raw';
+import ChatPanel from '../components/ChatPanel';
+import type { ChatIntroContent } from '../components/ChatIntro';
+import type { Section } from '../components/ReadingCompanion';
+import TheNavbar from '../components/TheNavbar.astro';
+import { homePath, htmlLang, t, type Locale } from '../lib/i18n';
+import {
+  questionsForPage,
+  questionsForProject,
+  type QuestionPage,
+} from '../lib/questions';
+import { getSiteMap, keyOf, type WorkEntry } from '../lib/work';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  /** The same page in the other language. */
+  alternateHref: string;
+  /** A long read's sections, for the navbar's reading companion. */
+  sections?: Section[];
+  /** The case study this page is, for the empty chat. */
+  project?: WorkEntry;
+  /** Whose questions the empty chat offers, when it isn't a case study. */
+  questions?: QuestionPage;
+}
+
+const {
+  locale,
+  title,
+  description,
+  alternateHref,
+  sections,
+  project,
+  questions = 'home',
+} = Astro.props;
+const site = await getSiteMap(locale);
+const isHome = Astro.url.pathname === homePath[locale];
+
+// What the chat says before there's a conversation.
+const intro: ChatIntroContent = project
+  ? {
+      heading: t(locale, 'chat.askAboutPage'),
+      questions: questionsForProject(keyOf(project), locale),
+    }
+  : {
+      heading: t(locale, 'home.askHeading'),
+      questions: questionsForPage(questions, locale),
+    };
+
+// Netlify's name for a production deploy, so previews, tests and local builds
+// aren't counted. Google's tag notices page changes by itself, through the
+// browser's history.
+const analyticsId = process.env.CONTEXT === 'production' && 'G-G07YCE0VSK';
+
+// Layer order is fixed by the first statement the browser parses, so it is
+// inlined ahead of every stylesheet. See `layers.css`.
+const layerOrder = layers.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+
+// What has to be right at the first paint: a saved theme, and whether the chat
+// is open (`agent-store.ts` takes over from there). The client router replaces
+// the root element's attributes on every navigation, so this runs again after
+// each swap too (registered once; inline scripts can run again).
+const rootScript = `(function () {
+  function read(storage, key) {
+    try { return window[storage].getItem(key); } catch (e) { return null; }
+  }
+  function apply() {
+    var root = document.documentElement.dataset;
+    var theme = read('localStorage', 'theme');
+    if (theme === 'light' || theme === 'dark') root.theme = theme;
+    var isOpen = matchMedia('(width > 960px)').matches && read('localStorage', 'chat-collapsed') !== 'true';
+    root.chat = isOpen ? 'open' : 'closed';
+  }
+  apply();
+  if (!window.__rootOnSwap) {
+    window.__rootOnSwap = true;
+    document.addEventListener('astro:after-swap', apply);
+    // Hides the starter questions until a saved conversation replaces them.
+    if (/"role"/.test(read('sessionStorage', 'chat'))) document.documentElement.dataset.chatRestoring = 'true';
+  }
+})();`;
+---
+
+<!-- A quick cross-fade between pages; Astro's default is long enough to feel slow. -->
+<html
+  lang={htmlLang[locale]}
+  transition:animate={fade({ duration: '120ms' })}
+>
+  <head>
+    <style is:inline set:html={layerOrder} />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <script is:inline set:html={rootScript} />
+    {
+      analyticsId && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
+          />
+          <script
+            is:inline
+            set:html={`window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+gtag('js', new Date());
+gtag('config', '${analyticsId}');`}
+          />
+        </>
+      )
+    }
+    <ClientRouter />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
+    />
+  </head>
+  <body>
+    <div
+      class="default-layout"
+      data-page={isHome ? 'home' : 'inner'}
+    >
+      <TheNavbar
+        locale={locale}
+        alternateHref={alternateHref}
+        sections={sections}
+      />
+
+      <div class="default-layout__body">
+        <div class="content">
+          <slot />
+        </div>
+
+        <ChatPanel
+          client:load
+          transition:persist="chat"
+          site={site}
+          language={locale === 'en' ? 'English' : 'French'}
+          intro={intro}
+          labels={{
+            you: t(locale, 'chat.you'),
+            assistant: t(locale, 'chat.assistant'),
+            thinking: t(locale, 'chat.thinking'),
+            retry: t(locale, 'chat.retry'),
+            problems: {
+              stopped: t(locale, 'chat.stopped'),
+              failed: t(locale, 'chat.failed'),
+              tooFast: t(locale, 'chat.tooFast'),
+              tooLong: t(locale, 'chat.tooLong'),
+            },
+            composer: t(locale, 'home.askHeading'),
+            placeholder: t(locale, 'chat.placeholder'),
+            reply: t(locale, 'chat.reply'),
+            send: t(locale, 'chat.send'),
+            stop: t(locale, 'chat.stop'),
+            startOver: t(locale, 'chat.startOver'),
+            logged: t(locale, 'chat.logged'),
+            scrollToEnd: t(locale, 'chat.scrollToEnd'),
+          }}
+        />
+      </div>
+    </div>
+  </body>
+</html>

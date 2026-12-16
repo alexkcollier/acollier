@@ -1,0 +1,136 @@
+@layer block {
+  /* The reading layout: one column on the measure, under a wider header.
+     Both are centred. */
+  .case-study {
+    --page-size: var(--page-measure);
+  }
+
+  .case-study__header {
+    --header-size: min(var(--page-header), 100cqi);
+
+    inline-size: var(--header-size);
+    margin-block-end: var(--space-20);
+    margin-inline: calc(50% - var(--header-size) / 2);
+  }
+
+  .case-study__title {
+    font-size: var(--text-4xl);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+    margin-block: 0 var(--space-6);
+    text-wrap: balance;
+  }
+
+  .case-study__summary {
+    color: var(--color-text-muted);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    margin-block: 0;
+    text-wrap: pretty;
+  }
+
+  .case-study__notice {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    margin-block: var(--space-6) 0;
+  }
+
+  /* A quiet spec sheet: a narrow column of muted labels beside their
+     values, one fact per row, with rules only between them, like the projects on
+     home. */
+  .case-study__facts {
+    margin-block: var(--space-12) 0;
+  }
+
+  .case-study__fact {
+    display: grid;
+    gap: var(--space-1) var(--space-6);
+    grid-template-columns: 6rem 1fr;
+    padding-block: var(--space-3);
+
+    & + & {
+      border-block-start: 1px solid var(--color-border-subtle);
+    }
+
+    dt {
+      color: var(--color-text-muted);
+    }
+
+    dd {
+      margin: 0;
+    }
+
+    @media screen and (width <= 480px) {
+      column-gap: var(--space-4);
+      grid-template-columns: 5.5rem 1fr;
+    }
+  }
+
+  .case-study__outcomes {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+
+    li {
+      margin: 0;
+    }
+  }
+
+  .case-study__footer {
+    border-block-start: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    margin-block-start: var(--space-24);
+    padding-block-start: var(--space-16);
+  }
+
+  .case-study__section-title {
+    font-size: var(--text-xl);
+    margin-block: 0 var(--space-6);
+  }
+
+  .case-study__links {
+    margin: 0;
+  }
+
+  .case-study__neighbours {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: space-between;
+  }
+
+  .case-study__neighbour {
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .case-study__neighbour--next {
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  @keyframes case-study-arrive {
+    0%,
+    50% {
+      background-color: var(--color-surface-sunken);
+      box-shadow: 0 0 0 var(--space-2) var(--color-surface-sunken);
+    }
+  }
+}
+
+@layer exception {
+  /* The section a link led to, marked for a moment. The time is a rhythm of
+     its own, long enough to notice after the page has scrolled. */
+  .nuxt-content h2:target {
+    animation: case-study-arrive 2s var(--ease-standard);
+    border-radius: var(--radius-md);
+  }
+}

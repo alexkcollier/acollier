@@ -1,0 +1,99 @@
+@layer block {
+  .settings-menu__positioner {
+    z-index: var(--z-nav);
+  }
+
+  .settings-menu {
+    --settings-on: light-dark(var(--grey-0), var(--grey-700));
+
+    align-items: center;
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    display: grid;
+    gap: var(--space-2) var(--space-6);
+    grid-template-columns: auto auto;
+    padding: var(--space-3);
+    padding-inline-start: var(--space-4);
+    transition:
+      opacity var(--duration-fast) ease-out,
+      translate var(--duration-fast) ease-out;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .settings-menu__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* A segmented control: a sunken track, with a raised thumb that slides to
+     the option in effect. The whole track is one link or button. */
+  .settings-menu__control {
+    background-color: var(--color-surface-sunken);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    display: flex;
+    padding: 0.125rem;
+    position: relative;
+
+    &::before {
+      background-color: var(--settings-on);
+      block-size: 1.75rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 1px 2px var(--color-shadow-soft);
+      content: '';
+      inline-size: 2.5rem;
+      position: absolute;
+      transition: translate var(--duration-slow) var(--ease-standard);
+    }
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+
+  .settings-menu__option {
+    align-items: center;
+    block-size: 1.75rem;
+    display: flex;
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    inline-size: 2.5rem;
+    justify-content: center;
+
+    /* Over the thumb. */
+    position: relative;
+    transition: color var(--duration-slow) var(--ease-standard);
+  }
+
+  .settings-menu__icon {
+    block-size: 1rem;
+    fill: none;
+    inline-size: 1rem;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.75;
+  }
+}
+
+@layer exception {
+  .settings-menu__control[data-side='end']::before {
+    translate: 100%;
+  }
+
+  .settings-menu__option[data-on='true'] {
+    color: var(--color-text-strong);
+  }
+
+  /* Base UI marks these by presence (D-018). */
+  .settings-menu[data-starting-style],
+  .settings-menu[data-ending-style] {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}

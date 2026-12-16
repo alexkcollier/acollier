@@ -1,0 +1,160 @@
+---
+import { render } from 'astro:content';
+import '../styles/prose.css';
+import Base from '../layouts/Base.astro';
+import { formatPeriod, t, type Locale, type MessageKey } from '../lib/i18n';
+import {
+  getAlternateHref,
+  getNeighbours,
+  type WorkPageProps,
+} from '../lib/work';
+import './CaseStudy.css';
+import './Lightbox.css';
+
+interface Props extends WorkPageProps {
+  locale: Locale;
+}
+
+const { entry, isFallback, locale } = Astro.props;
+const { title, summary, role, company, period, outcomes, links } =
+  entry.data;
+const { Content, headings } = await render(entry);
+const alternateHref = await getAlternateHref(entry, locale);
+const { previous, next } = await getNeighbours(entry, locale);
+
+const sections = headings
+  .filter(({ depth }) => depth === 2)
+  .map(({ slug, text }) => ({ id: slug, title: text }));
+
+const facts = [
+  { label: t(locale, 'work.role'), value: role },
+  { label: t(locale, 'work.company'), value: company?.name },
+  { label: t(locale, 'work.period'), value: period && formatPeriod(period, locale) },
+].filter(({ value }) => value);
+---
+
+<Base
+  locale={locale}
+  title={title}
+  description={entry.data.description}
+  alternateHref={alternateHref}
+  sections={sections}
+  project={entry}
+>
+  <main
+    class="case-study"
+    data-agent-context="case study"
+  >
+    <header class="case-study__header">
+      <h1 class="case-study__title">{title}</h1>
+
+      {summary && <p class="case-study__summary">{summary}</p>}
+
+      {
+        isFallback && (
+          // Only French falls back, so only the French table has this key.
+          <p class="case-study__notice">
+            {t(locale, 'common.postTranslationMissing' as MessageKey)}
+          </p>
+        )
+      }
+
+      {
+        (facts.length > 0 || outcomes?.length) && (
+          <dl class="case-study__facts">
+            {facts.map(({ label, value }) => (
+              <div class="case-study__fact">
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+
+            {outcomes?.length && (
+              <div class="case-study__fact">
+                <dt>{t(locale, 'work.outcomes')}</dt>
+                <dd>
+                  <ul class="case-study__outcomes list-bare">
+                    {outcomes.map((outcome) => (
+                      <li>{outcome}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+        )
+      }
+    </header>
+
+    <div class="nuxt-content case-study__body">
+      <Content />
+    </div>
+
+    <footer class="case-study__footer">
+      {
+        links?.length && (
+          <section>
+            <h2 class="case-study__section-title">{t(locale, 'work.links')}</h2>
+
+            <ul class="case-study__links list-bare">
+              {links.map(({ href, title: linkTitle }) => (
+                <li>
+                  <a
+                    class="link"
+                    href={href}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {linkTitle} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        (previous || next) && (
+          <nav
+            class="case-study__neighbours"
+            aria-label={t(locale, 'navigation.work')}
+          >
+            {previous && (
+              <a
+                class="case-study__neighbour"
+                href={previous.href}
+                rel="prev"
+                aria-label={`${t(locale, 'work.previous')}: ${previous.title}`}
+              >
+                ← {previous.title}
+              </a>
+            )}
+            {next && (
+              <a
+                class="case-study__neighbour case-study__neighbour--next"
+                href={next.href}
+                rel="next"
+                aria-label={`${t(locale, 'work.next')}: ${next.title}`}
+              >
+                {next.title} →
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </footer>
+  </main>
+</Base>
+
+<script>
+  // Opening is declarative (invoker commands); closing on any click is not.
+  // Bundled scripts run once under the client router, so rebind per page.
+  document.addEventListener('astro:page-load', () =>
+    document
+      .querySelectorAll<HTMLDialogElement>('dialog.lightbox')
+      .forEach((dialog) =>
+        dialog.addEventListener('click', () => dialog.close()),
+      ),
+  );
+</script>

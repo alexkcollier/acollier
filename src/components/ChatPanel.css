@@ -1,0 +1,233 @@
+@layer block {
+  /* Floats over the page like the navbar pill, with the same fill, edge and
+     shadow. */
+  .chat-panel {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    position: fixed;
+    view-transition-name: chat-panel;
+    z-index: var(--z-sheet);
+
+    /* Phones: over the page, starting below the navbar, whose button closes
+       it again. */
+    @media screen and (width <= 960px) {
+      inset: var(--space-20) var(--page-side-padding) var(--space-4);
+    }
+
+    /* Wide screens: beside the page, which makes room for it (`Base.css`),
+       and under the pill (`TheNavbar.css` positions one over the other). */
+    @media screen and (width > 960px) {
+      inline-size: var(--chat-width);
+      inset-block: var(--space-24) var(--space-6);
+      inset-inline-end: var(--page-side-padding);
+    }
+  }
+
+  .chat-panel__log {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    /* Still there, so that the first message is announced. */
+    &:empty {
+      position: absolute;
+    }
+  }
+
+  /* Pulled in towards the composer, and the panel's edge. As tall with the
+     button as without it, so the composer doesn't move. */
+  .chat-panel__foot {
+    align-items: center;
+    display: flex;
+    gap: var(--space-4);
+    justify-content: space-between;
+    margin-block: calc(-1 * var(--space-2));
+    min-block-size: 2.25rem;
+    padding-inline-start: var(--space-2);
+  }
+
+  .chat-panel__logged {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .chat-panel__start-over {
+    background: none;
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    display: flex;
+    flex-shrink: 0;
+    padding: var(--space-2);
+    transition:
+      color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
+
+    &:hover {
+      background-color: var(--color-surface-raised-hover);
+      color: var(--color-text);
+    }
+  }
+
+  /* Takes no room of its own: the button sits over the end of the log. */
+  .chat-panel__scroll {
+    block-size: 0;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    z-index: var(--z-raised);
+  }
+
+  .chat-panel__scroll-button {
+    align-self: flex-end;
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text-muted);
+    display: flex;
+    padding: var(--space-2);
+    transition:
+      color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
+
+    &:hover {
+      background-color: var(--color-surface-raised-hover);
+      color: var(--color-text);
+    }
+  }
+
+  /* From the navbar's button, just above it. */
+  @keyframes chat-panel-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--space-2));
+    }
+  }
+
+  @keyframes chat-panel-out {
+    to {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--space-2));
+    }
+  }
+
+  @keyframes chat-sheet-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-6);
+    }
+  }
+
+  @keyframes chat-sheet-out {
+    to {
+      opacity: 0;
+      translate: 0 var(--space-6);
+    }
+  }
+}
+
+@layer exception {
+  /* `agent-store.ts` keeps this on the root element, and `Base.astro` sets it
+     before the first paint. Without JavaScript there's no chat to show. */
+  :root:not([data-chat='open'], [data-chat-toggling='closing']) .chat-panel {
+    display: none;
+  }
+
+  /* Only as the visitor opens or closes it, not as pages change. */
+  :root[data-chat-toggling='opening'] .chat-panel {
+    animation: chat-panel-in var(--duration-slow) var(--ease-emphasized);
+  }
+
+  :root[data-chat-toggling='closing'] .chat-panel {
+    animation: chat-panel-out var(--duration-slow) var(--ease-standard) forwards;
+    pointer-events: none;
+  }
+
+  :root[data-chat-restoring='true'] .chat-intro {
+    visibility: hidden;
+  }
+
+  /* On home it's a sheet over the page, whether or not the panel was left
+     open elsewhere. It's as wide as home, so it covers it exactly. */
+  :root .default-layout[data-page='home'] .chat-panel[data-conversing='true'] {
+    display: flex;
+
+    @media screen and (width > 960px) {
+      inline-size: var(--home-width);
+      inset-inline: 0;
+      margin-inline: auto;
+      padding: var(--space-6);
+    }
+  }
+
+  :root .default-layout[data-page='home'] .chat-panel[data-conversing='false'] {
+    display: none;
+  }
+
+  /* Only as the sheet comes and goes on home, not between pages. */
+  :root[data-chat-sliding='true'] {
+    &::view-transition-old(chat-panel),
+    &::view-transition-new(chat-panel) {
+      animation-duration: var(--duration-slow);
+      animation-timing-function: var(--ease-emphasized);
+    }
+
+    &::view-transition-old(chat-panel) {
+      animation-name: chat-sheet-out;
+    }
+
+    &::view-transition-new(chat-panel) {
+      animation-name: chat-sheet-in;
+    }
+  }
+
+  /* Going between home and another page, the sheet slides across to become the
+     panel, or back (`agent-store.ts`). The surface is drawn here, so it stays
+     whole while one layout fades out and then the other in, so their text
+     never overlaps. */
+  :root[data-chat-moving='true'] {
+    &::view-transition-group(chat-panel) {
+      animation-duration: var(--duration-slower);
+      animation-timing-function: var(--ease-standard);
+      background-color: var(--color-surface-raised);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      outline: 1px solid var(--color-border-raised);
+      outline-offset: -1px;
+    }
+
+    &::view-transition-image-pair(chat-panel) {
+      border-radius: var(--radius-lg);
+      overflow: clip;
+    }
+
+    &::view-transition-old(chat-panel),
+    &::view-transition-new(chat-panel) {
+      block-size: 100%;
+      object-fit: none;
+      object-position: right top;
+    }
+
+    &::view-transition-old(chat-panel) {
+      animation-duration: var(--duration-fast);
+    }
+
+    &::view-transition-new(chat-panel) {
+      animation-delay: var(--duration-base);
+      animation-duration: var(--duration-fast);
+    }
+  }
+}

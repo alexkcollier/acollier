@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, type Locale } from '../lib/i18n';
+import { questionsForPage } from '../lib/questions';
+import { getWorkPages } from '../lib/work';
+import HomeAsk from './HomeAsk';
+import WorkEntry from './WorkEntry.astro';
+import WorkPiece, { pieces } from './WorkPiece.astro';
+import './HomePage.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const featured = (await getWorkPages(locale)).filter(
+  ({ entry }) => entry.data.tier === 'featured',
+);
+---
+
+<Base
+  locale={locale}
+  title={t(locale, 'common.name')}
+  description={t(locale, 'about.blurb')}
+  alternateHref={locale === 'en' ? '/fr/' : '/'}
+>
+  <main
+    class="home"
+    data-agent-context="home"
+  >
+    <header class="home__intro">
+      <h1 class="home__tagline">{t(locale, 'home.headline')}</h1>
+      <p class="home__blurb">{t(locale, 'home.intro')}</p>
+    </header>
+
+    <HomeAsk
+      client:load
+      label={t(locale, 'home.askHeading')}
+      placeholder={t(locale, 'chat.placeholder')}
+      sendLabel={t(locale, 'chat.send')}
+      note={t(locale, 'chat.logged')}
+      questions={questionsForPage('home', locale)}
+    />
+
+    <section
+      class="home__featured"
+      aria-labelledby="home-featured"
+    >
+      <h2
+        id="home-featured"
+        class="visually-hidden"
+      >
+        {t(locale, 'chat.featuredWork')}
+      </h2>
+
+      <ul class="home__projects list-bare">
+        {
+          featured.map(({ entry }) => (
+            <li data-work={entry.data.translationKey ?? entry.id}>
+              <WorkEntry
+                entry={entry}
+                locale={locale}
+                variant="quick"
+                headingLevel="h3"
+              />
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="home__pieces">
+        {pieces.map((work) => <WorkPiece work={work} />)}
+      </div>
+    </section>
+  </main>
+</Base>

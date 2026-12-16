@@ -1,0 +1,91 @@
+/* Ported from the Nuxt app's `components/content/ProseImg.vue`. The markup
+   comes from `lib/rehype-case-study.ts`. */
+@layer block {
+  html:has(.lightbox[open]) {
+    overflow-y: hidden;
+  }
+
+  .lightbox {
+    --base-transition:
+      display var(--duration-slowest) allow-discrete,
+      overlay var(--duration-slowest) allow-discrete,
+      opacity var(--duration-slowest), background-color var(--duration-slowest);
+
+    align-items: center;
+    background: none;
+    border: none;
+    box-sizing: border-box;
+    color: var(--color-text);
+
+    /* Always a dark surface, whatever the page's theme. */
+    color-scheme: dark;
+    display: flex;
+    flex-direction: column;
+    font-weight: var(--font-weight-medium);
+    gap: var(--space-4);
+    height: 100dvh;
+    inset: 0;
+    justify-content: center;
+    margin: auto;
+    max-width: 100dvw;
+    overflow: hidden;
+    padding: var(--space-8);
+    position: fixed;
+    transition: var(--base-transition);
+    width: 100dvw;
+
+    &::backdrop {
+      backdrop-filter: blur(4px) brightness(60%);
+      background-color: var(--color-scrim);
+      transition: var(--base-transition);
+    }
+
+    &:not([open]) {
+      display: none;
+      opacity: 0;
+
+      &::backdrop {
+        background-color: transparent;
+      }
+    }
+
+    @starting-style {
+      &[open] {
+        opacity: 0;
+
+        &::backdrop {
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  .lightbox__preview {
+    margin-bottom: var(--space-1);
+    margin-top: 0;
+  }
+
+  .lightbox__hint {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    text-align: right;
+  }
+
+  .lightbox__image {
+    flex: 1 1 0;
+    max-width: 100%;
+    min-height: 0;
+    object-fit: scale-down;
+    width: 100%;
+  }
+
+  .lightbox-wrapper {
+    margin-block: var(--space-12);
+
+    button {
+      display: block;
+      margin-inline: auto;
+      padding: 0;
+    }
+  }
+}

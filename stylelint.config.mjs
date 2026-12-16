@@ -1,22 +1,7 @@
 /** @type {import('stylelint').Config} */
 export default {
   plugins: ['stylelint-order'],
-  // The `.css` glob would otherwise pick up generated build output
-  ignoreFiles: [
-    '**/node_modules/**',
-    '.output/**',
-    '.nuxt/**',
-    '.netlify/**',
-    'dist/**',
-  ],
-  extends: ['stylelint-config-standard', 'stylelint-config-recommended-vue'],
-  overrides: [
-    {
-      files: ['**/*.vue'],
-      customSyntax: 'postcss-html',
-    },
-  ],
-
+  extends: ['stylelint-config-standard'],
   rules: {
     'at-rule-empty-line-before': [
       'always',

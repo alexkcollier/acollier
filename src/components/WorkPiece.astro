@@ -1,0 +1,196 @@
+---
+import './WorkPiece.css';
+
+/**
+ * A piece of a featured product, redrawn at a readable size in the product's
+ * own colours. Decorative: the project's link sits beside it, so it is hidden
+ * from assistive tech. Labels stay in English in both locales, as they do in
+ * the case study screenshots.
+ *
+ * Every piece fills the same 368 × 192 frame to its edges, so they swap
+ * without anything moving.
+ */
+export const pieces = [
+  'agentic-analysis-report',
+  'focus-recommendations',
+  'customizable-dashboard',
+] as const;
+
+interface Props {
+  work: (typeof pieces)[number];
+}
+
+const { work } = Astro.props;
+
+const topics = [
+  { tone: 'strength', x: 290, y: 24, label: 'tool' },
+  { tone: 'strength', x: 238, y: 58, label: 'website' },
+  { tone: 'strength', x: 326, y: 54, label: 'live chat' },
+  { tone: 'neutral', x: 48, y: 152, label: 'feature' },
+  { tone: 'neutral', x: 124, y: 152, label: 'performance' },
+  { tone: 'neutral', x: 277, y: 152, label: 'integration' },
+];
+
+const heat = [
+  { label: 'Praise', counts: [150, 80, 120] },
+  { label: 'Problem', counts: [45, 130, 60] },
+  { label: 'Suggestion', counts: [30, 55, 45] },
+  { label: 'Question', counts: [20, 35, 30] },
+];
+
+/** Mentions a month, January to December. */
+const series = [
+  [80, 90, 110, 100, 130, 115, 140, 125, 105, 118, 134, 150],
+  [60, 75, 85, 90, 100, 95, 110, 105, 90, 95, 100, 115],
+  [50, 55, 65, 70, 80, 75, 90, 85, 75, 80, 85, 95],
+  [35, 40, 50, 55, 60, 55, 65, 60, 55, 60, 65, 75],
+];
+
+/** A smooth line through the counts, in a 148 × 92 plot. */
+function curve(counts: number[]): string {
+  const step = 148 / (counts.length - 1);
+  const y = (count: number) => 92 - ((count - 30) / 120) * 92;
+
+  return counts
+    .map((count, index) => {
+      const x = index * step;
+
+      return index === 0
+        ? `M0 ${y(count)}`
+        : `C${x - step / 2} ${y(counts[index - 1]!)} ${x - step / 2} ${y(count)} ${x} ${y(count)}`;
+    })
+    .join('');
+}
+
+const scores = [
+  { label: 'Promoters', share: '59%', people: 92 },
+  { label: 'Passives', share: '24%', people: 37 },
+  { label: 'Detractors', share: '17%', people: 27 },
+];
+---
+
+<svg
+  class="work-piece"
+  data-work={work}
+  viewBox="0 0 368 192"
+  aria-hidden="true"
+  lang="en"
+>
+  {
+    work === 'focus-recommendations' && (
+      <>
+        <rect class="work-piece__weakness" width="182" height="124" rx="6" />
+        <rect class="work-piece__strength" x="186" width="182" height="124" rx="6" />
+        <rect class="work-piece__neutral" y="128" width="182" height="64" rx="6" />
+        <rect class="work-piece__neutral" x="186" y="128" width="182" height="64" rx="6" />
+        <text class="work-piece__label" data-tone="weakness" x="91" y="112">
+          Key Weaknesses
+        </text>
+        <text class="work-piece__label" data-tone="strength" x="277" y="112">
+          Key Strengths
+        </text>
+        {topics.map(({ tone, x, y, label }) => (
+          <>
+            <circle class="work-piece__dot" data-tone={tone} cx={x} cy={y} r="4" />
+            <text class="work-piece__topic" data-tone={tone} x={x} y={y + 18}>
+              {label}
+            </text>
+          </>
+        ))}
+        <circle class="work-piece__dot" data-tone="weakness" cx="48" cy="20" r="5" />
+        <path class="work-piece__tooltip" d="M42 37L48 31L54 37Z" />
+        <rect class="work-piece__tooltip" x="12" y="36" width="188" height="52" rx="6" />
+        <text class="work-piece__tooltip-text" x="24" y="58">
+          <tspan class="work-piece__strong">login</tspan> has a highly negative
+          <tspan x="24" dy="18">impact on ratings</tspan>
+        </text>
+      </>
+    )
+  }
+
+  {
+    work === 'customizable-dashboard' && (
+      <>
+        <rect class="work-piece__slot" x="186" width="182" height="192" rx="6" />
+        <rect class="work-piece__panel" x="0.5" y="0.5" width="181" height="191" rx="6" />
+        <text class="work-piece__title" x="12" y="24">
+          Sentiment by topic
+        </text>
+        {heat.map(({ label, counts }, row) => (
+          <>
+            <text class="work-piece__text" x="12" y={61.5 + row * 35}>
+              {label}
+            </text>
+            {counts.map((count, column) => (
+              <>
+                <rect
+                  class="work-piece__heat"
+                  style={`--heat: ${Math.round((count / 150) * 100)}%`}
+                  x={89 + column * 27}
+                  y={40 + row * 35}
+                  width="26"
+                  height="34"
+                />
+                <text
+                  class="work-piece__count"
+                  data-strong={count / 150 > 0.55}
+                  x={102 + column * 27}
+                  y={61 + row * 35}
+                >
+                  {count}
+                </text>
+              </>
+            ))}
+          </>
+        ))}
+        <g transform="translate(176 16)">
+          <rect class="work-piece__panel work-piece__dragged" width="180" height="160" rx="6" />
+          {[0, 1, 2, 3, 4, 5].map((dot) => (
+            <circle
+              class="work-piece__grip"
+              cx={18 + (dot % 2) * 5}
+              cy={15 + Math.floor(dot / 2) * 5}
+              r="1.5"
+            />
+          ))}
+          <text class="work-piece__title" x="32" y="24">
+            Mentions by topic
+          </text>
+          <g transform="translate(16 48)">
+            <path class="work-piece__axis" d="M0 96H148" />
+            {series.map((counts, index) => (
+              <path class="work-piece__line" data-series={index + 1} d={curve(counts)} />
+            ))}
+          </g>
+        </g>
+      </>
+    )
+  }
+
+  {
+    work === 'agentic-analysis-report' && (
+      <>
+        <rect class="work-piece__panel" x="0.5" y="0.5" width="367" height="191" rx="6" />
+        <rect class="work-piece__question" x="78" y="12" width="278" height="32" rx="12" />
+        <text class="work-piece__question-text" x="217" y="32.5">
+          What is the average NPS score for Canada?
+        </text>
+        <text class="work-piece__heading" x="16" y="74">
+          Average NPS score for Canada
+        </text>
+        <text class="work-piece__text" x="16" y="97">
+          <tspan class="work-piece__strong">42</tspan> is considered a{' '}
+          <tspan class="work-piece__strong">good</tspan> score in B2B SaaS.
+        </text>
+        {scores.map(({ label, share, people }, index) => (
+          <>
+            <circle class="work-piece__bullet" cx="20" cy={124.5 + index * 22} r="2" />
+            <text class="work-piece__text" x="32" y={129 + index * 22}>
+              <tspan class="work-piece__strong">{label}:</tspan> {share}, {people} respondents
+            </text>
+          </>
+        ))}
+      </>
+    )
+  }
+</svg>

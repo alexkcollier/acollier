@@ -1,54 +1,95 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ReadableStream } from 'node:stream/web';
+import type { Config } from '@netlify/functions';
+import { describeContext, parseChatRequest } from './utils/chat-request.mts';
 import { createInteraction } from './utils/llm/create-interaction.ts';
+import { reportError } from './utils/sentry.mts';
 
-const systemPrompt = readFileSync(
+// `AGENT_PROMPT_PATH` swaps in a shorter prompt for small local models. The
+// last one stands in until the content repo builds `agent-prompt.md`: it knows
+// the same things, but not how to link to them.
+const promptPath = [
+  process.env.AGENT_PROMPT_PATH,
+  join(process.cwd(), 'prompts/agent-prompt.md'),
   join(process.cwd(), 'prompts/system-prompt.md'),
-  {
-    encoding: 'utf8',
+].find((path) => path && existsSync(path));
+
+if (!promptPath) {
+  throw new Error('No prompt. Run `node scripts/fetch-content.js`.');
+}
+
+const prompt = readFileSync(promptPath, { encoding: 'utf8' });
+
+/**
+ * The endpoint is public and every message costs something. Netlify answers 429
+ * past the limit. It only limits functions with a path of their own.
+ */
+export const config: Config = {
+  path: '/api/chat',
+  rateLimit: {
+    windowLimit: 10,
+    windowSize: 60,
+    aggregateBy: ['ip', 'domain'],
   },
-);
-
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-interface RequestBody {
-  messages: Message[];
-  interactionId?: string;
-  currentPath?: string;
-}
+};
 
 export default async (req: Request) => {
   if (req.method !== 'POST') {
     return new Response(null, { status: 405 });
   }
 
-  const body = (await req.json()) as RequestBody;
+  const request = parseChatRequest(await req.json().catch(() => null));
 
-  if (!body?.messages?.length) {
-    return new Response(null, { status: 400 });
+  if ('status' in request) {
+    return new Response(null, { status: request.status });
   }
 
-  const contextualSystemPrompt = body.currentPath
-    ? `${systemPrompt}\n\n---\nThe user is currently viewing: ${body.currentPath}`
-    : systemPrompt;
+  const context = describeContext(request);
 
-  const { textStream, interactionId } = await createInteraction({
-    messages: body.messages,
-    systemInstruction: contextualSystemPrompt,
-    previousInteractionId: body.interactionId,
-    signal: req.signal,
-  });
+  try {
+    const { text, interactionId } = await createInteraction({
+      messages: request.messages,
+      systemInstruction: context ? `${prompt}\n\n---\n${context}` : prompt,
+      previousInteractionId: request.interactionId,
+      signal: req.signal,
+    });
 
-  return new Response(textStream, {
-    status: 200,
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'no-cache',
-      'X-Accel-Buffering': 'no',
-      'X-Interaction-Id': interactionId,
-    },
-  });
+    const body = ReadableStream.from(encode(text, req.signal));
+
+    // Node's stream type and the global one disagree on paper only.
+    return new Response(body as unknown as BodyInit, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'X-Accel-Buffering': 'no',
+        'X-Interaction-Id': interactionId,
+      },
+    });
+  } catch (error) {
+    await reportError(error, 'chat');
+
+    return new Response(null, { status: 502 });
+  }
 };
+
+/**
+ * The text as bytes. A failure cuts the response off, which is how the browser
+ * tells an unfinished reply from a finished one.
+ */
+async function* encode(text: AsyncIterable<string>, signal: AbortSignal) {
+  const encoder = new TextEncoder();
+
+  try {
+    for await (const chunk of text) {
+      yield encoder.encode(chunk);
+    }
+  } catch (error) {
+    if (!signal.aborted) {
+      await reportError(error, 'chat');
+    }
+
+    throw error;
+  }
+}

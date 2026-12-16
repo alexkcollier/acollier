@@ -1,0 +1,150 @@
+@layer block {
+  /* Three things in order: who I am, ask me something, see the work. The
+     composer leads by size, filling the width, and the intro starts at its
+     edge. The work sits apart, centred at the foot of the page. */
+  .home {
+    --page-size: var(--home-width);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+
+    /* Fills the window, so the intro and composer settle midway between the
+       top and the work. Capped, so a very tall window doesn't pull them
+       apart. */
+    @media screen and (width > 960px) {
+      min-block-size: min(
+        100dvh - var(--page-top-padding) - var(--space-20),
+        56rem
+      );
+    }
+
+    /* Keeps it all in view on a short laptop screen. */
+    @media screen and (width > 960px) and (height <= 800px) {
+      gap: var(--space-6);
+    }
+  }
+
+  .home__intro,
+  .home__featured {
+    margin-block-start: auto;
+  }
+
+  .home__tagline {
+    font-size: var(--text-4xl);
+    letter-spacing: var(--tracking-display);
+    line-height: var(--leading-display);
+    margin-block: 0 var(--space-4);
+    text-wrap: balance;
+  }
+
+  .home__blurb {
+    color: var(--color-text-muted);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .home-ask {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .home-ask__note {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    margin-block: var(--space-2) 0;
+  }
+
+  /* The quick links are tested and key for conversion: always visible
+     without scrolling far. */
+  .home__featured {
+    display: grid;
+
+    @container (width >= 704px) {
+      gap: var(--space-6);
+
+      /* The piece a little under its drawn size, with its labels still
+         readable, and the longest title beside it. */
+      grid-template-columns: 14rem 20rem;
+      justify-content: center;
+    }
+  }
+
+  /* Beside the piece, three equal rows share its height, with rules only between
+     them. */
+  .home__projects {
+    display: grid;
+    grid-auto-rows: 1fr;
+    margin: 0;
+
+    li {
+      display: grid;
+    }
+
+    li + li {
+      border-block-start: 1px solid var(--color-border-subtle);
+    }
+  }
+
+  /* All three share one cell, so swapping them moves nothing. Only shown
+     where there is room beside the projects. Hidden ones aren't painted at
+     all: stacked and cross-faded, some graphics cards drew all three at once,
+     in torn pieces. */
+  .home__pieces {
+    display: none;
+
+    .work-piece {
+      grid-area: 1 / 1;
+      visibility: hidden;
+    }
+
+    @container (width >= 704px) {
+      display: grid;
+    }
+  }
+}
+
+@layer exception {
+  /* The hovered row's background stands in for the rules on either side. */
+  .home__projects li:is(:hover, :focus-within),
+  .home__projects li:is(:hover, :focus-within) + li {
+    border-color: transparent;
+  }
+
+  /* Until a project is pointed at or focused, the piece is drawn in the site's
+     greys, so it sits back. Its own colours come with the interest. */
+  .home__featured:not(:has(li:is(:hover, :focus-within))) .work-piece {
+    --piece-neutral: var(--color-border-strong);
+    --piece-neutral-fill: var(--color-surface-sunken);
+    --piece-neutral-text: var(--color-text-muted);
+    --piece-strength: var(--color-border-strong);
+    --piece-strength-fill: var(--color-surface-sunken);
+    --piece-strength-text: var(--color-text-muted);
+    --piece-tooltip: var(--color-surface-hover);
+    --piece-tooltip-text: var(--color-text-muted);
+    --piece-weakness: var(--color-border-strong);
+    --piece-weakness-fill: var(--color-surface-sunken);
+    --piece-weakness-text: var(--color-text-muted);
+  }
+
+  /* The project being pointed at or focused shows its piece. Otherwise it's
+     the Focus Recommendations chart, the easiest to read at a glance. */
+  .home__featured:not(:has(li:is(:hover, :focus-within)))
+    .work-piece[data-work='focus-recommendations'],
+  .home__featured:has(
+      [data-work='agentic-analysis-report']:is(:hover, :focus-within)
+    )
+    .work-piece[data-work='agentic-analysis-report'],
+  .home__featured:has(
+      [data-work='focus-recommendations']:is(:hover, :focus-within)
+    )
+    .work-piece[data-work='focus-recommendations'],
+  .home__featured:has(
+      [data-work='customizable-dashboard']:is(:hover, :focus-within)
+    )
+    .work-piece[data-work='customizable-dashboard'] {
+    visibility: visible;
+  }
+}

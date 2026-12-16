@@ -1,0 +1,168 @@
+/* The colours here belong to the products, not to the site: light values are
+   taken from the case study screenshots, and dark ones are toned down to sit
+   on a dark page. They stay out of `theme.css` so nothing else picks them up. */
+@layer block {
+  .work-piece {
+    --piece-grip: light-dark(#757575, #9a9a9a);
+    --piece-heat-high: light-dark(#4d0b91, #8d5cd6);
+    --piece-heat-low: light-dark(#f1ebf8, #2a2433);
+    --piece-neutral: light-dark(#3f7bdc, #6ea3f0);
+    --piece-neutral-fill: light-dark(#ebf4fe, #202e40);
+    --piece-neutral-text: light-dark(#1f3d66, #a9c8f0);
+    --piece-panel: light-dark(#fff, #232323);
+    --piece-panel-border: light-dark(#e2e2e2, #383838);
+    --piece-question: light-dark(#ece6f3, #3a3048);
+    --piece-slot: light-dark(#f0ecf7, #292530);
+    --piece-strength: light-dark(#0a9d0a, #5cc463);
+    --piece-strength-fill: light-dark(#e5f5e4, #213424);
+    --piece-strength-text: light-dark(#24592a, #a5d6a7);
+    --piece-text: light-dark(#2b2b2b, #dedede);
+    --piece-tooltip: light-dark(#303030, #ededed);
+    --piece-tooltip-text: light-dark(#fff, #1b1b1b);
+    --piece-weakness: light-dark(#d32f2f, #f0716d);
+    --piece-weakness-fill: light-dark(#f9eaea, #3a2526);
+    --piece-weakness-text: light-dark(#7a2e2e, #eeb4b2);
+
+    block-size: auto;
+    display: block;
+    fill: var(--piece-text);
+    font-size: 13px;
+    inline-size: 100%;
+  }
+
+  .work-piece__strong,
+  .work-piece__title,
+  .work-piece__heading,
+  .work-piece__label {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .work-piece__heading {
+    font-size: 16px;
+  }
+
+  .work-piece__label,
+  .work-piece__topic,
+  .work-piece__count,
+  .work-piece__question-text {
+    text-anchor: middle;
+  }
+
+  .work-piece__weakness {
+    fill: var(--piece-weakness-fill);
+  }
+
+  .work-piece__strength {
+    fill: var(--piece-strength-fill);
+  }
+
+  .work-piece__neutral {
+    fill: var(--piece-neutral-fill);
+  }
+
+  .work-piece__tooltip {
+    fill: var(--piece-tooltip);
+  }
+
+  .work-piece__tooltip-text {
+    fill: var(--piece-tooltip-text);
+  }
+
+  .work-piece__panel {
+    fill: var(--piece-panel);
+    stroke: var(--piece-panel-border);
+  }
+
+  .work-piece__slot {
+    fill: var(--piece-slot);
+  }
+
+  /* Lifted because it is being dragged, as in the product. */
+  .work-piece__dragged {
+    filter: drop-shadow(0 4px 8px var(--color-shadow));
+  }
+
+  .work-piece__grip {
+    fill: var(--piece-grip);
+  }
+
+  .work-piece__heat {
+    fill: color-mix(
+      in oklab,
+      var(--piece-heat-high) var(--heat),
+      var(--piece-heat-low)
+    );
+  }
+
+  .work-piece__count {
+    font-size: 11px;
+  }
+
+  .work-piece__axis {
+    stroke: var(--piece-panel-border);
+  }
+
+  .work-piece__line {
+    fill: none;
+    stroke: var(--piece-line);
+    stroke-linecap: round;
+    stroke-width: 1.5;
+  }
+
+  .work-piece__question {
+    fill: var(--piece-question);
+  }
+}
+
+@layer exception {
+  .work-piece__dot {
+    &[data-tone='weakness'] {
+      fill: var(--piece-weakness);
+    }
+
+    &[data-tone='strength'] {
+      fill: var(--piece-strength);
+    }
+
+    &[data-tone='neutral'] {
+      fill: var(--piece-neutral);
+    }
+  }
+
+  .work-piece__label,
+  .work-piece__topic {
+    &[data-tone='weakness'] {
+      fill: var(--piece-weakness-text);
+    }
+
+    &[data-tone='strength'] {
+      fill: var(--piece-strength-text);
+    }
+
+    &[data-tone='neutral'] {
+      fill: var(--piece-neutral-text);
+    }
+  }
+
+  .work-piece__count[data-strong='true'] {
+    fill: #fff;
+  }
+
+  .work-piece__line {
+    &[data-series='1'] {
+      --piece-line: light-dark(#1a6b54, #5fb89c);
+    }
+
+    &[data-series='2'] {
+      --piece-line: light-dark(#a8861a, #d3b350);
+    }
+
+    &[data-series='3'] {
+      --piece-line: light-dark(#1b5a9c, #6ea3f0);
+    }
+
+    &[data-series='4'] {
+      --piece-line: light-dark(#9b2fe0, #b98aee);
+    }
+  }
+}

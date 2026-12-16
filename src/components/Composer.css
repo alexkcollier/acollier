@@ -1,0 +1,79 @@
+@layer block {
+  .composer {
+    align-items: flex-end;
+    background-color: var(--color-surface-input);
+    border: 1px solid var(--color-border-input);
+    border-radius: var(--radius-lg);
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    transition: border-color var(--duration-fast) ease-out;
+
+    /* The border carries focus; a ring would be clipped by the textarea's
+       own edges. */
+    &:has(.composer__input:focus-visible) {
+      border-color: var(--color-text-muted);
+    }
+  }
+
+  .composer__input {
+    background: none;
+    border: 0;
+    color: var(--color-text);
+    field-sizing: content;
+    flex: 1;
+    max-block-size: 12rem;
+    min-inline-size: 0;
+    overflow-y: auto;
+    padding: var(--space-1) var(--space-2);
+    resize: none;
+
+    &::placeholder {
+      color: var(--color-text-muted);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .composer__send,
+  .composer__stop {
+    background: none;
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    display: flex;
+    padding: var(--space-2);
+    transition:
+      color var(--duration-fast) ease-out,
+      background-color var(--duration-fast) ease-out;
+
+    &:hover {
+      color: var(--color-text);
+    }
+  }
+}
+
+@layer exception {
+  .composer[data-size='large'] {
+    align-items: stretch;
+    flex-direction: column;
+    padding: var(--space-3);
+
+    &:has(.composer__input:focus-visible) {
+      border-color: var(--color-text-muted);
+    }
+
+    .composer__send {
+      align-self: flex-end;
+    }
+  }
+
+  /* Something to send, or to stop. */
+  .composer:has(.composer__input:not(:placeholder-shown)) .composer__send,
+  .composer__stop {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}

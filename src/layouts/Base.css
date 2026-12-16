@@ -1,0 +1,88 @@
+@layer block {
+  /* The window scrolls on narrow screens, `.content` on wide ones. */
+  html {
+    scroll-padding-block-start: var(--space-24);
+
+    /* `base.css` always shows the window's scrollbar, which would sit beside
+       `.content`'s own. */
+    @media screen and (width > 960px) {
+      overflow-y: hidden;
+    }
+  }
+
+  .default-layout {
+    .content {
+      container-type: inline-size;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-inline-size: 0;
+      padding: var(--page-top-padding) var(--page-side-padding) var(--space-20);
+
+      /* Keeps whatever has focus, or was jumped to, clear of the navbar. */
+      scroll-padding-block-start: var(--space-24);
+
+      /* Pages arrange themselves inside this frame. A page sets
+         `--page-size` only to be narrower as a whole. */
+      & > main {
+        flex: none;
+        inline-size: 100%;
+        margin-inline: auto;
+        max-inline-size: var(--page-size, var(--page-wide));
+      }
+    }
+
+    @media screen and (width > 960px) {
+      height: 100%;
+
+      .content {
+        height: 100%;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+      }
+    }
+  }
+
+  .default-layout__body {
+    align-items: flex-start;
+    display: flex;
+    min-height: 100%;
+
+    @media screen and (width <= 960px) {
+      display: block;
+
+      .content {
+        min-block-size: 100dvh;
+      }
+    }
+
+    @media screen and (width > 960px) {
+      height: 100%;
+      min-height: unset;
+    }
+  }
+}
+
+@layer exception {
+  /* A conversation covers home (`ChatPanel.css`), so nothing under it can be
+     seen or reached. */
+  .default-layout[data-page='home']:has(.chat-panel[data-conversing='true'])
+    .content
+    > main {
+    display: none;
+  }
+
+  /* Makes room for the open chat. The page still runs behind it, so full-width
+     blocks and the scrollbar reach the window's edge. */
+  @media screen and (width > 960px) {
+    :root[data-chat='open'] .default-layout[data-page='inner'] .content {
+      padding-inline-end: calc(
+        var(--chat-width) + 2 * var(--page-side-padding)
+      );
+    }
+
+    :root[data-chat-toggling] .default-layout[data-page='inner'] .content {
+      transition: padding-inline-end var(--duration-slow) var(--ease-standard);
+    }
+  }
+}

@@ -1,0 +1,19 @@
+@layer block {
+  /* Down by the composer, where the visitor is about to type. */
+  .chat-intro {
+    margin-block-start: auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-inline: var(--space-2);
+
+    .starter-questions {
+      flex-direction: column;
+    }
+  }
+
+  .chat-intro__heading {
+    font-size: var(--text-lg);
+    margin-block: 0 var(--space-3);
+  }
+}

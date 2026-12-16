@@ -1,0 +1,122 @@
+---
+// The About page's prose copy of the résumé (D-012).
+import workExperience from '../data/work-experience';
+import Base from '../layouts/Base.astro';
+import { t, type Locale } from '../lib/i18n';
+import ContactForm from './ContactForm';
+import './AboutPage.css';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const experience = workExperience[locale];
+const resumeHref = `/docs/${locale === 'en' ? 'alex-collier-resume' : 'cv-alex-collier'}.pdf`;
+const dateRange = (start: string, end?: string) =>
+  end
+    ? `${start} ${t(locale, 'about.toDate')} ${end}`
+    : `${start} ${t(locale, 'about.toPresentDate')}`;
+const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact.mainHeadingLine2')}`;
+---
+
+<Base
+  locale={locale}
+  title={t(locale, 'about.metaTitle')}
+  description={t(locale, 'about.blurb')}
+  alternateHref={locale === 'en' ? '/fr/a-propos/' : '/about/'}
+  questions="about"
+>
+  <main
+    class="about"
+    data-agent-context="about"
+  >
+    <header class="about__intro split">
+      <h1 class="about__title">{t(locale, 'about.mainHeading')}</h1>
+      <div>
+        <p class="about__blurb">{t(locale, 'about.blurb')}</p>
+        <p class="about__links">
+          <a
+            class="link"
+            href={resumeHref}
+            target="_blank"
+            rel="noopener"
+          >
+            {t(locale, 'about.resume')} ↗
+          </a>
+          <a
+            class="link"
+            href="https://www.linkedin.com/in/alexkcollier/"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            LinkedIn ↗
+          </a>
+          <a
+            class="link"
+            href="https://github.com/alexkcollier"
+            target="_blank"
+            rel="noopener nofollow"
+          >
+            GitHub ↗
+          </a>
+        </p>
+      </div>
+    </header>
+
+    <section class="about__section split">
+      <h2 class="about__section-title">{t(locale, 'about.experienceHeading')}</h2>
+
+      <ol class="about__experience list-bare">
+        {
+          experience.map(({ company, roles, startDate, endDate, body }) => (
+            <li class="about__role">
+              <div class="about__role-meta">
+                <h3 class="about__company">{company}</h3>
+                <p>{roles.join(' · ')}</p>
+                <p>{dateRange(startDate, endDate)}</p>
+              </div>
+              <div class="about__role-body">
+                {body.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="about__section split">
+      <h2 class="about__section-title">{t(locale, 'about.educationHeading')}</h2>
+      <div class="about__role">
+        <div class="about__role-meta">
+          <h3 class="about__company">Carleton University</h3>
+        </div>
+        <div class="about__role-body">
+          <p>{t(locale, 'about.bcomm')}</p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="contact"
+      class="about__section about__contact split"
+    >
+      <h2 class="about__section-title">{contactHeading}</h2>
+      <ContactForm
+        client:visible
+        labels={{
+          name: t(locale, 'contact.contactFormNameLabel'),
+          email: t(locale, 'contact.contactFormEmailLabel'),
+          message: t(locale, 'contact.contactFormMessageLabel'),
+          send: t(locale, 'contact.send'),
+          thankYouHeading: t(locale, 'contact.thankYouHeading'),
+          thankYouMessage: t(locale, 'contact.thankYouMessage'),
+          thankYouMessageLine2: t(locale, 'contact.thankYouMessageLine2'),
+          error: t(locale, 'contact.contactFormErrorMessage'),
+        }}
+      />
+    </section>
+  </main>
+</Base>
