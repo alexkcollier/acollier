@@ -339,3 +339,11 @@ The lightbox never enlarged an image past its own size, so "Click to zoom" often
 Captions are visible on the page. The lightbox had them too at first, but they only repeated the page, so there they just name the dialog for screen readers. They come from the alt text in the content, which was already written that way; the title, which says what the image is, becomes the alt text.
 
 PhotoSwipe and yet-another-react-lightbox were considered. Both are built for galleries and bring their own CSS and 12 to 17 KB of script, and the native dialog needed little more to do the same job. There are no previous and next buttons, because the images make sense beside their text.
+
+## D-043
+
+**2026-12-15: The favicon is "a." on a rounded tile.**
+
+The old one was a headshot, which couldn't be made out at 16px. The new one is a lowercase a and a full stop, in Public Sans Bold and the site's greys. The letter is outlined, because a favicon can't load a font, and the full stop is round. It's an SVG that inverts with the system's dark mode, with an `.ico` for browsers that don't take one and a PNG for phones' home screens.
+
+An A on the fanned cards from home was built first, but the cards aren't a motif anywhere else. Also tried: a capital A, alone and over the navbar's dot; initials; the navbar pill; and a drawn face. An A beside a caret read as "AI", and an A made of two leaning cards looked like Anthropic's logo.
