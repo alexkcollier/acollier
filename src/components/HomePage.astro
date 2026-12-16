@@ -53,23 +53,34 @@ const featured = (await getWorkPages(locale)).filter(
         {t(locale, 'chat.featuredWork')}
       </h2>
 
-      <ul class="home__projects list-bare">
-        {
-          featured.map(({ entry }) => (
-            <li data-work={entry.data.translationKey ?? entry.id}>
-              <WorkEntry
-                entry={entry}
-                locale={locale}
-                variant="quick"
-                headingLevel="h3"
-              />
-            </li>
-          ))
-        }
-      </ul>
+      <div class="home__stage">
+        <ul class="home__projects list-bare">
+          {
+            featured.map(({ entry }) => {
+              const work = pieces.find(
+                (piece) => piece === (entry.data.translationKey ?? entry.id),
+              );
 
-      <div class="home__pieces">
-        {pieces.map((work) => <WorkPiece work={work} />)}
+              return (
+                <li class="home__project">
+                  <div class="home__card">
+                    <WorkEntry
+                      entry={entry}
+                      locale={locale}
+                      variant="quick"
+                      headingLevel="h3"
+                    />
+                    {work && (
+                      <div class="home__piece">
+                        <WorkPiece work={work} />
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
       </div>
     </section>
   </main>

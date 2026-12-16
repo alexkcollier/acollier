@@ -33,7 +33,7 @@ export default <LangSchema>{
   },
   home: {
     headline:
-      "Moi, c'est Alex. Je crée des produits numériques et des systèmes de design.",
+      "Moi, c'est Alex. Je crée des produits et des systèmes numériques.",
     intro:
       "Plus de 10 ans en appareils médicaux, produits B2B et expériences d'IA.",
     askHeading: 'Pose une question sur mon travail',

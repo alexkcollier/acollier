@@ -24,8 +24,7 @@ export default {
     contact: 'Contact',
   },
   home: {
-    headline:
-      "I'm Alex. I design and build digital products and design systems.",
+    headline: "I'm Alex. I design and build digital products and systems.",
     intro:
       'Over 10 years across medical devices, B2B products, and AI experiences.',
     askHeading: 'Ask about my work',

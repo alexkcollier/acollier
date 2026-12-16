@@ -196,20 +196,32 @@ test('an empty chat offers questions about the page', async ({ page }) => {
   await expect(panel.locator('.chat-intro')).toHaveCount(0);
 });
 
-test('home shows one product piece at a time', async ({ page }) => {
+test('pointing near the project cards lifts them, and at one raises it', async ({
+  page,
+}) => {
   await page.goto('/');
-  const shown = page.locator('.home .work-piece').filter({ visible: true });
+  const cards = page.locator('.home__card');
+  const top = async (index: number) =>
+    (await cards.nth(index).boundingBox())!.y;
+  const tucked = await top(1);
+  const { width, height } = page.viewportSize()!;
 
-  await expect(shown).toHaveAttribute('data-work', 'focus-recommendations');
-
-  for (const name of ['Agentic Analysis Report', 'Customizable Dashboard']) {
-    await page.locator('.home').getByRole('link', { name }).hover();
-    await expect(shown).toHaveCount(1);
-    await expect(shown).toHaveAttribute(
-      'data-work',
-      name.toLowerCase().replaceAll(' ', '-'),
-    );
+  await expect(page.locator('.home__card a')).toHaveCount(3);
+  for (const link of await page.locator('.home__card a').all()) {
+    await expect(link).toBeInViewport();
   }
+
+  // Beside the cards, not on them.
+  await page.mouse.move(width * 0.05, height - 10);
+  await expect.poll(() => top(1)).toBe(tucked - 64);
+
+  await page.mouse.move(width / 2, height - 40);
+  await expect.poll(() => top(1)).toBeLessThan(tucked - 130);
+  // The others stay in the fan.
+  expect(await top(0)).toBeGreaterThan(tucked - 80);
+
+  await page.mouse.move(width / 2, 10);
+  await expect.poll(() => top(1)).toBe(tucked);
 });
 
 test('on phones the chat covers the page until you go somewhere', async ({
