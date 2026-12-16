@@ -38,6 +38,11 @@
       .content {
         height: 100%;
         overflow-y: auto;
+
+        /* Holds absolutely positioned descendants, such as the contact form's
+           honeypot. Otherwise they make the window taller, and jumping to a
+           section scrolls the window as well. */
+        position: relative;
         scroll-behavior: smooth;
       }
     }
