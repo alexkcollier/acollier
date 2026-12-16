@@ -85,12 +85,12 @@ Balance headings that can wrap (`text-wrap: balance`) and use `text-wrap: pretty
 
 Corners depend on what the thing is, not on how big it is:
 
-| Shape        | Token           | Use for                                                                                      |
-| ------------ | --------------- | -------------------------------------------------------------------------------------------- |
-| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it                                        |
-| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, menus, the chat; and the visitor's messages in it |
-| Medium (6px) | `--radius-md`   | Images, video, form fields, menu items                                                       |
-| Square       | none            | Page regions, such as the contact block                                                      |
+| Shape        | Token           | Use for                                                                                                   |
+| ------------ | --------------- | --------------------------------------------------------------------------------------------------------- |
+| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it                                                     |
+| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, form fields, menus, the chat; and the visitor's messages in it |
+| Medium (6px) | `--radius-md`   | Images, video, menu items                                                                                 |
+| Square       | none            | Page regions, such as the contact block                                                                   |
 
 An outer shape is always rounder than what sits inside it.
 
@@ -160,7 +160,7 @@ Three things in order: who Alex is, ask something, see the work.
 - **Empty chat.** A heading and three questions, just above the composer, and nothing else ([D-034](./redesign/DECISIONS.md#d-034)). On a case study they're about that project; elsewhere, about the work.
 - **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. Pointing at something gives one signal: a light dot under a link, a background behind a button. Its text is weighted so that its stems match the icons' strokes. It holds the section menu on case studies, then home, Work, About, chat and settings. Home only has the chat button once there's a conversation, because until then its composer is the way in. The section menu comes first so that its changing title never moves the links. The current page, and the chat button while the chat is open, are marked by a small, muted dot under them and stronger text. The settings button only gets the stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
 - **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). Settings is the smallest: a labelled segmented control for language (EN, FR) and one for theme (sun, moon), with the option in effect raised. Pressing anywhere on one switches it, and the raised thumb slides across.
-- **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
+- **Form fields** have a visible label above them; a placeholder isn't a label. They look like the composer: the same corners, a fill lighter than what's behind them, and a border that carries focus. On a sunken block in dark, the fill and border go a step lighter so the field doesn't disappear.
 
 ## The assistant
 
@@ -172,7 +172,7 @@ Three things in order: who Alex is, ask something, see the work.
 ## Accessibility
 
 - Text has at least 4.5:1 contrast on every surface it can sit on. Control edges and focus indicators that carry meaning have at least 3:1.
-- One global focus ring. The exception is a control whose own edge carries focus, such as the composer, and that edge must reach 3:1.
+- One global focus ring. The exception is a control whose own edge carries focus, such as the composer and form fields, and that edge must reach 3:1.
 - State never depends on colour alone. Pair it with a fill, weight, icon or text.
 - Use the native element or attribute first (`aria-current`, `aria-expanded`, `disabled`), and style from it.
 - French runs longer than English. Check both before fixing any width.

@@ -352,6 +352,6 @@ An A on the fanned cards from home was built first, but the cards aren't a motif
 
 **2026-12-16: The composer is lighter than the page, with a softer focus border (amends D-028).**
 
-In light, the sunken grey fill under a dark focus border looked muddy. The fill is now white there; dark keeps its fill, which was already lighter than the page. The focus border drops to the middle grey in both themes, the quietest step that still clears 3:1. Contact fields share it, which fixes theirs being too faint.
+In light, the sunken grey fill under a dark focus border looked muddy. The fill is now white there; dark keeps its fill, which was already lighter than the page. The focus border drops to the middle grey in both themes, the quietest step that still clears 3:1. Contact fields share it, which fixes theirs being too faint, and take the composer's corners, lighter fill and border-only focus.
 
 The send button always has a grey fill, one step stronger once there's something to send. Its icon is the starter questions' right arrow instead of a bent one. A black button stays ruled out.
