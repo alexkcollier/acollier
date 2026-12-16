@@ -100,6 +100,7 @@ export default <LangSchema>{
     send: 'Envoyer',
     stop: 'Arrêter',
     startOver: 'Nouvelle conversation',
+    close: 'Fermer la conversation',
     askAboutPage: 'Pose une question sur ce projet',
     logged:
       "Les conversations sont enregistrées. N'y inscris aucun renseignement personnel ou confidentiel.",

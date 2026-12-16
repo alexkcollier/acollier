@@ -311,3 +311,11 @@ The sheet covered home with no way back except "New conversation", which threw t
 With the conversation closed, the featured projects take the composer's place, laid out flat instead of fanned, on phones too. A short line introduces them, and the first time after each page load the cards move up from the fan into place as the line fades in. The composer and starter questions are for starting, so they're hidden until "New conversation" brings them back. Two other versions were tried first: the composer saying "Reply", which asked for a reply to something out of sight, and a preview of the conversation in its place. The navbar's button is the only way back to the conversation.
 
 Open or closed is now one state on every page, home included, and on wide screens it's remembered as before. Closed on home, the panel stays closed elsewhere; closed elsewhere, coming home shows the page and not the conversation. On phones going anywhere closes it, so home always arrives uncovered.
+
+## D-040
+
+**2026-12-15: The sheet on home has its own close button (amends D-039).**
+
+A round icon button floats beside the sheet, level with its top. A header across the sheet was tried first, but it held nothing else. The button does what the navbar's chat button does: closes the sheet and keeps the conversation. Focus goes to the navbar's button, which is still the only way back.
+
+Only the sheet on wide screens has it. On phones the sheet fills the page right under the navbar's button, and elsewhere the panel does the same, so that button is enough.

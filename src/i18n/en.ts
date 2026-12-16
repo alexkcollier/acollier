@@ -92,6 +92,7 @@ export default {
     send: 'Send',
     stop: 'Stop',
     startOver: 'New conversation',
+    close: 'Close conversation',
     askAboutPage: 'Ask about this project',
     logged:
       'Conversations are logged. Leave out personal or confidential details.',

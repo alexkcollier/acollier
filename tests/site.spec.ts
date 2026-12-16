@@ -155,6 +155,9 @@ test('on home the conversation covers the page, then moves to the panel', async 
   await page.getByRole('link', { name: 'About', exact: true }).click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toHaveCSS('width', '352px');
+  await expect(
+    page.getByRole('button', { name: 'Close conversation' }),
+  ).toBeHidden();
   await expect(messages(page)).toHaveCount(2);
 
   await page.getByRole('link', { name: 'Home' }).click();
@@ -200,7 +203,10 @@ test('closing the conversation on home shows the work', async ({ page }) => {
   await expect(messages(page)).toHaveCount(2);
 
   // Closed, it stays closed from page to page. The work only animates in once.
-  await toggle.click();
+  // The sheet has a close button beside it, which the panel doesn't.
+  const close = page.getByRole('button', { name: 'Close conversation' });
+  await close.click();
+  await expect(toggle).toBeFocused();
   await expect(heading).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-work-arriving');
   await page.getByRole('link', { name: 'About', exact: true }).click();
