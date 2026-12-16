@@ -100,13 +100,27 @@
   /* Fills its row, so the whole row is the target. */
   .work-entry[data-variant='quick'] {
     align-content: center;
-    padding-block: var(--space-3);
+    border-radius: var(--radius-md);
+
+    /* The hover background reaches past the text, which stays aligned. */
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-3);
+    transition: background-color var(--duration-fast) ease-out;
   }
 
   .work-entry[data-variant='quick'] .work-entry__title {
+    color: var(--color-text);
     font-size: var(--text-base);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-regular);
     margin: 0;
+  }
+
+  .work-entry[data-variant='quick']:is(:hover, :focus-within) {
+    background-color: var(--color-surface-sunken);
+
+    .work-entry__link {
+      text-decoration: none;
+    }
   }
 
   /* Two lines where home shows a piece of the work beside the list. */

@@ -107,6 +107,12 @@
 }
 
 @layer exception {
+  /* The hovered row's background stands in for the rules on either side. */
+  .home__projects li:is(:hover, :focus-within),
+  .home__projects li:is(:hover, :focus-within) + li {
+    border-color: transparent;
+  }
+
   /* Until a project is pointed at or focused, the piece is drawn in the site's
      greys, so it sits back. Its own colours come with the interest. */
   .home__featured:not(:has(li:is(:hover, :focus-within))) .work-piece {
