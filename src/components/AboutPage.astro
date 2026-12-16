@@ -2,7 +2,7 @@
 // The About page's prose copy of the résumé (D-012).
 import workExperience from '../data/work-experience';
 import Base from '../layouts/Base.astro';
-import { t, type Locale } from '../lib/i18n';
+import { contactPath, t, type Locale } from '../lib/i18n';
 import ContactForm from './ContactForm';
 import './AboutPage.css';
 
@@ -17,7 +17,6 @@ const dateRange = (start: string, end?: string) =>
   end
     ? `${start} ${t(locale, 'about.toDate')} ${end}`
     : `${start} ${t(locale, 'about.toPresentDate')}`;
-const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact.mainHeadingLine2')}`;
 ---
 
 <Base
@@ -36,6 +35,12 @@ const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact
       <div>
         <p class="about__blurb">{t(locale, 'about.blurb')}</p>
         <p class="about__links">
+          <a
+            class="link"
+            href={contactPath[locale]}
+          >
+            {t(locale, 'common.contact')}
+          </a>
           <a
             class="link"
             href={resumeHref}
@@ -103,7 +108,7 @@ const contactHeading = `${t(locale, 'contact.mainHeading')} ${t(locale, 'contact
       id="contact"
       class="about__section about__contact split"
     >
-      <h2 class="about__section-title">{contactHeading}</h2>
+      <h2 class="about__section-title">{t(locale, 'contact.mainHeading')}</h2>
       <ContactForm
         client:visible
         labels={{

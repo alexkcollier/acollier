@@ -18,9 +18,12 @@ export interface PageContext {
 
 interface AgentState {
   page: PageContext | null;
-  /** Whether the chat panel is showing. Open by default on wide screens. */
+  /**
+   * Whether the chat is showing. Open by default on wide screens. On home it
+   * only shows once there's a conversation.
+   */
   isChatOpen: boolean;
-  /** Whether there is a conversation. On home, it covers the page. */
+  /** Whether there is a conversation. */
   isConversing: boolean;
 }
 
@@ -61,7 +64,7 @@ function setState(patch: Partial<AgentState>) {
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener: () => void) {
+export function subscribe(listener: () => void) {
   listeners.add(listener);
 
   return () => listeners.delete(listener);
@@ -79,6 +82,8 @@ export function getAgentState(): AgentState {
   return state;
 }
 
+export const isHome = () => state.page?.kind === 'home';
+
 /** On the root element, where the panel and the page's padding both see it. */
 function stampChatOpen() {
   document.documentElement.dataset.chat = state.isChatOpen ? 'open' : 'closed';
@@ -89,25 +94,36 @@ export function setChatOpen(isChatOpen: boolean) {
   stampChatOpen();
 }
 
-/** As long as the panel's animation (`--duration-slow`). */
-const TOGGLE_TIME = 200;
-let toggleTimer: ReturnType<typeof setTimeout> | undefined;
-
 /**
- * The visitor opening or closing the panel: it's animated, and on wide screens
- * the choice is remembered.
+ * Slides the conversation over home, or back off it (`ChatPanel.css`).
+ * Resolves once `update` has run.
  */
-export function toggleChat(isChatOpen: boolean) {
-  const { dataset } = document.documentElement;
+export async function animateSheet(update: () => void) {
+  if (
+    !document.startViewTransition ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    update();
 
-  if (isChatOpen !== state.isChatOpen) {
-    dataset.chatToggling = isChatOpen ? 'opening' : 'closing';
-    clearTimeout(toggleTimer);
-    toggleTimer = setTimeout(() => delete dataset.chatToggling, TOGGLE_TIME);
+    return;
   }
 
-  setChatOpen(isChatOpen);
+  const root = document.documentElement;
+  root.dataset.chatSliding = 'true';
 
+  const transition = document.startViewTransition(update);
+  // It rejects when skipped, by a navigation for example; nothing to do then.
+  const ignore = () => {};
+  transition.ready.catch(ignore);
+  transition.finished
+    .catch(ignore)
+    .finally(() => delete root.dataset.chatSliding);
+
+  await transition.updateCallbackDone;
+}
+
+/** Keeps the visitor's choice for next time, on wide screens. */
+function rememberChatOpen(isChatOpen: boolean) {
   if (isPhone()) {
     return;
   }
@@ -117,6 +133,62 @@ export function toggleChat(isChatOpen: boolean) {
   } catch {
     // Without storage it's open again on the next visit.
   }
+}
+
+/** Whether the work has animated in on home. A reload starts over. */
+let hasShownWork = false;
+
+/** Tells `HomePage.css` where the fan's dock is, for the cards to come from. */
+function measureDock() {
+  const projects = document.querySelector<HTMLElement>('.home__projects');
+
+  projects?.style.setProperty(
+    '--fan-dock',
+    `${window.innerHeight - projects.getBoundingClientRect().top}px`,
+  );
+}
+
+/** As long as the panel's animation (`--duration-slow`). */
+const TOGGLE_TIME = 200;
+let toggleTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * The visitor opening or closing the chat: it's animated, and on wide screens
+ * the choice is remembered. Resolves once it's showing, or on its way out.
+ */
+export async function toggleChat(isChatOpen: boolean) {
+  const { dataset } = document.documentElement;
+
+  rememberChatOpen(isChatOpen);
+
+  if (isHome()) {
+    // Left on, it would play again each time the page is uncovered.
+    delete dataset.workArriving;
+
+    if (!isChatOpen && !hasShownWork) {
+      hasShownWork = true;
+      dataset.workArriving = 'true';
+    }
+
+    await animateSheet(() => {
+      setChatOpen(isChatOpen);
+
+      // The cards have no place to measure until the page is uncovered.
+      if (dataset.workArriving) {
+        measureDock();
+      }
+    });
+
+    return;
+  }
+
+  if (isChatOpen !== state.isChatOpen) {
+    dataset.chatToggling = isChatOpen ? 'opening' : 'closing';
+    clearTimeout(toggleTimer);
+    toggleTimer = setTimeout(() => delete dataset.chatToggling, TOGGLE_TIME);
+  }
+
+  setChatOpen(isChatOpen);
 }
 
 export function setConversing(isConversing: boolean) {
@@ -193,22 +265,14 @@ if (typeof document !== 'undefined') {
     // The router has just replaced the root element's attributes.
     stampChatOpen();
 
-    if (!state.isConversing) {
+    if (!state.isConversing || !state.isChatOpen) {
       return;
     }
 
     const isArrivingHome = !!document.querySelector('[data-page="home"]');
 
-    if (
-      isLeavingHome !== isArrivingHome &&
-      (isLeavingHome || state.isChatOpen)
-    ) {
+    if (isLeavingHome !== isArrivingHome) {
       markChatMoving();
-    }
-
-    // Home's conversation moves into the panel.
-    if (isLeavingHome) {
-      setChatOpen(true);
     }
   });
 

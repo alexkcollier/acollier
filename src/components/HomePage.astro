@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { t, type Locale } from '../lib/i18n';
+import { t, workPath, type Locale } from '../lib/i18n';
 import { questionsForPage } from '../lib/questions';
 import { getWorkPages } from '../lib/work';
 import HomeAsk from './HomeAsk';
@@ -16,6 +16,7 @@ const { locale } = Astro.props;
 const featured = (await getWorkPages(locale)).filter(
   ({ entry }) => entry.data.tier === 'featured',
 );
+const [beforeLink, afterLink] = t(locale, 'home.workLead').split('{0}');
 ---
 
 <Base
@@ -29,7 +30,10 @@ const featured = (await getWorkPages(locale)).filter(
     data-agent-context="home"
   >
     <header class="home__intro">
-      <h1 class="home__tagline">{t(locale, 'home.headline')}</h1>
+      <h1 class="home__tagline">
+        {t(locale, 'home.headline')}{' '}
+        <span class="home__roles">{t(locale, 'home.headlineLine2')}</span>
+      </h1>
       <p class="home__blurb">{t(locale, 'home.intro')}</p>
     </header>
 
@@ -53,23 +57,37 @@ const featured = (await getWorkPages(locale)).filter(
         {t(locale, 'chat.featuredWork')}
       </h2>
 
-      <ul class="home__projects list-bare">
-        {
-          featured.map(({ entry }) => (
-            <li data-work={entry.data.translationKey ?? entry.id}>
-              <WorkEntry
-                entry={entry}
-                locale={locale}
-                variant="quick"
-                headingLevel="h3"
-              />
-            </li>
-          ))
-        }
-      </ul>
+      {/* Not in the heading: the fan hides this, link and all. */}
+      <p class="home__lead">{beforeLink}<a class="link" href={workPath[locale]}>{t(locale, 'home.workLeadLink')}</a>{afterLink}</p>
 
-      <div class="home__pieces">
-        {pieces.map((work) => <WorkPiece work={work} />)}
+      <div class="home__stage">
+        <ul class="home__projects list-bare">
+          {
+            featured.map(({ entry }) => {
+              const work = pieces.find(
+                (piece) => piece === (entry.data.translationKey ?? entry.id),
+              );
+
+              return (
+                <li class="home__project">
+                  <div class="home__card">
+                    <WorkEntry
+                      entry={entry}
+                      locale={locale}
+                      variant="quick"
+                      headingLevel="h3"
+                    />
+                    {work && (
+                      <div class="home__piece">
+                        <WorkPiece work={work} />
+                      </div>
+                    )}
+                  </div>
+                </li>
+              );
+            })
+          }
+        </ul>
       </div>
     </section>
   </main>

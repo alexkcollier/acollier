@@ -48,6 +48,12 @@ export const aboutPath: Record<Locale, string> = {
   fr: '/fr/a-propos/',
 };
 
+/** The contact form, at the foot of About. */
+export const contactPath: Record<Locale, string> = {
+  en: `${aboutPath.en}#contact`,
+  fr: `${aboutPath.fr}#contact`,
+};
+
 /** Each locale's name in its own language, for the language switch. */
 export const localeName: Record<Locale, string> = {
   en: 'English',

@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import '../styles/prose.css';
 import Base from '../layouts/Base.astro';
-import { formatPeriod, t, type Locale, type MessageKey } from '../lib/i18n';
+import { contactPath, formatPeriod, t, type Locale, type MessageKey } from '../lib/i18n';
 import {
   getAlternateHref,
   getNeighbours,
@@ -90,6 +90,15 @@ const facts = [
       <Content />
     </div>
 
+    <p class="case-study__contact">
+      <a
+        class="link"
+        href={contactPath[locale]}
+      >
+        {t(locale, 'common.contact')}
+      </a>
+    </p>
+
     <footer class="case-study__footer">
       {
         links?.length && (
@@ -148,13 +157,9 @@ const facts = [
 </Base>
 
 <script>
-  // Opening is declarative (invoker commands); closing on any click is not.
-  // Bundled scripts run once under the client router, so rebind per page.
-  document.addEventListener('astro:page-load', () =>
-    document
-      .querySelectorAll<HTMLDialogElement>('dialog.lightbox')
-      .forEach((dialog) =>
-        dialog.addEventListener('click', () => dialog.close()),
-      ),
-  );
+  import { setUpLightboxes } from '../lib/lightbox';
+
+  // Bundled scripts run once under the client router, so this listens on the
+  // document, for every page.
+  setUpLightboxes();
 </script>

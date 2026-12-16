@@ -192,6 +192,15 @@
 }
 
 @layer exception {
+  /* On home the chat button is only for a conversation: before there is one,
+     the composer is the way in. It stays while it animates out. */
+  .default-layout[data-page='home']:not(
+      :has(.chat-panel[data-conversing='true'])
+    )
+    .navbar__slot[data-slot='chat']:not([data-motion]) {
+    display: none;
+  }
+
   /* While it grows or shrinks (`navbar-motion.ts`), a slot crops what's in it
      instead of squeezing it. */
   .navbar__slot[data-moving='true'] {

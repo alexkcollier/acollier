@@ -216,10 +216,11 @@ ring for the whole site:
 }
 ```
 
-Components should not hand-roll their own. The one carve-out is a control
-whose own edges would clip a ring: the composer deletes its textarea's
-outline and shifts the border of its wrapper instead, with
-`:has(.composer__input:focus-visible)`. Don't stack an outline on top of
+Components should not hand-roll their own. The one carve-out is text
+fields, whose border carries focus instead, shifting to
+`--color-border-input-focus`. The composer deletes its textarea's outline
+and shifts the border of its wrapper, with
+`:has(.composer__input:focus-visible)`; contact fields shift their own. Don't stack an outline on top of
 that.
 
 ## Custom property shadowing

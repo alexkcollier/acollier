@@ -41,7 +41,8 @@ Content is read from `CONTENT_DIR` if set, else a sibling checkout of the conten
 | `src/lib/references.ts`             | Turns the assistant's `work:` and `page:` links into addresses                                    |
 | `scripts/functions-server.mts`      | Runs the Netlify functions for `pnpm dev` and the tests                                           |
 | `evals/`                            | Real questions for the assistant, and a short prompt for small models                             |
-| `src/lib/rehype-case-study.ts`      | Heading anchors and the image lightbox                                                            |
+| `src/lib/rehype-case-study.ts`      | Heading anchors, and image captions and lightboxes                                                |
+| `src/lib/lightbox.ts`               | Zooming and panning in the lightboxes                                                             |
 | `src/lib/i18n.ts`                   | Typed `t()` over the string tables in `src/i18n/`                                                 |
 
 ## Not built yet

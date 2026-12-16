@@ -9,14 +9,19 @@
     flex-direction: column;
     gap: var(--space-12);
 
-    /* Fills the window, so the intro and composer settle midway between the
-       top and the work. Capped, so a very tall window doesn't pull them
-       apart. */
+    /* Keeps the fan's hover area, which has a negative z-index, inside home. */
+    isolation: isolate;
+
+    /* Centres the intro and composer in what the navbar leaves of a phone's
+       screen. `svh`, so they don't move as the browser's bars come and go. */
+    min-block-size: calc(100svh - var(--page-top-padding) - var(--space-20));
+
+    /* Reaches the foot of the window, through the page's own padding, so the
+       work can tuck into the edge. The spare height goes one part above the
+       intro and two between the composer and the work. */
     @media screen and (width > 960px) {
-      min-block-size: min(
-        100dvh - var(--page-top-padding) - var(--space-20),
-        56rem
-      );
+      margin-block-end: calc(-1 * var(--space-20));
+      min-block-size: calc(100dvh - var(--page-top-padding));
     }
 
     /* Keeps it all in view on a short laptop screen. */
@@ -30,12 +35,27 @@
     margin-block-start: auto;
   }
 
+  /* A little further from the composer than home's own gap. */
+  .home__intro {
+    margin-block-end: var(--space-4);
+
+    /* As high as it goes on a short laptop screen, so a raised card stays
+       clear of the starter questions. */
+    @media screen and (width > 960px) and (height <= 800px) {
+      margin-block-start: 0;
+    }
+  }
+
   .home__tagline {
     font-size: var(--text-4xl);
     letter-spacing: var(--tracking-display);
     line-height: var(--leading-display);
     margin-block: 0 var(--space-4);
     text-wrap: balance;
+  }
+
+  .home__roles {
+    display: block;
   }
 
   .home__blurb {
@@ -49,6 +69,7 @@
   .home-ask {
     display: grid;
     gap: var(--space-2);
+    margin-block-end: auto;
   }
 
   .home-ask__note {
@@ -57,94 +78,316 @@
     margin-block: var(--space-2) 0;
   }
 
-  /* The quick links are tested and key for conversion: always visible
-     without scrolling far. */
+  /* Only where there's room for the fan, and a pointer to open it. Elsewhere the
+     navbar's Work link leads to the same projects. Once there's a conversation
+     they show everywhere (below). */
   .home__featured {
-    display: grid;
+    display: none;
+  }
 
-    @container (width >= 704px) {
-      gap: var(--space-6);
-
-      /* The piece a little under its drawn size, with its labels still
-         readable, and the longest title beside it. */
-      grid-template-columns: 14rem 20rem;
-      justify-content: center;
+  /* The first time the chat closes: the cards leave the fan for their places, or
+     rise a little where there's no fan, and the line above them fades in. */
+  @keyframes home-work-deal {
+    from {
+      rotate: calc(var(--fan-place) * 4deg);
+      translate: var(--fan-x)
+        calc(var(--fan-dock) - var(--fan-peek) + var(--fan-drop));
     }
   }
 
-  /* Beside the piece, three equal rows share its height, with rules only between
-     them. */
+  @keyframes home-work-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes home-work-wake {
+    from {
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes home-work-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-6);
+    }
+  }
+
+  /* Introduces the projects when they take the composer's place, from the
+     intro's left edge. The fan needs no introduction. */
+  .home__lead {
+    color: var(--color-text-muted);
+    display: none;
+    inline-size: min(var(--home-width), 100%);
+    margin: 0 auto var(--space-4);
+  }
+
+  /* One column on a phone, and more as they fit. */
   .home__projects {
     display: grid;
-    grid-auto-rows: 1fr;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
     margin: 0;
-
-    li {
-      display: grid;
-    }
-
-    li + li {
-      border-block-start: 1px solid var(--color-border-subtle);
-    }
   }
 
-  /* All three share one cell, so swapping them moves nothing. Only shown
-     where there is room beside the projects. Hidden ones aren't painted at
-     all: stacked and cross-faded, some graphics cards drew all three at once,
-     in torn pieces. */
-  .home__pieces {
-    display: none;
+  .home__card {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-raised);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    padding: var(--space-4);
+    position: relative;
+  }
 
-    .work-piece {
-      grid-area: 1 / 1;
-      visibility: hidden;
+  .home__piece {
+    margin-block-start: var(--space-4);
+  }
+
+  /* A small fan of cards, tucked into the foot of the window. Pointing
+     near it lifts the fan and opens it a little; pointing at a card raises and
+     straightens that one. */
+  @media screen and (width > 960px) {
+    /* The strip that lifts the fan, as wide as the page. It also holds the
+       tucked cards' place, so rising moves nothing else. */
+    .home__featured {
+      --fan-peek: var(--space-16);
+
+      /* How far apart the fanned cards sit. Tight while docked: just enough to
+         clear the titles, which are longer in French. */
+      --fan-step: 11.5rem;
+
+      /* How far the cards run past the window's edge when raised, so that no
+         corner shows as they straighten. */
+      --fan-bleed: var(--space-6);
+      --fan-lift: 0rem;
+
+      align-self: center;
+      block-size: var(--fan-peek);
+      display: block;
+      inline-size: 100cqi;
+      position: relative;
+
+      &:lang(fr) {
+        --fan-step: 12.5rem;
+      }
+
+      /* Reaches well above the cards, so the fan is already opening as the
+         pointer comes down to it. It lies behind the rest of home, so it
+         never takes a press meant for a starter question. */
+      &::before {
+        content: '';
+        inset: calc(-1 * var(--space-36)) 0 0;
+        position: absolute;
+        z-index: -1;
+      }
     }
 
-    @container (width >= 704px) {
-      display: grid;
+    /* Cuts the cards off at the window's edge, with room above for them to
+       rise. Never catches the pointer itself: the composer is under it. */
+    .home__stage {
+      block-size: 24rem;
+      inset-block-end: 0;
+      inset-inline: 0;
+      overflow: clip;
+      pointer-events: none;
+      position: absolute;
+      z-index: var(--z-raised);
+    }
+
+    /* Wider than the composer, so the pieces' labels are readable. */
+    .home__projects {
+      grid-template-columns: repeat(3, 1fr);
+      inline-size: min(var(--page-wide), 100%);
+      inset-block-end: calc(-1 * var(--fan-bleed));
+      inset-inline: 0;
+      margin: 0 auto;
+      position: absolute;
+    }
+
+    /* `--fan-place` counts from the middle card. */
+    .home__project {
+      --fan-drop: 0rem;
+      --fan-place: 0;
+      --fan-shift: 0rem;
+      --fan-x: calc(
+        var(--fan-place) * (var(--fan-step) - 100% - var(--space-4)) +
+          var(--fan-shift)
+      );
+
+      pointer-events: auto;
+      rotate: calc(var(--fan-place) * 4deg);
+      transform-origin: 50% 0;
+      transition:
+        rotate var(--duration-slowest) var(--ease-emphasized),
+        translate var(--duration-slowest) var(--ease-emphasized);
+      translate: var(--fan-x)
+        calc(
+          100% - var(--fan-peek) - var(--fan-bleed) + var(--fan-drop) -
+            var(--fan-lift)
+        );
+
+      &:first-child {
+        --fan-drop: var(--space-1);
+        --fan-place: -1;
+      }
+
+      &:last-child {
+        --fan-drop: var(--space-1);
+        --fan-place: 1;
+      }
+    }
+
+    .home__card {
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding-block-end: calc(var(--space-4) + var(--fan-bleed));
+    }
+
+    /* In greys until its own card is pointed at, and faint while tucked, so it
+       doesn't compete with the composer. */
+    .home__piece .work-piece {
+      filter: grayscale(1);
+      opacity: 0.5;
+      transition:
+        filter var(--duration-base) ease-out,
+        opacity var(--duration-slowest) ease-out;
     }
   }
 }
 
 @layer exception {
-  /* The hovered row's background stands in for the rules on either side. */
-  .home__projects li:is(:hover, :focus-within),
-  .home__projects li:is(:hover, :focus-within) + li {
-    border-color: transparent;
+  /* Once the sheet is out of the way. `agent-store.ts` sets this, and measures
+     `--fan-dock`: how far the window's foot is below the cards' places. */
+  :root[data-work-arriving='true'] {
+    /* Off the scales, because the cards cross half the window: longer, leaving
+       the dock gently and settling slowly. */
+    --deal-ease: cubic-bezier(0.45, 0, 0.1, 1);
+    --deal-time: 750ms;
+
+    .home {
+      /* Cards still in the dock would make the page scroll. */
+      overflow-y: clip;
+    }
+
+    .home__lead {
+      --lead-delay: calc(2 * var(--duration-slow));
+
+      animation: home-work-fade var(--duration-slowest) ease-out
+        var(--lead-delay) backwards;
+
+      /* As the cards settle. */
+      @media screen and (width > 960px) {
+        --lead-delay: 650ms;
+      }
+    }
+
+    .home__project {
+      --arrival: 0;
+      --arrival-delay: calc(
+        var(--duration-slow) + var(--arrival) * var(--duration-fast) / 2
+      );
+
+      animation: home-work-in var(--duration-slowest) var(--ease-emphasized)
+        var(--arrival-delay) backwards;
+
+      &:nth-child(2) {
+        --arrival: 1;
+      }
+
+      &:nth-child(3) {
+        --arrival: 2;
+      }
+
+      @media screen and (width > 960px) {
+        animation: home-work-deal var(--deal-time) var(--deal-ease)
+          var(--arrival-delay) backwards;
+      }
+    }
+
+    .work-piece {
+      animation: home-work-wake var(--deal-time) var(--deal-ease)
+        var(--duration-slow) backwards;
+    }
   }
 
-  /* Until a project is pointed at or focused, the piece is drawn in the site's
-     greys, so it sits back. Its own colours come with the interest. */
-  .home__featured:not(:has(li:is(:hover, :focus-within))) .work-piece {
-    --piece-neutral: var(--color-border-strong);
-    --piece-neutral-fill: var(--color-surface-sunken);
-    --piece-neutral-text: var(--color-text-muted);
-    --piece-strength: var(--color-border-strong);
-    --piece-strength-fill: var(--color-surface-sunken);
-    --piece-strength-text: var(--color-text-muted);
-    --piece-tooltip: var(--color-surface-hover);
-    --piece-tooltip-text: var(--color-text-muted);
-    --piece-weakness: var(--color-border-strong);
-    --piece-weakness-fill: var(--color-surface-sunken);
-    --piece-weakness-text: var(--color-text-muted);
+  /* Once there's a conversation, the projects take the composer's place, laid
+     out flat instead of fanned. The sheet covers all of this until it's closed.
+     A saved conversation counts before it has loaded. */
+  :root:is(
+    [data-chat-restoring='true'],
+    :has(.chat-panel[data-conversing='true'])
+  ) {
+    .home-ask {
+      display: none;
+    }
+
+    .home__featured {
+      block-size: auto;
+      display: block;
+      margin-block: 0 auto;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .home__lead {
+      display: block;
+    }
+
+    .home__stage {
+      block-size: auto;
+      overflow: visible;
+      pointer-events: auto;
+      position: static;
+    }
+
+    .home__projects {
+      position: static;
+    }
+
+    .home__project {
+      rotate: none;
+      transition: none;
+      translate: none;
+    }
+
+    .home__card {
+      block-size: 100%;
+      border-radius: var(--radius-lg);
+      padding-block-end: var(--space-4);
+    }
+
+    .work-piece {
+      opacity: 1;
+    }
   }
 
-  /* The project being pointed at or focused shows its piece. Otherwise it's
-     the Focus Recommendations chart, the easiest to read at a glance. */
-  .home__featured:not(:has(li:is(:hover, :focus-within)))
-    .work-piece[data-work='focus-recommendations'],
-  .home__featured:has(
-      [data-work='agentic-analysis-report']:is(:hover, :focus-within)
-    )
-    .work-piece[data-work='agentic-analysis-report'],
-  .home__featured:has(
-      [data-work='focus-recommendations']:is(:hover, :focus-within)
-    )
-    .work-piece[data-work='focus-recommendations'],
-  .home__featured:has(
-      [data-work='customizable-dashboard']:is(:hover, :focus-within)
-    )
-    .work-piece[data-work='customizable-dashboard'] {
-    visibility: visible;
+  @media screen and (width > 960px) {
+    .home__featured:is(:hover, :focus-within) {
+      --fan-lift: var(--space-16);
+      --fan-step: 16rem;
+    }
+
+    .home__project:is(:hover, :focus-within) {
+      rotate: 0deg;
+      translate: var(--fan-x) 0;
+
+      .work-piece {
+        filter: none;
+        opacity: 1;
+      }
+    }
+
+    /* The cards on either side move clear of a raised one, which keeps its own
+       place. The stacking order never changes: swapping it while they overlap
+       makes them look as if they pass through each other. */
+    .home__project:is(:hover, :focus-within) ~ .home__project {
+      --fan-shift: 4rem;
+    }
+
+    .home__project:has(~ .home__project:is(:hover, :focus-within)) {
+      --fan-shift: -4rem;
+    }
   }
 }

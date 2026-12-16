@@ -129,7 +129,7 @@ export default function SettingsMenu({ locale, hrefs, labels }: Props) {
                   className="settings-menu__option"
                   data-on={option === shownLocale}
                 >
-                  {option.toUpperCase()}
+                  {option}
                 </span>
               ))}
             </a>

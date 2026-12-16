@@ -41,7 +41,10 @@
     --color-surface-sunken: var(--color-surface-1);
     --color-surface-hover: var(--color-surface-2);
     --color-surface-inset: var(--color-surface-2);
-    --color-surface-input: var(--color-surface-sunken);
+
+    /* Lighter than the page in both themes, so a field reads as somewhere to
+       write. Sunken grey looked disabled in light. */
+    --color-surface-input: light-dark(var(--grey-0), var(--grey-800));
     --color-surface-input-focus: var(--color-surface);
 
     /* Filled; its foreground is `--color-text-on-primary`. There is no
@@ -68,10 +71,11 @@
        it needs full hairline strength. */
     --color-border-raised: light-dark(var(--grey-200), var(--grey-700));
 
-    /* Inputs sit on `-1`, so they take the standard border; focus steps
-       one further, 2.35:1 light, 2.58:1 dark. */
+    /* On focus, the quietest step that clears the 3:1 a focus indicator
+       needs: at least 3.8:1 light and 3.6:1 dark, on the field's fill and on
+       the page. */
     --color-border-input: var(--color-border);
-    --color-border-input-focus: light-dark(var(--grey-400), var(--grey-600));
+    --color-border-input-focus: var(--grey-500);
 
     /* ── Text ───────────────────────────────────────────────────────
      *

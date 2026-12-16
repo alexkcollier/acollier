@@ -136,7 +136,10 @@ gtag('config', '${analyticsId}');`}
       )
     }
     <ClientRouter />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    {/* The .ico is for browsers that don't take an SVG, which follows the theme. */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.gstatic.com" />
     <link
       rel="stylesheet"
@@ -182,6 +185,7 @@ gtag('config', '${analyticsId}');`}
             send: t(locale, 'chat.send'),
             stop: t(locale, 'chat.stop'),
             startOver: t(locale, 'chat.startOver'),
+            close: t(locale, 'chat.close'),
             logged: t(locale, 'chat.logged'),
             scrollToEnd: t(locale, 'chat.scrollToEnd'),
           }}

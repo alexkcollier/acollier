@@ -86,7 +86,7 @@ test('it never takes over from a visitor who has moved on', async ({
   });
 
   await ask(page, 'open schedio');
-  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await page.getByRole('link', { name: 'work', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/$/);
   release();
 

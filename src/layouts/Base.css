@@ -38,6 +38,11 @@
       .content {
         height: 100%;
         overflow-y: auto;
+
+        /* Holds absolutely positioned descendants, such as the contact form's
+           honeypot. Otherwise they make the window taller, and jumping to a
+           section scrolls the window as well. */
+        position: relative;
         scroll-behavior: smooth;
       }
     }
@@ -64,12 +69,21 @@
 }
 
 @layer exception {
-  /* A conversation covers home (`ChatPanel.css`), so nothing under it can be
-     seen or reached. */
-  .default-layout[data-page='home']:has(.chat-panel[data-conversing='true'])
+  /* An open conversation covers home (`ChatPanel.css`), so nothing under it can
+     be seen or reached. */
+  :root[data-chat='open']
+    .default-layout[data-page='home']:has(.chat-panel[data-conversing='true'])
     .content
     > main {
     display: none;
+  }
+
+  /* Phones and tablets: pages other than home start further below the navbar.
+     Home keeps the shorter padding, because it's sized to fit the window. */
+  @media screen and (width <= 960px) {
+    .default-layout[data-page='inner'] .content {
+      padding-block-start: var(--space-36);
+    }
   }
 
   /* Makes room for the open chat. The page still runs behind it, so full-width

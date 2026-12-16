@@ -301,3 +301,79 @@ Merging to `main` is the cutover. To go back, republish an earlier deploy in Net
 On wide screens the panel is open on every page except home until the visitor closes it, and it stays closed from then on (`localStorage`). It was closed until asked for, which hid the assistant behind an icon. On phones it covers the page, so it still starts closed there.
 
 A script in the page's head decides this before the first paint, so the page doesn't shift as the chat loads. Opening and closing it has a short animation; moving between pages doesn't replay it.
+
+## D-039
+
+**2026-12-15: A conversation on home can be closed without losing it (amends D-029, D-030 and D-038).**
+
+The sheet covered home with no way back except "New conversation", which threw the conversation away. The navbar's chat button now appears on home once there's a conversation, and opens and closes the sheet. Closing it uncovers home.
+
+With the conversation closed, the featured projects take the composer's place, laid out flat instead of fanned, on phones too. A short line introduces them, and the first time after each page load the cards move up from the fan into place as the line fades in. The composer and starter questions are for starting, so they're hidden until "New conversation" brings them back. Two other versions were tried first: the composer saying "Reply", which asked for a reply to something out of sight, and a preview of the conversation in its place. The navbar's button is the only way back to the conversation.
+
+Open or closed is now one state on every page, home included, and on wide screens it's remembered as before. Closed on home, the panel stays closed elsewhere; closed elsewhere, coming home shows the page and not the conversation. On phones going anywhere closes it, so home always arrives uncovered.
+
+## D-040
+
+**2026-12-15: The sheet on home has its own close button (amends D-039).**
+
+A round icon button floats beside the sheet, level with its top. A header across the sheet was tried first, but it held nothing else. The button does what the navbar's chat button does: closes the sheet and keeps the conversation. Focus goes to the navbar's button, which is still the only way back.
+
+Only the sheet on wide screens has it. On phones the sheet fills the page right under the navbar's button, and elsewhere the panel does the same, so that button is enough.
+
+## D-041
+
+**2026-12-15: The sheet on home is docked to the foot of the window (amends D-030).**
+
+Floating clear of every edge, the sheet was a big blob: the navbar pill's fill, border, shadow and round corners on a box nearly as tall as the window, and mostly empty in a short conversation. On wide screens it now runs off the foot of the window, with no border there and only its top corners rounded. Its width and the way it comes and goes are the same.
+
+A flat version was mocked up beside it, with no surface at all and the conversation straight on the page in a 40rem column. Docked was the clear choice.
+
+Phones keep the floating sheet, and so does the panel on other pages.
+
+## D-042
+
+**2026-12-15: Lightboxes fill the window, then zoom, without a library.**
+
+The lightbox never enlarged an image past its own size, so "Click to zoom" often did little: several images didn't grow at all. An image now opens as large as the window allows. Pressing it zooms in on that point, to its full size or twice the fitted size, whichever is larger, and pressing again zooms out. Panning is the browser's own scrolling, plus dragging with a mouse. A close button replaces the line of instructions, and pressing beside the image still closes it.
+
+Captions are visible on the page. The lightbox had them too at first, but they only repeated the page, so there they just name the dialog for screen readers. They come from the alt text in the content, which was already written that way; the title, which says what the image is, becomes the alt text.
+
+PhotoSwipe and yet-another-react-lightbox were considered. Both are built for galleries and bring their own CSS and 12 to 17 KB of script, and the native dialog needed little more to do the same job. There are no previous and next buttons, because the images make sense beside their text.
+
+## D-043
+
+**2026-12-15: The favicon is "a." on a rounded tile.**
+
+The old one was a headshot, which couldn't be made out at 16px. The new one is a lowercase a and a full stop, in Public Sans Bold and the site's greys. The letter is outlined, because a favicon can't load a font, and the full stop is round. It's an SVG that inverts with the system's dark mode, with an `.ico` for browsers that don't take one and a PNG for phones' home screens.
+
+An A on the fanned cards from home was built first, but the cards aren't a motif anywhere else. Also tried: a capital A, alone and over the navbar's dot; initials; the navbar pill; and a drawn face. An A beside a caret read as "AI", and an A made of two leaning cards looked like Anthropic's logo.
+
+## D-044
+
+**2026-12-16: The composer is lighter than the page, with a softer focus border (amends D-028).**
+
+In light, the sunken grey fill under a dark focus border looked muddy. The fill is now white there; dark keeps its fill, which was already lighter than the page. The focus border drops to the middle grey in both themes, the quietest step that still clears 3:1. Contact fields share it, which fixes theirs being too faint, and take the composer's corners, lighter fill and border-only focus.
+
+The send button always has a grey fill, one step stronger once there's something to send. Its icon is the starter questions' right arrow instead of a bent one. A black button stays ruled out.
+
+## D-045
+
+**2026-12-16: Contact stays on About, and other pages link to it.**
+
+Only the assistant's replies linked to the contact form, so a visitor had to open About and scroll to its foot to find it. "Get in touch" now leads there from the end of each case study, above the footer's hairline, and from the top of About. A link in home's intro was tried and dropped.
+
+A separate contact page was considered again (D-016 merged it into About). It would mainly earn a place in the navbar, which is already full on phones, and would hold only three fields.
+
+## D-046
+
+**2026-12-16: Page titles are lowercase and end with a full stop.**
+
+Home now opens with "alex collier. / designer. builder." over a line on experience, also in lowercase, "ai" and "b2b" included. Work and About's titles follow, and so do their section headings. The line above home's projects is now just "here's some of my work.", with the link kept. The style picks up the favicon (D-043) and gives a plain typeface some character without adding anything to the page.
+
+The navbar's text is lowercase too, without the full stop, because its links are labels, not titles. That includes the current section on case studies, and the settings menu. The chat panel's heading is a title, so it gets the full stop.
+
+The contact form's labels and send button are lowercase, to match its heading, now just "get in touch." So are the links to it and to the résumé. The starter questions and the composer's placeholder are too, names included: under the chat's lowercase heading, the mix looked off. The questions are lowercased in CSS, so the message one sends keeps its capitals.
+
+Everything else keeps its capitals: body text, messages in the chat and the "Try again" beside them, names that only show in tooltips or to screen readers, and browser tab titles. So does "Links" at the foot of a case study, to keep the flow of the page.
+
+Case study titles, company names, LinkedIn and GitHub are proper names, so they keep their capitals. The French home title uses verbs, "je conçois. je construis.", because the nouns for "builder" are gendered.

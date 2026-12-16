@@ -54,7 +54,7 @@ test('a reply keeps streaming through navigation, back and forward', async ({
 
   // Navigate away as soon as the reply starts, mid-stream.
   await expect(lastReply(page)).toContainText('One more paragraph');
-  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'about', exact: true }).click();
   await expect(page).toHaveURL(/\/about\/$/);
 
   await expect(lastReply(page).locator('p')).toHaveCount(30, {
@@ -110,7 +110,7 @@ test('the chat starts open, and stays closed once it has been closed', async ({
 
   await toggle.click();
   await expect(input).toBeHidden();
-  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await page.getByRole('link', { name: 'work', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/$/);
   await expect(input).toBeHidden();
   await page.reload();
@@ -142,29 +142,84 @@ test('on home the conversation covers the page, then moves to the panel', async 
   const toggle = page.getByRole('button', { name: 'Assistant' });
   const heading = page.getByRole('heading', { level: 1 });
   const panel = page.locator('.chat-panel');
-  await expect(toggle).toHaveCount(0);
+  await expect(toggle).toBeHidden();
 
   await ask(page, 'where am I?');
   await expect(heading).toBeHidden();
-  await expect(toggle).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const reply = page.getByRole('textbox', { name: 'Ask about my work' });
   await expect(reply).toBeFocused();
-  await expect(reply).toHaveAttribute('placeholder', 'Reply');
+  await expect(reply).toHaveAttribute('placeholder', 'reply');
   await expect(panel).toHaveCSS('width', '768px');
 
-  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'about', exact: true }).click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toHaveCSS('width', '352px');
+  await expect(
+    page.getByRole('button', { name: 'Close conversation' }),
+  ).toBeHidden();
   await expect(messages(page)).toHaveCount(2);
 
   await page.getByRole('link', { name: 'Home' }).click();
   await expect(panel).toHaveCSS('width', '768px');
-  // The button's copy animates out, then leaves nothing behind.
-  await expect(page.locator('[data-slot="chat"]')).toBeEmpty();
   await page.getByRole('button', { name: 'New conversation' }).click();
   await expect(heading).toBeVisible();
   await expect(panel).toBeHidden();
   await expect(page.locator('.home .composer__input')).toBeFocused();
+  await expect(toggle).toBeHidden();
+});
+
+test('closing the conversation on home shows the work', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Assistant' });
+  const heading = page.getByRole('heading', { level: 1 });
+  const panel = page.locator('.chat-panel');
+  const composer = page.locator('.home .composer__input');
+  const projects = page.locator('.home__card a');
+
+  await ask(page, 'where am I?');
+  await expect(lastReply(page)).toHaveText(/page:home/);
+
+  await toggle.click();
+  await expect(panel).toBeHidden();
+  await expect(heading).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(composer).toBeHidden();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-work-arriving',
+    'true',
+  );
+  await expect(page.locator('.home__lead')).toBeInViewport();
+  await expect(projects).toHaveCount(3);
+  for (const link of await projects.all()) {
+    await expect(link).toBeInViewport();
+  }
+
+  await toggle.click();
+  await expect(heading).toBeHidden();
+  await expect(
+    page.getByRole('textbox', { name: 'Ask about my work' }),
+  ).toBeFocused();
+  await expect(messages(page)).toHaveCount(2);
+
+  // Closed, it stays closed from page to page. The work only animates in once.
+  // The sheet has a close button beside it, which the panel doesn't.
+  const close = page.getByRole('button', { name: 'Close conversation' });
+  await close.click();
+  await expect(toggle).toBeFocused();
+  await expect(heading).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-work-arriving');
+  await page.getByRole('link', { name: 'about', exact: true }).click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect(panel).toBeHidden();
+  await page.getByRole('link', { name: 'Home' }).click();
+  await expect(heading).toBeVisible();
+  await expect(composer).toBeHidden();
+
+  // Starting over brings back the composer.
+  await toggle.click();
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await expect(composer).toBeFocused();
 });
 
 test('a new conversation in the panel keeps it open', async ({ page }) => {
@@ -186,30 +241,44 @@ test('an empty chat offers questions about the page', async ({ page }) => {
   const panel = page.locator('.chat-panel');
 
   await page.goto('/work/schedio/');
-  await expect(panel.getByRole('heading')).toHaveText('Ask about this project');
+  await expect(panel.getByRole('heading')).toHaveText(
+    'ask about this project.',
+  );
   await expect(panel.getByRole('button', { name: /Storybook/ })).toBeVisible();
 
   // It follows the visitor to the next page.
-  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await page.getByRole('link', { name: 'about', exact: true }).click();
   await panel.getByRole('button', { name: /Keatext/ }).click();
   await expect(messages(page)).toHaveCount(2);
   await expect(panel.locator('.chat-intro')).toHaveCount(0);
 });
 
-test('home shows one product piece at a time', async ({ page }) => {
+test('pointing near the project cards lifts them, and at one raises it', async ({
+  page,
+}) => {
   await page.goto('/');
-  const shown = page.locator('.home .work-piece').filter({ visible: true });
+  const cards = page.locator('.home__card');
+  const top = async (index: number) =>
+    (await cards.nth(index).boundingBox())!.y;
+  const tucked = await top(1);
+  const { width, height } = page.viewportSize()!;
 
-  await expect(shown).toHaveAttribute('data-work', 'focus-recommendations');
-
-  for (const name of ['Agentic Analysis Report', 'Customizable Dashboard']) {
-    await page.locator('.home').getByRole('link', { name }).hover();
-    await expect(shown).toHaveCount(1);
-    await expect(shown).toHaveAttribute(
-      'data-work',
-      name.toLowerCase().replaceAll(' ', '-'),
-    );
+  await expect(page.locator('.home__card a')).toHaveCount(3);
+  for (const link of await page.locator('.home__card a').all()) {
+    await expect(link).toBeInViewport();
   }
+
+  // Beside the cards, not on them.
+  await page.mouse.move(width * 0.05, height - 10);
+  await expect.poll(() => top(1)).toBe(tucked - 64);
+
+  await page.mouse.move(width / 2, height - 40);
+  await expect.poll(() => top(1)).toBeLessThan(tucked - 130);
+  // The others stay in the fan.
+  expect(await top(0)).toBeGreaterThan(tucked - 80);
+
+  await page.mouse.move(width / 2, 10);
+  await expect.poll(() => top(1)).toBe(tucked);
 });
 
 test('on phones the chat covers the page until you go somewhere', async ({
@@ -221,7 +290,7 @@ test('on phones the chat covers the page until you go somewhere', async ({
   await ask(page, 'where am I?');
   await expect(lastReply(page)).toBeVisible();
 
-  await page.getByRole('link', { name: 'Work', exact: true }).click();
+  await page.getByRole('link', { name: 'work', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/$/);
   await expect(log(page)).toBeHidden();
 });
@@ -258,6 +327,55 @@ test('pressing either side of a setting switches it', async ({ page }) => {
     .getByRole('link', { name: 'Français' })
     .click({ position: { x: 10, y: 10 } });
   await expect(page).toHaveURL(/\/fr\/a-propos\/$/);
+});
+
+test('pages lead to the contact form', async ({ page }) => {
+  for (const path of ['/work/schedio/', '/about/']) {
+    await page.goto(path);
+    await page.getByRole('link', { name: 'Get in touch' }).click();
+    await expect(page).toHaveURL(/\/about\/#contact$/);
+    await expect(page.getByLabel('Email address')).toBeInViewport();
+  }
+});
+
+test('images open to fill the window, zoom and close', async ({ page }) => {
+  await page.goto('/work/focus-recommendations/');
+
+  // Smaller than the window, so it has to grow.
+  const caption = 'Impact icons expressed magnitude and polarity';
+  const opener = page.getByRole('button', { name: 'Target icon variants' });
+  const inline = await opener.getByRole('img').boundingBox();
+  await opener.click();
+
+  const dialog = page.getByRole('dialog', { name: caption });
+  const image = dialog.locator('img');
+  const zoom = dialog.getByRole('button', { name: 'Zoom' });
+  const width = async () => (await image.boundingBox())?.width ?? 0;
+  await expect(dialog).toBeVisible();
+  const fitted = await width();
+  expect(fitted).toBeGreaterThan(inline?.width ?? Infinity);
+
+  await zoom.click();
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(width).toBeCloseTo(fitted * 2, 0);
+
+  // Dragging moves the image and doesn't zoom out.
+  const view = dialog.locator('.lightbox__view');
+  const scrollTop = () => view.evaluate((element) => element.scrollTop);
+  const start = await scrollTop();
+  await page.mouse.move(400, 400);
+  await page.mouse.down();
+  await page.mouse.move(400, 300, { steps: 4 });
+  await page.mouse.up();
+  expect(await scrollTop()).toBeCloseTo(start + 100, 0);
+  await expect(zoom).toHaveAttribute('aria-pressed', 'true');
+
+  await zoom.click();
+  await expect(zoom).toHaveAttribute('aria-pressed', 'false');
+
+  await dialog.getByRole('button', { name: 'Close image' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
 });
 
 test.describe('without JavaScript', () => {

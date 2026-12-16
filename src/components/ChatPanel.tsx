@@ -2,7 +2,9 @@ import { navigate } from 'astro:transitions/client';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import {
+  animateSheet,
   getAgentState,
+  isHome,
   isPhone,
   setChatOpen,
   setConversing,
@@ -32,6 +34,8 @@ interface Props {
     send: string;
     stop: string;
     startOver: string;
+    /** Closes the sheet on home, and keeps the conversation. */
+    close: string;
     /** Says that conversations are logged. */
     logged: string;
     scrollToEnd: string;
@@ -40,36 +44,6 @@ interface Props {
 
 /** How close to the end still counts as being there. */
 const END_TOLERANCE = 24;
-
-const isHome = () => getAgentState().page?.kind === 'home';
-
-/**
- * Slides the conversation over home, or back off it (`ChatPanel.css`).
- * Resolves once `update` has run.
- */
-async function animateSheet(update: () => void) {
-  if (
-    !document.startViewTransition ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
-    update();
-
-    return;
-  }
-
-  const root = document.documentElement;
-  root.dataset.chatSliding = 'true';
-
-  const transition = document.startViewTransition(update);
-  // It rejects when skipped, by a navigation for example; nothing to do then.
-  const ignore = () => {};
-  transition.ready.catch(ignore);
-  transition.finished
-    .catch(ignore)
-    .finally(() => delete root.dataset.chatSliding);
-
-  await transition.updateCallbackDone;
-}
 
 /** Going to a section of the page already showing doesn't load anything. */
 function uncoverSamePage(href: string) {
@@ -86,10 +60,11 @@ function uncoverSamePage(href: string) {
  * `transition:persist`, so it, and any reply it is streaming, survives
  * client-side navigation.
  *
- * On home, a conversation slides over the page. Everywhere else it's a
- * floating panel that the navbar's chat button opens and closes: beside the
- * page on wide screens, where it starts open, and over it on phones. The styles decide which, from
- * the layout's `data-page`, so it changes in step with the page.
+ * The navbar's chat button opens and closes it. On home, it's a sheet that
+ * slides over the page once there's a conversation, with a close button beside
+ * it on wide screens. Everywhere else it's a floating panel: beside the page on
+ * wide screens, where it starts open, and over it on phones. The styles decide which, from the layout's `data-page`,
+ * so it changes in step with the page.
  */
 export default function ChatPanel({ site, language, intro, labels }: Props) {
   const { isChatOpen } = useAgentState();
@@ -137,11 +112,11 @@ export default function ChatPanel({ site, language, intro, labels }: Props) {
   });
   const isConversing = messages.length > 0;
 
-  // `chat:open` (the navbar's button) opens the panel with the input focused.
+  // `chat:open` (the navbar's button) opens the chat with the input focused.
   useEffect(() => {
-    const open = () => {
-      // The input can't take focus until the panel is showing.
-      flushSync(() => toggleChat(true));
+    const open = async () => {
+      // The input can't take focus until the chat is showing.
+      await toggleChat(true);
       inputRef.current?.focus();
     };
 
@@ -260,6 +235,15 @@ export default function ChatPanel({ site, language, intro, labels }: Props) {
     document.querySelector<HTMLElement>('.home .composer__input')?.focus();
   }
 
+  /** Closes the sheet on home, and keeps the conversation. */
+  async function close() {
+    await toggleChat(false);
+    // The button that was pressed is gone; this one brings the sheet back.
+    document
+      .querySelector<HTMLElement>('.navbar__button[aria-controls="chat"]')
+      ?.focus();
+  }
+
   // `chat:send` (starter prompts) asks straight away. The listener reads the
   // latest `send` through a ref, so it never sends with stale history.
   const sendRef = useRef(send);
@@ -292,6 +276,31 @@ export default function ChatPanel({ site, language, intro, labels }: Props) {
       aria-label={labels.assistant}
       data-conversing={isConversing}
     >
+      {/* Only on home, on wide screens (`ChatPanel.css`). */}
+      <button
+        type="button"
+        className="chat-panel__close"
+        aria-label={labels.close}
+        title={labels.close}
+        onClick={close}
+      >
+        {/* Lucide `x` */}
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+
       {!isConversing && (
         <ChatIntro
           {...intro}

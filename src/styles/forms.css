@@ -20,11 +20,9 @@
       background: var(--color-surface-input-focus);
     }
 
-    /* Like ChatForm, the border carries focus instead of a ring. Shifts to
-       --color-focus, not --color-border-input-focus: that one is 2.1:1
-       against the field, under the 3:1 a focus indicator owes. */
+    /* The border carries focus instead of a ring. */
     &:focus-visible {
-      border-color: var(--color-focus);
+      border-color: var(--color-border-input-focus);
       outline: none;
     }
   }

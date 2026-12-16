@@ -50,6 +50,7 @@ Treat settled areas as rules. In the others, follow the principles and expect ch
 - **Monospace is for code only.** Never for labels, dates or metadata.
 - **Body text is slightly lighter than regular** (`--font-weight-regular`), because Public Sans draws dark at reading sizes. Headings are semibold; buttons and quiet titles are medium.
 - **Headings tighten as they grow.** Use `--tracking-heading` by default and `--tracking-display` for display sizes. Never add positive tracking.
+- **Page titles are lowercase and end with a full stop,** like the favicon's "a." So are the section headings on Work and About, the chat panel's heading, and home's intro and the line above its projects. Case study titles and company names keep their own capitals. Write it that way in the strings, not with `text-transform` ([D-046](./redesign/DECISIONS.md#d-046)).
 - **Display sizes are fluid** (`--text-3xl` and up), so don't add breakpoints to resize headings.
 
 | Role                                     | Size          | Colour                         |
@@ -85,12 +86,12 @@ Balance headings that can wrap (`text-wrap: balance`) and use `text-wrap: pretty
 
 Corners depend on what the thing is, not on how big it is:
 
-| Shape        | Token           | Use for                                                                                      |
-| ------------ | --------------- | -------------------------------------------------------------------------------------------- |
-| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it                                        |
-| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, menus, the chat; and the visitor's messages in it |
-| Medium (6px) | `--radius-md`   | Images, video, form fields, menu items                                                       |
-| Square       | none            | Page regions, such as the contact block                                                      |
+| Shape        | Token           | Use for                                                                                                   |
+| ------------ | --------------- | --------------------------------------------------------------------------------------------------------- |
+| Fully round  | `--radius-full` | Buttons, icon buttons, the navbar and the links in it                                                     |
+| Large (16px) | `--radius-lg`   | Surfaces that hold controls: the composer, form fields, menus, the chat; and the visitor's messages in it |
+| Medium (6px) | `--radius-md`   | Images, video, menu items                                                                                 |
+| Square       | none            | Page regions, such as the contact block                                                                   |
 
 An outer shape is always rounder than what sits inside it.
 
@@ -103,7 +104,7 @@ An outer shape is always rounder than what sits inside it.
 - **Motion explains a change:** where something came from or went. It never decorates.
 - **What comes and goes in the navbar makes its own room.** The chat button and section menu grow in and shrink away between pages, and the pill resizes with them.
 - **It's quick and never blocks input.** Colour changes use `--duration-fast`; small movements use `--duration-fast` or `--duration-base`. Only the lightbox, which changes the whole screen, uses `--duration-slowest`.
-- **Movements are small.** A menu fades in over 4px. The chat panel fades in over 8px from under the navbar as it's opened, and the page moves over with it; it doesn't animate between pages. The chat rises 24px as it covers home, and drops the same way when it leaves. Nothing animates on scroll, and nothing slides across the page except the chat, between home and its panel on the right.
+- **Movements are small.** A menu fades in over 4px. The chat panel fades in over 8px from under the navbar as it's opened, and the page moves over with it; it doesn't animate between pages. The chat rises 24px as it covers home, and drops the same way when it leaves. The first time a visitor closes the chat on home, the project cards move from the fan to their places, one just after another, and the line above them fades in; on phones, which have no fan, the cards rise the same 24px. Nothing animates on scroll, and nothing slides across the page except the chat, between home and its panel on the right.
 - **Reduced motion is handled once, in the reset.** Don't add another media query for it.
 
 ### Icons
@@ -124,13 +125,13 @@ Lucide, outline only, in the colour of the text beside them. Use an icon alone o
 
 Three things in order: who Alex is, ask something, see the work.
 
-- The composer is the element to notice. It's the only thing that fills the full 48rem, and it has a sunken fill. The product piece only takes its own colours when its project is pointed at, so keep it small and show one at a time.
-- Starter questions are plain muted text, each led by a small right arrow, not chips or cards. Each has a specific answer in the content: a decision, a change of mind, a trade-off. They live in `src/lib/questions.ts`.
-- Featured projects are quiet rows in regular weight, with a background behind the one being pointed at, and must be visible without using the chat or scrolling far, on every screen size ([D-019](./redesign/DECISIONS.md#d-019)).
-- Beside them is a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). Pointing at or focusing a project shows its piece, with no cross-fade. Until then, one piece is drawn in the site's greys, so that it doesn't compete with the composer. The list and the piece sit close together, centred at the foot of the page, and are the same height. Hairlines separate the rows, with none above or below the list. On phones there are only the rows.
+- The composer is the element to notice. It's the only thing that fills the full 48rem, and it has a fill of its own: white in light, a step up from the page in dark. The product pieces only take their own colours when pointed at.
+- Starter questions are plain muted text, each led by a small right arrow, not chips or cards. Each has a specific answer in the content: a decision, a change of mind, a trade-off. They live in `src/lib/questions.ts`, written normally and lowercased in CSS, so the message one sends keeps its capitals.
+- Featured projects are a small fan of three cards, tucked into the foot of the window on wide screens. Pointing near the fan lifts it, and pointing at a card raises and straightens that one. Phones have no fan before a conversation: the navbar's Work link leads to the same projects.
+- Each card holds a **piece of the product** (`WorkPiece`): one real part of the interface, redrawn at a readable size in the product's own colours ([D-025](./redesign/DECISIONS.md#d-025)). It's drawn in the site's greys until its card is pointed at, so that it doesn't compete with the composer.
 - A piece keeps the product's real content and layout, with the surrounding app left out. Don't shrink a screenshot, and don't abstract it into a generic chart. Its colours stay in `WorkPiece.css`.
 
-**A conversation slides over home on its own surface** ([D-030](./redesign/DECISIONS.md#d-030)): the chat panel, as wide as home and centred, holding only the messages and the composer. Starter questions and featured projects stay behind on home. "New conversation", an icon button under the composer, clears it and slides it away. Going to another page slides the conversation right, into the panel.
+**A conversation slides over home on its own surface** ([D-030](./redesign/DECISIONS.md#d-030)): the chat panel, as wide as home and centred, holding only the messages and the composer. On wide screens it's docked to the foot of the window, with only its top corners rounded ([D-041](./redesign/DECISIONS.md#d-041)). Starter questions and featured projects stay behind on home. "New conversation", an icon button under the composer, clears it and slides it away. A round close button floating beside its top right corner (wide screens only), or the navbar's chat button, closes it and keeps it ([D-040](./redesign/DECISIONS.md#d-040)): home comes back with the featured projects in the composer's place, laid out flat instead of fanned under a short line that introduces them (stacked on phones, with their pieces in colour, since there's no pointer to bring it out), and no composer or starter questions until there's a new conversation ([D-039](./redesign/DECISIONS.md#d-039)). Going to another page slides the conversation right, into the panel.
 
 ### Work
 
@@ -141,25 +142,27 @@ Three things in order: who Alex is, ask something, see the work.
 ### Case study
 
 - One reading column, with media out to the frame. No sidebar. The header is wider than the text (`--page-header`, 48rem), and both are centred.
+- Images have a caption under them, at the text's left edge. A round icon button in the corner marks them as something to enlarge; pressing anywhere on the image does it. The lightbox fits the image to the window, with only a close button above it. Pressing the image zooms in on that point, and dragging or scrolling moves around ([D-042](./redesign/DECISIONS.md#d-042)).
 - The header is the title, the summary, then the facts as label and value rows, with hairlines between them and none above or below. The facts aren't cards or tags.
-- It ends with links and the neighbouring projects. There's no button for the chat: the navbar has one, and a second at the foot wasn't useful.
+- The text ends with a link to the contact form. Below a hairline come the project's links and the neighbouring projects. There's no button for the chat: the navbar has one, and a second at the foot wasn't useful.
 
 ### About
 
 - Introduction, experience and education, ending in the contact form on a sunken block that runs to the edges and foot of the page.
-- The form is name, email and message, all required. No new fields ([D-019](./redesign/DECISIONS.md#d-019)).
+- The contact form has no page or navbar link of its own. "get in touch" leads to it from the end of each case study and the top of About ([D-045](./redesign/DECISIONS.md#d-045)).
+- The form is name, email and message, all required, with lowercase labels and button. No new fields ([D-019](./redesign/DECISIONS.md#d-019)).
 
 ## Components
 
 - **Buttons.** Primary is a round, filled button with a verb for a label. Everything less important is a link or plain text; there's no outlined secondary button. Hover changes the fill by one step.
 - **Project rows and cards** are one component, `WorkEntry`, with a variant for each density. Add a variant before adding a component.
-- **Composer.** The same component on home and in the chat. It has a visible border at rest, and the send button gains a fill once there's something to send. While a reply arrives, send becomes stop. Its placeholder becomes "Reply" once there's a conversation.
+- **Composer.** The same component on home and in the chat. It has a visible border at rest, which darkens a little on focus (lightens in dark), to just over the 3:1 it needs. The send button is a right arrow, like the starter questions', on a grey fill that steps up once there's something to send. While a reply arrives, send becomes stop. Its placeholder is lowercase, and becomes "reply" once there's a conversation.
 - **Messages.** The visitor's sit on the right, filled, with the large radius. The assistant's are plain text on the surface, with no bubble; headings in them become bold text. While one is on its way it says "Thinking…". One that stops early says why, in muted text, with "Try again" beside it. "New conversation" is an icon button under the composer, on home and in the panel alike, beside a line saying that conversations are logged. On home that line comes last, under the starter questions, never inside the composer.
 - **Open by default.** Beside the page on wide screens, until the visitor closes it; that choice is remembered across visits ([D-038](./redesign/DECISIONS.md#d-038)). On phones it covers the page, so it starts closed. It doesn't take focus unless the visitor opens it.
 - **Empty chat.** A heading and three questions, just above the composer, and nothing else ([D-034](./redesign/DECISIONS.md#d-034)). On a case study they're about that project; elsewhere, about the work.
-- **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. Pointing at something gives one signal: a light dot under a link, a background behind a button. Its text is weighted so that its stems match the icons' strokes. It holds the section menu on case studies, then home, Work, About, chat and settings. Home has no chat button, because home is the chat. The section menu comes first so that its changing title never moves the links. The current page, and the chat button while the chat is open, are marked by a small, muted dot under them and stronger text. The settings button only gets the stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
+- **Navbar.** One opaque pill, fixed to the top of the window, above where the chat opens. It's centred on the chat; when it's wider than the chat, their right edges line up instead. It sits in the same place whether the chat is open or closed. Pointing at something gives one signal: a light dot under a link, a background behind a button. Its text is weighted so that its stems match the icons' strokes, and is lowercase, with no full stop. The current section's title is lowercased in CSS, because it comes from the content; the menu it opens shows titles as written. The settings menu is lowercase too. It holds the section menu on case studies, then home, Work, About, chat and settings. Home only has the chat button once there's a conversation, because until then its composer is the way in. The section menu comes first so that its changing title never moves the links. The current page, and the chat button while the chat is open, are marked by a small, muted dot under them and stronger text. The settings button only gets the stronger text. Keep it short: something new goes in the settings menu or on a page before it goes in the pill.
 - **Menus** open from their button, next to it. They use Base UI for behaviour and our CSS for looks ([D-018](./redesign/DECISIONS.md#d-018)). Settings is the smallest: a labelled segmented control for language (EN, FR) and one for theme (sun, moon), with the option in effect raised. Pressing anywhere on one switches it, and the raised thumb slides across.
-- **Form fields** have a visible label above them; a placeholder isn't a label. On a sunken block, a field takes the panel fill so it doesn't disappear.
+- **Form fields** have a visible label above them; a placeholder isn't a label. They look like the composer: the same corners, a fill lighter than what's behind them, and a border that carries focus. On a sunken block in dark, the fill and border go a step lighter so the field doesn't disappear.
 
 ## The assistant
 
@@ -171,7 +174,7 @@ Three things in order: who Alex is, ask something, see the work.
 ## Accessibility
 
 - Text has at least 4.5:1 contrast on every surface it can sit on. Control edges and focus indicators that carry meaning have at least 3:1.
-- One global focus ring. The exception is a control whose own edge carries focus, such as the composer, and that edge must reach 3:1.
+- One global focus ring. The exception is a control whose own edge carries focus, such as the composer and form fields, and that edge must reach 3:1.
 - State never depends on colour alone. Pair it with a fill, weight, icon or text.
 - Use the native element or attribute first (`aria-current`, `aria-expanded`, `disabled`), and style from it.
 - French runs longer than English. Check both before fixing any width.
@@ -183,7 +186,6 @@ Where the site doesn't follow this document yet. Remove each line as it's fixed.
 - [ ] Work thumbnails use `--shadow-float` and lift on hover (`WorkEntry.css`), and case study media has a drop shadow (`prose.css`). Both should be flat.
 - [ ] The section menu on case studies uses the medium radius (`ReadingCompanion.css`); menus use the large one.
 - [ ] `base.css` sets `label` in monospace.
-- [ ] Contact fields change their border on focus to a colour below 3:1. The focus ring still shows, so the border change can go.
 - [ ] `typography.css`, most of `forms.css`, and the button and arrow links in `elements.css` are unused leftovers from the old site, some with shapes that contradict this document.
 
 ## Review checklist
